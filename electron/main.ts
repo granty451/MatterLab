@@ -60,7 +60,7 @@ app.whenReady().then(() => {
     if (u.host !== 'matterlab' || !path.startsWith(DIST + sep)) return new Response('Not found', { status: 404 })
     try { const r = await net.fetch(pathToFileURL(path).href), h = new Headers(r.headers); h.set('Content-Security-Policy', CSP); return new Response(r.body, { headers: h }) } catch { return new Response('Not found', { status: 404 }) }
   })
-  session.defaultSession.setSpellCheckerEnabled(false)
+  session.defaultSession.setSpellCheckerLanguages([]) // Otherwise Chromium downloads a dictionary from Google, even with spellcheck off below.
   session.defaultSession.setPermissionRequestHandler((_, __, ok) => ok(false))
   // The app has its own File menu and shortcuts. A Mac still needs the system one for quit, copy and paste.
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
@@ -69,7 +69,7 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { void cancelSetUp(); void stopEngine(); if (process.platform !== 'darwin') app.quit() })
 
 function open() {
-  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 380, minHeight: 520, title: 'MatterLab', show: false, webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } }) // The spell checker would download a dictionary from Google.
+  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 380, minHeight: 520, title: 'MatterLab', show: false, webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } })
   win.once('ready-to-show', () => win?.show()); win.on('closed', () => { win = null })
   // Links to sources open in your normal browser. Nothing else may leave the app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) void shell.openExternal(url); return { action: 'deny' } })

@@ -101,6 +101,7 @@ def main():
     # A model file can run code when it loads, so only ever load the exact one that was checked.
     if hashlib.sha256(open(path, "rb").read()).hexdigest() != SHA: raise ValueError("The engine's model file is damaged. Remove the engine and set it up again.")
     card = torch.cuda.is_available(); most = 1000 if card else 200
+    if sys.platform == "win32" and not card: torch.set_num_threads(max(1, (os.cpu_count() or 2) // 2))   # Leaves room for the app itself, which may be drawing on the same processor.
     calcs = {p: MACECalculator(model_paths=path, device="cuda" if card else "cpu", default_dtype=p) for p in ("float64", "float32")}
     known = {int(z) for z in calcs["float64"].z_table.zs}
     send(ready=dict(on=torch.cuda.get_device_name() if card else "this computer's processor", card=card, most=most))

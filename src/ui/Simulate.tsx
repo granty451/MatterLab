@@ -40,20 +40,22 @@ export function Simulate() {
     let raf = 0, last: Now | null = null, told = 0, drawn = 0, bonds = bondsOf(doc.s)
     let spare = 13, before = performance.now(); const loop = () => {
       const r = run.current; if (!r) return
-      const t = performance.now(); let end = false
+      const t = performance.now(); let end = false, fresh = false
       // Half the time goes on physics and half on drawing, whatever the speed of the machine.
       spare = Math.max(12, Math.min(200, t - before - spare)); before = t
-      while (performance.now() - t < spare) { const n = r.next(); if (n === undefined) break; if (!n) { end = true; break } last = n; const f = film.current; if (pace && (n.done || n.snap || (n.graph && n.graph.points.length > (f.at(-1)?.now.graph?.points.length ?? 0)))) f.push(r.frame(n)); if (n.done) { end = true; break } }
+      while (performance.now() - t < spare) { const n = r.next(); if (n === undefined) break; if (!n) { end = true; break } last = n; fresh = true; const f = film.current; if (pace && (n.done || n.snap || (n.graph && n.graph.points.length > (f.at(-1)?.now.graph?.points.length ?? 0)))) f.push(r.frame(n)); if (n.done) { end = true; break } }
       if (r.failed) { reset(); return b.say(r.failed, true) }
       if (!Number.isFinite(r.sim.e)) { reset(); return b.say('The atoms flew apart faster than the model can follow. Settle it first, or use less heat.', true) }
       if (pace && film.current.length) {
         const f = film.current, finished = !!f.at(-1)!.now.done, passed = Math.min(0.4, (t - clock) / 1000); clock = t
-        const speed = f[Math.min(f.length - 1, Math.floor(at.current) + 1)].now.snap ? 20 : pace, where = Math.min(f.length - 1, at.current + passed * speed), n = showAt(where), stop = finished && where >= f.length - 1
+        const speed = f[Math.min(f.length - 1, Math.floor(at.current) + 1)].now.snap ? 20 : pace, where = Math.min(f.length - 1, at.current + passed * speed), stop = finished && where >= f.length - 1
+        if (where === at.current && !fresh && !stop) { raf = requestAnimationFrame(loop); return } // Caught up with the heavy engine. Drawing the same thing again would only slow it down.
+        const n = showAt(where)
         if (stop || t - told > 120) { told = t; setNow(n); setHead(where) }
         if (stop) setOn(false); else raf = requestAnimationFrame(loop)
         return
       }
-      clock = t
+      clock = t; if (!fresh && !end) { raf = requestAnimationFrame(loop); return }
       const s = r.sim.structure(); if (end || t - drawn > 200 || s.atoms.length < 400) { bonds = bondsOf(s); drawn = t }
       live.scene?.show(s, bonds, r.glow())
       if (last && (end || t - told > 120)) { told = t; setNow({ ...last }) }
