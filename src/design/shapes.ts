@@ -1,4 +1,5 @@
 import type { V3 } from '../core/structure'
+import { isKey } from './models'
 
 /** Millimetres, with Z pointing up off the printer's bed. `at` is the middle, and `turn` is degrees about X, then Y, then Z. */
 export interface Shape {
@@ -12,12 +13,14 @@ export interface Shape {
   spare: boolean
   /** Your own drawing, as a share of the width and depth. */
   outline?: [number, number][]
+  /** Which build this is, when you brought it in, and whether it's still in the colours it came with. */
+  model?: string; own?: boolean
 }
 export type Kind = keyof typeof KINDS
 /** Name, usual size, and whether it's a flat outline pulled upwards, which is what can be hollowed. */
 export const KINDS = {
   box: ['Box', [40, 40, 20], true], tube: ['Cylinder', [30, 30, 30], true], ball: ['Ball', [30, 30, 30], false], cone: ['Cone', [30, 30, 35], false], ramp: ['Ramp', [40, 30, 25], false], ring: ['Ring', [40, 40, 8], false],
-  hex: ['Hexagon', [30, 26, 12], true], star: ['Star', [40, 40, 6], true], heart: ['Heart', [40, 37, 8], true], gear: ['Gear', [44, 44, 8], true], drawn: ['Your drawing', [50, 50, 8], true],
+  hex: ['Hexagon', [30, 26, 12], true], star: ['Star', [40, 40, 6], true], heart: ['Heart', [40, 37, 8], true], gear: ['Gear', [44, 44, 8], true], drawn: ['Your drawing', [50, 50, 8], true], model: ['Your build', [100, 100, 100], false],
 } as const satisfies Record<string, readonly [string, readonly [number, number, number], boolean]>
 export const COLOURS = ['#e8b21c', '#d4533a', '#2f7fb8', '#3b9a6b', '#7a5bb5', '#8b9298']
 export const MOST = 500, LEAST = 0.4, FULL = 150
@@ -35,6 +38,11 @@ export function resize(s: Shape, size: V3): Shape {
   const next = size.map(v => clamp(v, LEAST, MOST, 10)) as V3, u = up(s.turn), grow = (next[2] - s.size[2]) / 2
   return { ...s, size: next, at: s.at.map((v, k) => v + u[k] * grow) as V3 }
 }
+
+/** Fits a build that came in absurdly big or tiny. Files often don't say what they were measured in, so this is a guess you can change. */
+export const fitted = (size: V3): V3 => { const most = Math.max(...size), by = most > MOST || most < 5 ? 100 / most : 1; return size.map(v => Math.max(LEAST, v * by)) as V3 }
+/** Changes the longest side and keeps the proportions. */
+export const grow = (s: Shape, longest: number) => { const by = longest / Math.max(...s.size); return resize(s, s.size.map(v => v * by) as V3) }
 
 /** An involute gear, the curve real gears use, `across` millimetres over the tips. */
 export function gear(teeth: number, across: number): [number, number][] {
@@ -92,7 +100,7 @@ export function tidy(raw: unknown): Shape[] {
   const three = (v: unknown, lo: number, hi: number, or: readonly number[]) => or.map((d, k) => clamp((v as number[] | undefined)?.[k], lo, hi, d)) as V3
   return list.filter(s => s && typeof s === 'object' && Object.hasOwn(KINDS, s.kind)).slice(0, FULL).flatMap((s, i) => {
     const size = three(s.size, LEAST, MOST, KINDS[s.kind as Kind][1]), outline = Array.isArray(s.outline) ? s.outline.slice(0, 4000).filter((p: unknown) => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && Math.abs(v) <= 0.6)) : undefined
-    if (s.kind === 'drawn' && !(outline?.length > 2)) return []
-    return [make(s.kind, { id: i + 1, size, at: three(s.at, -2 * MOST, 2 * MOST, [0, 0, size[2] / 2]), turn: three(s.turn, -360, 360, [0, 0, 0]), hole: s.hole === true, spare: s.spare === true, colour: /^#[0-9a-f]{6}$/i.test(s.colour) ? s.colour : COLOURS[0], round: clamp(s.round, 0, MOST, 0), wall: clamp(s.wall, 0, MOST, 0), teeth: Math.round(clamp(s.teeth, 8, 60, 20)), ...(s.kind === 'drawn' ? { outline } : {}) })]
+    if ((s.kind === 'drawn' && !(outline?.length > 2)) || (s.kind === 'model' && !isKey(s.model))) return []
+    return [make(s.kind, { id: i + 1, size, at: three(s.at, -2 * MOST, 2 * MOST, [0, 0, size[2] / 2]), turn: three(s.turn, -360, 360, [0, 0, 0]), hole: s.hole === true, spare: s.spare === true, colour: /^#[0-9a-f]{6}$/i.test(s.colour) ? s.colour : COLOURS[0], round: clamp(s.round, 0, MOST, 0), wall: clamp(s.wall, 0, MOST, 0), teeth: Math.round(clamp(s.teeth, 8, 60, 20)), ...(s.kind === 'drawn' ? { outline } : s.kind === 'model' ? { model: s.model, own: s.own === true } : {}) })]
   })
 }
