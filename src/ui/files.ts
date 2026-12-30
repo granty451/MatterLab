@@ -7,6 +7,8 @@ interface Desktop {
   save(name: string, data: string, kind: 'text' | 'binary'): Promise<string | null>
   saveProject(name: string, files: Record<string, string>): Promise<string | null>
   engine: EngineLink
+  /** Answers once there's a newer version. `installs` is false where the app can't replace itself. */
+  updateReady(): Promise<{ installs: boolean }>; updateNow(): Promise<void>
 }
 /** The heavy physics engine, a separate program that only the desktop app can set up and run. */
 export interface EngineLink {

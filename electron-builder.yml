@@ -8,4 +8,5 @@ linux: { target: [AppImage, deb], category: Science, maintainer: MatterLab contr
 win: { target: [nsis] }
 nsis: { oneClick: true, perMachine: false }
 mac: { target: [dmg], category: public.app-category.education, identity: null }
-publish: null
+# Where an installed copy looks for a newer one.
+publish: { provider: github, owner: granty451, repo: MatterLab }

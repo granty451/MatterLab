@@ -11,6 +11,7 @@ Updated 30 December 2026.
 | 50,000 atoms at 60 frames a second | **Open.** In the app, choose File, Test 3D speed. It uses 51,840 atoms and names the graphics card. |
 | The website can go on a home screen, and opens with no internet | Checked in Chrome on every change. **Open** on a real iPhone or Android phone. |
 | Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. On a Mac, 3D design, the lattice lab and the heavy engine inside the app went in before that check could run, because GitHub had no Mac machine free. |
+| Updates itself | On Windows and with the Linux AppImage, checked on every change: an installed copy finds a newer one on the test machine and turns into it. **Open** from the real Releases page. A Mac only lets signed apps replace themselves, so there it's a download button, not tried on a Mac yet. The installers aren't signed, so an update is only as safe as the GitHub account it comes from. |
 | Installs on a normal home PC | **Open.** The installers aren't signed, so expect a warning. |
 
 Engine results on a processor, with MACE-MPA-0. The 2% limit was picked after seeing the first results, so this shows that it runs, not that it's accurate.
