@@ -2,7 +2,7 @@
 //   node tests/ui/app.mjs                 the desktop app from this folder
 //   node tests/ui/app.mjs <path to app>   an installed or packaged copy
 //   node tests/ui/app.mjs --phone         the single-page preview, at phone size with touch
-// Set SHOTS=<folder> to keep screenshots.
+// Set SHOTS=<folder> to keep screenshots, and HEAVY=1 to download, set up and use the heavy engine too (a few GB).
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -125,11 +125,11 @@ await step('zoom from the suit into its atoms', async () => { await press('.suit
 await step('play: steer the bots, draw, cover, drag and spray', async () => {
   await press(phone ? '.foot button:has-text("Play")' : 'header button:text-is("Play")'); await page.waitForFunction(() => window.__play?.now); await page.waitForTimeout(800)
   const spot = (x, y) => page.evaluate(([x, y]) => window.__play.where([x, y, window.__play.now.height(x, y)]), [x, y]), coats = () => page.evaluate(() => window.__play.now.coat.filter(Boolean).length)
-  const cdp = phone && await page.context().newCDPSession(page), finger = async (type, p) => { if (phone) await cdp.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [p] }); else { if (p) await page.mouse.move(p.x, p.y); if (type !== 'move') await page.mouse[type]() } }
+  const cdp = phone && await page.context().newCDPSession(page), finger = async (type, p) => { if (phone) { await cdp.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [p] }); if (type === 'up') await page.waitForTimeout(500) } else { if (p) await page.mouse.move(p.x, p.y); if (type !== 'move') await page.mouse[type]() } }
   const swipe = async (a, b) => { await finger('down', a); for (let i = 1; i <= 6; i++) await finger('move', { x: a.x + (b.x - a.x) * i / 6, y: a.y + (b.y - a.y) * i / 6 }); await page.waitForTimeout(200); await finger('up') }
   await swipe(await spot(0, 0), await spot(9, -9)); assert.ok(await page.evaluate(() => Math.hypot(window.__play.now.target[0] - 9, window.__play.now.target[1] + 9) < 2), 'the swarm was sent there')
   await page.waitForFunction(() => { const b = window.__play.now.bots; return b.reduce((q, o) => q + Math.hypot(o.p[0] - 9, o.p[1] + 9), 0) / b.length < 14 }, null, { timeout: 30_000 }); await shot('24-swarm')
-  await press('.play button:text-is("Draw")'); await swipe(await spot(-9, 5), await spot(9, 5)); assert.ok(await page.evaluate(() => window.__play.now.busy) > 4, 'the line became jobs'); await page.waitForFunction(() => !window.__play.now.busy, null, { timeout: 60_000 }); assert.ok(await coats() > 4); await shot('25-drawn')
+  await press('.play button:text-is("Draw")'); await swipe(await spot(-9, 5), await spot(9, 5)); assert.ok(await page.evaluate(() => window.__play.now.busy) + await coats() > 4, 'the line became jobs, or atoms if the bots got there first'); await page.waitForFunction(() => !window.__play.now.busy, null, { timeout: 60_000 }); await page.waitForFunction(() => window.__play.now.coat.filter(Boolean).length > 4, null, { timeout: 10_000 }); await shot('25-drawn') // Dropped atoms join the simulation every third frame, so the last few show up just after the bots finish.
   await press('.hands button:has-text("Spray")'); const n = await coats(), mid = await spot(0, -5); await finger('down', mid); await page.waitForFunction(n => window.__play.now.coat.filter(Boolean).length > n + 3, n, { timeout: 30_000 }); await finger('up')
   await press('.hands button:has-text("Drag")'); await press('.play button:text-is("Lift")'); await page.waitForTimeout(300)
   const at = await page.evaluate(() => { const v = window.__play, w = v.now; for (let i = 0; i < w.id.length; i++) if (w.coat[i]) { const p = v.where(w.spot(i)); if (document.elementFromPoint(p.x, p.y)?.tagName === 'CANVAS') return p } })
@@ -137,6 +137,34 @@ await step('play: steer the bots, draw, cover, drag and spray', async () => {
   await press('.hands button:has-text("Bots")'); await press('.play button:text-is("Cover")'); const was = await page.evaluate(() => window.__play.now.covered); await press('text=Cover it all'); await page.waitForFunction(q => window.__play.now.covered > q + 0.1, was, { timeout: 60_000 }); await shot('27-covering')
   await press('.dock summary'); await press('.play button:text-is("Bumps")'); assert.equal(await coats(), 0); await press('.play fieldset[aria-label=Surface] button:has-text("Copper")'); assert.equal(await page.evaluate(() => window.__play.now.surface), 'Cu'); await page.waitForTimeout(400); await shot('28-bumps')
   await press('text=Back to atoms'); await page.waitForSelector('.play', { state: 'detached' })
+})
+await step('squash a lattice, snap one, print it and test it', async () => {
+  await press(phone ? '.foot button:has-text("Lattice")' : 'header button:text-is("Lattice")'); const ready = cell => page.waitForFunction(c => { const r = window.__lattice?.run; return r?.done && r.design.cell === c }, cell, { timeout: 90_000 }); await ready('waist'); await page.waitForTimeout(300); await shot('35-lattice')
+  const mid = await page.evaluate(() => window.__lattice.view.where()), read = () => page.locator('.read').innerText(); await page.mouse.move(mid.x, mid.y); await page.mouse.down(); await page.mouse.move(mid.x, mid.y + 40, { steps: 5 }); await page.waitForTimeout(150); assert.match(await read(), /mm narrower/); assert.ok(parseFloat(await read()) > 1); await shot('36-squashed'); await page.mouse.up(); await page.waitForFunction(() => /^0\s/.test(document.querySelector('.read').innerText))
+  await press('.lattice .bits button:has-text("Octet")'); await press('.lattice .kinds button:text-is("PLA")'); await page.waitForFunction(() => { const r = window.__lattice.run; return r.done && r.design.cell === 'octet' && r.design.stuff === 'pla' }, null, { timeout: 90_000 }); await page.locator('.lattice input[type=range]').first().fill('1'); await page.waitForSelector('.read .snap'); await shot('37-snapped')
+  await press('.lattice [role=tab]:has-text("Print")'); const file = join(tmp, 'lattice.3mf')
+  if (phone) { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), press('.lattice .go')]); await d.saveAs(file) } else { await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }) }, file); await press('.lattice .go'); await page.waitForSelector('.toast:has-text("Saved")', { timeout: 60_000 }) }
+  assert.ok(readFileSync(file).length > 200_000); await press('.lattice [role=tab]:has-text("Test it")'); await page.waitForSelector('.lattice .fact:has-text("Octet lattice, PLA")')
+  for (const [kg, mm] of [['20', '0.1'], ['60', '0.2']]) { await page.fill('[aria-label^="Weight on top"]', kg); await page.fill('[aria-label^="How far"]', mm); await press('.lattice .xyz button') } assert.match(await page.locator('.lattice [role=status]').innerText(), /% softer than predicted, from 2/); await shot('38-tested')
+  await press('text=Back to atoms'); await page.waitForSelector('.lattice', { state: 'detached' })
+})
+await step('design a part: drag it, cut it, draw one, save it', async () => {
+  await press(phone ? '.foot button:has-text("Design")' : 'header button:text-is("Design")'); await page.waitForFunction(() => window.__design); await page.waitForTimeout(500); await shot('29-design')
+  const shapes = async () => +(await page.locator('.design .stage').getAttribute('aria-label')).match(/(\d+) shapes/)[1], n = await shapes(), spot = p => page.evaluate(p => window.__design.where(p), p), field = name => page.locator(`.trio label:has(span:text-is("${name}")) input`)
+  const cdp = phone && await page.context().newCDPSession(page), finger = async (type, p) => { if (phone) { await cdp.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [p] }); if (type === 'up') await page.waitForTimeout(500) } else { if (p) await page.mouse.move(p.x, p.y); if (type !== 'move') await page.mouse[type]() } }
+  await press('text=Clear the bed'); assert.equal(await shapes(), 0); await press('[aria-label=Undo] >> visible=true'); assert.equal(await shapes(), n); await press('text=Clear the bed')
+  await press('.shapes button:has-text("Box")'); await page.waitForTimeout(500); assert.equal(await field('Across').inputValue(), '0')
+  await press('[role=tab]:has-text("Shapes")'); const a = await spot([18, -18, 20]), b = await spot([48, -18, 20]); await finger('down', a); for (let i = 1; i <= 6; i++) await finger('move', { x: a.x + (b.x - a.x) * i / 6, y: a.y + (b.y - a.y) * i / 6 }); await finger('up'); await page.waitForTimeout(150)
+  await page.waitForSelector('.trio'); const across = +await field('Across').inputValue(); assert.ok(Math.abs(across - 30) <= 2, `slid to ${across}`); await press('[aria-label=Undo] >> visible=true'); await poke(await spot([18, -18, 20])); assert.equal(await field('Across').inputValue(), '0', 'one undo takes back the whole drag')
+  await field('Tall').fill('30'); assert.equal(await field('Up').inputValue(), '15', 'it grows from the bed up'); await press('text=Cut a hole in it'); assert.equal(await shapes(), 2); await shot('30-hole')
+  await press('.over button:text-is("Size")'); await press('text=See it finished'); await shot('31-finished'); await press('text=Keep editing')
+  await press('[role=tab]:has-text("Shapes")'); await press('text=Draw one'); const p = await page.locator('.pad [role=img]').boundingBox(), round = i => ({ x: p.x + p.width * (0.5 + 0.3 * Math.cos(i / 24 * 6.28)), y: p.y + p.height * (0.5 + 0.2 * Math.sin(i / 24 * 6.28)) })
+  await finger('down', round(0)); for (let i = 1; i < 24; i++) await finger('move', round(i)); await finger('up'); await page.waitForTimeout(500); await shot('32-draw'); await press('text=Make it solid'); await page.waitForSelector('.pad', { state: 'detached', timeout: 5000 }); assert.equal(await shapes(), 3); assert.ok(Math.abs(+await field('Wide').inputValue() - 60) <= 3)
+  await press('.design [role=tab]:has-text("Make it real")'); assert.match(await page.locator('.design .fact').innerText(), /in 2 separate pieces\. About \d+ g/); await shot('33-print')
+  const save = async (button, name) => { const file = join(tmp, name); if (phone) { const [d] = await Promise.all([page.waitForEvent('download'), press(button)]); await d.saveAs(file) } else { await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }) }, file); await press(button); await page.waitForSelector(`.toast:has-text("Saved ${name}")`) } return file }
+  assert.equal(readFileSync(await save('.design .go', 'part.3mf')).subarray(0, 2).toString(), 'PK')
+  await press('.design [role=tab]:has-text("Shapes")'); const kept = await save('text=Save it', 'part.json'); await press('.bits button:has-text("Hinge")'); assert.ok(await shapes() > 5); await shot('34-hinge'); await page.locator('.design input[type=file]').setInputFiles(kept); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await shapes(), 3)
+  await press('text=Back to atoms'); await page.waitForSelector('.design', { state: 'detached' })
 })
 await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
 
@@ -151,6 +179,20 @@ if (!phone) {
     await press('.levels button:has-text("Intermediate")'); await library('Diamond'); const n = await count(); await press('.xyz button:has-text("Repeat")'); await page.waitForTimeout(700); assert.equal(await count(), n * 8); assert.equal(await label(), 'Made and tested'); await shot('8-diamond')
   })
   await step('invent a crystal', async () => { await press('[role=tab]:has-text("Crystal")'); await page.selectOption('#seatA', 'Au').catch(async () => page.locator('[id^=seat]').first().selectOption('Au')); await press('.maker .go'); await page.waitForTimeout(700); assert.match(await label(), /Untested idea|Conflicts/); await press('.levels button:has-text("Advanced")'); await shot('9-advanced') })
+  await step('the heavy engine explains itself first', async () => {
+    await library('Copper'); await press('.run'); await press('.which button:text-is("Heavy")'); await page.waitForSelector('.sim .setup, .sim p:has-text("Intel Macs")'); await shot('17-heavy'); if (!process.env.HEAVY) await press('[aria-label="Close the simulator"]')
+  })
+  if (process.env.HEAVY) await step('set up the heavy engine, stretch copper, heat salt', async () => {
+    const done = page.waitForSelector('.sim .kinds button:text-is("Stretch"):not([aria-disabled])', { timeout: 900_000 }), bad = page.waitForSelector('.toast:has-text("Setting up")', { timeout: 900_000 }); done.catch(() => {}); bad.catch(() => {})
+    await press('.setup .go'); let said = ''; const tell = setInterval(async () => { const t = await page.locator('.setup p').first().innerText({ timeout: 500 }).catch(() => ''); if (t && t !== said) console.log('  ', said = t) }, 1000)
+    await Promise.race([done, bad.then(async t => { throw new Error(await t.innerText()) })]).finally(() => clearInterval(tell)); await shot('18-heavy-ready')
+    await press('.sim .kinds button:text-is("Stretch")'); await press('.sim .go'); const began = Date.now(), watch = setInterval(async () => console.log(`   ${Math.round((Date.now() - began) / 1000)} s:`, (await rows().catch(() => 'nothing yet')).replace(/\s+/g, ' ')), 30_000)
+    await page.waitForSelector('.sim .live:has-text("Stiffness")', { timeout: 400_000 }).finally(() => clearInterval(watch)); await press('.sim .go'); await page.waitForSelector('.sim .drag'); await shot('19-heavy-stretched'); const text = await rows(), g = parseFloat(text.match(/Stiffness\s*([\d,]+)/)[1]); assert.ok(g > 50 && g < 72, text) // 56 to 61 when worked out separately, 67 measured.
+    await page.locator('.sim .drag input').fill('1'); await press('text=Put it back')
+    await library('Table salt'); await press('.which button:text-is("Heavy")').catch(() => {}); await press('.sim .kinds button:text-is("Heat")'); await press('.sim .go'); await page.waitForSelector('.sim .live:has-text("wander")', { timeout: 120_000 })
+    const time = async () => parseFloat((await rows()).match(/Time passed\s*([\d.]+)/)[1]); await page.waitForTimeout(3000); await press('.sim .go'); await page.waitForTimeout(400); const held = await time(); await page.waitForTimeout(1500); assert.equal(await time(), held); await press('.sim .go'); await page.waitForTimeout(3000); assert.ok(await time() > held, 'carries on after a pause'); await shot('20-heavy-hot'); await press('.sim .go')
+    await press('.sim summary'); assert.match(await page.locator('.sim details').innerText(), /running on/); await press('text=Remove the heavy engine'); await page.waitForSelector('.setup .go', { timeout: 60_000 }); assert.ok(!existsSync(join(tmp, 'settings', 'engine')), 'nothing left behind'); await press('[aria-label="Close the simulator"]')
+  })
   await step('dark colours', async () => { await press('text="File"'); await press('text=Dark colours'); await page.waitForTimeout(300); await shot('10-dark'); await press('.rail .tile'); await shot('11-table'); await page.keyboard.press('Escape'); await press('text="File"'); await press('text=Light colours') })
   await step('save a project folder, quit, reopen it', async () => {
     await library('Magnesium oxide').catch(() => library('Copper')); const n = await count(), name = await page.locator('#docname').inputValue()
@@ -163,6 +205,6 @@ if (!phone) {
     await library('Copper'); await pick(join(tmp, dir, 'matterlab.json')); await page.keyboard.press('Control+o'); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await count(), n); assert.equal(await page.locator('#docname').inputValue(), name); assert.equal(await label(), 'Made and tested')
     await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForFunction(() => document.querySelector('#docname').value === 'out'); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
   })
-  await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'open,save,saveProject']))
+  await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'engine,open,save,saveProject']))
 }
 assert.deepEqual(errors, []); await app.close(); console.log('All good')

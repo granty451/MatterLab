@@ -6,11 +6,11 @@ Updated 30 December 2026.
 
 | Check | State |
 |---|---|
-| Physics engine runs | Yes, on a Linux processor. Not tried on a graphics card. |
+| Physics engine runs | Yes, on Windows and Linux processors, set up from inside the app. The engine alone has passed on an Apple chip Mac. Not tried on a graphics card. |
 | Runs on an RTX 4060 | **Open.** Run `uv run engine/check.py` on that PC. |
 | 50,000 atoms at 60 frames a second | **Open.** In the app, choose File, Test 3D speed. It uses 51,840 atoms and names the graphics card. |
-| Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. |
 | The website can go on a home screen, and opens with no internet | Checked in Chrome on every change. **Open** on a real iPhone or Android phone. |
+| Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. On a Mac, 3D design, the lattice lab and the heavy engine inside the app went in before that check could run, because GitHub had no Mac machine free. |
 | Installs on a normal home PC | **Open.** The installers aren't signed, so expect a warning. |
 
 Engine results on a processor, with MACE-MPA-0. The 2% limit was picked after seeing the first results, so this shows that it runs, not that it's accurate.
@@ -80,6 +80,61 @@ What it can't do:
 - **It's a costume.** It protects you from nothing, and the helmet blocks a lot of your view.
 - **The design is our own.** Please keep film models, logos and names out of it.
 
+## The lattice lab
+
+Pass mark: one lattice printed, tested and logged against its prediction. **Open.** Nobody has printed or squashed one yet.
+
+| Check | Result |
+|---|---|
+| A bending bar and a buckling column, against textbook formulas | Within 1% and 3% |
+| Stiffness of all six patterns at two thicknesses, against a separate, slower sum on the solid shape | Within 18%, and usually within 10%. How much of each strut the joints bury was tuned to this same check. |
+| A printed PLA octet from [a published test](https://doi.org/10.1590/0104-1428.20260019) (8 mm repeats, 1.2 mm struts) | Our sum gives 167 MPa with their measured plastic. Their own sum gave 146, and the real print measured 62. |
+| Each printer file is one closed solid | Yes, tested on every change |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all six patterns at 36 mm. |
+
+- **Real prints can be far off the sums,** as that published test shows. It's why the app locks in a prediction before you test. We only simulated part of their block, and the paper gives two different sizes for it.
+- **The snapping point hasn't been checked against anything.** It's when the most strained strut reaches the breaking stress on the plastic's data sheet. What happens after that isn't worked out.
+- **TPU is treated as a perfect spring.** The real thing gets softer the further it goes, and we don't work out when it tears.
+- **Struts can pass through each other.** The app stops at 16% squash, before that matters much.
+- **PLA and PETG movement is drawn 10 times bigger than real.** The numbers aren't.
+- **Plastic numbers come from UltiMaker's data sheets,** for bars printed standing up. The bulge of each plastic is a typical value, not from a sheet.
+- **It must never be used to say something will hold a person.**
+
+## 3D design
+
+| Check | State |
+|---|---|
+| Every shape, cut and starter comes out as one or more closed solids | Yes, tested on every change |
+| Cuts remove the right amount, against sums done by hand | Yes, tested on every change |
+| Gears with 12 and 20 teeth turn a full tooth without overlapping | Yes, tested on every change |
+| The hinge stays in two separate parts as it folds to 180 degrees | Yes, tested on every change |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all five starters. |
+| Someone has printed one | **Open.** The gaps for moving parts, 0.4 mm in the hinge and 0.3 mm all round the lid and pegs, are our pick, not tested. |
+
+- **Curves are made of flat faces**, 64 to a circle. That's fine for printing. It isn't exact CAD, so there's no STEP file.
+- **Holes cut every solid they touch**, except ones marked to be left alone.
+- **It doesn't work out strength.**
+- **Not in it yet:** rounded edges other than a box's upright corners, screw threads, lining shapes up with each other, and moving hinges on screen.
+## The heavy engine
+
+It runs MACE-MPA-0 as a separate program, set up from inside the desktop app. Checked on a processor:
+
+| Check | Result |
+|---|---|
+| Pull, against the slope of the energy, on aluminium, graphene and a nanotube | Matches to 6 figures or better |
+| Stiffness of aluminium along the cube edge (textbook value, about 64 GPa) | 68 GPa |
+| Copper, the same way (about 67) | 56 to 61 GPa |
+| Diamond, the same way (about 1,050) | 670 GPa, a third too low |
+| Graphene (1,050, calculated) | 843 GPa, a fifth too low |
+| Where perfect graphene gives way in its strongest and weakest directions (Liu and others, 2007: 110 GPa at 19%, 121 GPa at 27%) | 106 GPa at 19%, 128 GPa at 28% |
+
+What it can't do:
+
+- **No twisting or sliding yet.** Those stay with the quick engine.
+- **It misses the weak pull between layers,** so stacked sheets and nested tubes can drift apart.
+- **The size limits are guesses.** 1,000 atoms on an NVIDIA card and 200 on a processor haven't been tuned, and no NVIDIA card has been tried.
+- **The Python packages are pinned by version, not by fingerprint.** The installer and the model are checked by fingerprint.
+
 ## Known limits
 
 - **Presets are ideal shapes.** They haven't been allowed to settle until you press Settle.
@@ -90,8 +145,8 @@ What it can't do:
 - **Models over 20,000 atoms aren't saved automatically.** The app tells you.
 - **The most it will build is 60,000 atoms.**
 
-## Before simulation goes in
+## Still to decide
 
-- Compare MACE-MPA-0 with Orb-v3 on carbon before picking the default.
+- Compare MACE-MPA-0 with Orb-v3 on carbon before settling on the heavy engine's model.
 - Layered and nested carbon needs a dispersion correction with MACE-MP models.
 - PyTorch has to stay on 2.10, because MACE needs a feature that newer versions dropped.

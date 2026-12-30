@@ -1,6 +1,12 @@
 # MatterLab
 
-An open-source materials science and 3D design app. Right now it's an atom bench: build crystals, nanotubes, nanoparticles and molecules, and see where every number came from.
+An open-source materials science and 3D design app. Build crystals, nanotubes and molecules atom by atom, pull them until they snap, steer nanobots, and design parts for a 3D printer. Every number says where it came from.
+
+![A carbon nanotube being pulled until it snaps](docs/pictures/nanotube-snapping.webp)
+
+| ![Three nanotubes inside each other](docs/pictures/nested-tubes.webp) | ![A swarm of nanobots over a silver surface](docs/pictures/nanobots.webp) | ![A printable lattice being squashed](docs/pictures/lattice.webp) |
+|---|---|---|
+| Build it from atoms | Play with nanobots | Squash a printable lattice |
 
 **This is an early version.** The built-in simulator uses simple published models. They're good for some questions and useless for others, and the app says which. None of them can prove that something you invent could be made.
 
@@ -10,6 +16,9 @@ An open-source materials science and 3D design app. Right now it's an atom bench
 - **Simulate:** settle, heat, stretch, twist and slide. Carbon sheets, tubes and diamond can be pulled until they snap. Works for carbon, silicon, germanium, silicon carbide, flat boron nitride, and pure copper, silver, gold, nickel or platinum, up to 3,000 atoms.
 - **Play:** steer a swarm of nanobots with your finger. Have them draw, coat a surface or dig it up, or drag, lift and spray the atoms yourself. The bots are made up. The atoms follow a published formula, for silver, gold, copper, nickel and platinum.
 - **Suit up:** build an armoured suit piece by piece, paint it, size it to yourself, zoom from the metal down to real atoms, and save any piece as a 3MF file for a 3D printer. It's a costume, not protection.
+- **Squash a lattice:** pick a pattern, push down on it with your finger, and see how much it takes and where it snaps. Save it for a 3D printer, squash the real one, and see how far off the prediction was.
+- **Design:** make your own 3D parts from shapes, or draw one with your finger. Cut holes, hollow things out, mesh gears, and save it all as a 3MF file for a 3D printer.
+- **Simulate nearly anything else (desktop app):** the optional heavy engine settles, heats and stretches mixes of 89 elements, up to 1,000 atoms on an NVIDIA card or 200 without one.
 - **Edit:** add, move, delete, swap, copy and join atoms, with undo for everything.
 - **Measure:** distances, angles and twists.
 - **Open and save:** CIF, XYZ, POSCAR, pictures, and projects saved as plain folders.
@@ -39,16 +48,18 @@ npm start
 
 ## Which computers
 
-| | App and built-in simulator | Heavy physics engine (not in the app yet) |
+| | App and built-in simulator | Heavy physics engine (optional) |
 |---|---|---|
 | Windows | Yes | Yes, quickest with an NVIDIA card |
 | Linux | Yes | Yes, quickest with an NVIDIA card |
-| Mac with an Apple chip | Yes | Yes, on the processor |
-| Mac with an Intel chip | Yes, with its own installer | No. PyTorch has dropped Intel Macs. |
+| Mac with an Apple chip | Yes | On the processor. The engine passed on a Mac, but not yet from inside the app. |
+| Mac with an Intel chip | Yes, with its own installer | No. The PyTorch software it needs has dropped Intel Macs. |
 
-## Try the heavy physics engine
+## The heavy physics engine
 
-It isn't in the app yet, and will cover far more elements. To see whether your computer can run it, install [uv](https://docs.astral.sh/uv/) and run:
+In the desktop app, open the simulator, pick **Heavy** and press **Set it up**. That downloads about 1 GB, or 4 GB with an NVIDIA card, into one folder that the app can remove again. Everything else works without it.
+
+To check it against measured crystals without the app, install [uv](https://docs.astral.sh/uv/) and run:
 
 ```
 uv run engine/check.py
