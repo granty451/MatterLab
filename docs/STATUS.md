@@ -94,10 +94,11 @@ Pass mark: one lattice printed, tested and logged against its prediction. **Open
 
 - **Real prints can be far off the sums,** as that published test shows. It's why the app locks in a prediction before you test. We only simulated part of their block, and the paper gives two different sizes for it.
 - **The snapping point hasn't been checked against anything.** It's when the most strained strut reaches the breaking stress on the plastic's data sheet. What happens after that isn't worked out.
-- **TPU is treated as a perfect spring.** The real thing gets softer the further it goes, and we don't work out when it tears.
-- **Struts can pass through each other.** The app stops at 16% squash, before that matters much.
+- **TPU softens as it goes, to match a real data sheet within 3%** (7.9 MPa at 50% stretch, 9.9 at 100%). Those are stretching tests, and we use them for squashing too. Each strut softens as a whole, not just where it bends most. We don't work out when it tears.
+- **Struts bump into each other and pile up.** Two crossed bars push back exactly as Hertz's formula says. They slide with no friction, and a strut folded in half can still pass through itself. A deep squash hasn't been checked against a real one.
+- **TPU stops at half its height,** because past that the struts are too mashed to count as beams. The app says so on screen.
 - **PLA and PETG movement is drawn 10 times bigger than real.** The numbers aren't.
-- **Plastic numbers come from UltiMaker's data sheets,** for bars printed standing up. The bulge of each plastic is a typical value, not from a sheet.
+- **Plastic numbers come from data sheets,** Ultrafuse's for TPU and UltiMaker's for PLA and PETG, for bars printed standing up. The bulge of each plastic is a typical value, not from a sheet.
 - **It must never be used to say something will hold a person.**
 
 ## 3D design
