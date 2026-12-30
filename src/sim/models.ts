@@ -1,5 +1,6 @@
 import { findBonds, type Cell, type Structure } from '../core/structure'
 import type { Pairs } from './pairs'
+import { screened } from './screened'
 
 /** Adds forces to `f` and the strain derivative of the energy to `w` (xx, yy, zz), and returns the energy. eV and Å. */
 export interface Force { reach: number; half: boolean; apart?: Int32Array; run(x: Float64Array, cell: Cell | null, p: Pairs, f: Float64Array, w: Float64Array): number }
@@ -115,7 +116,7 @@ export function metal(el: string, n: number): Force {
 }
 
 // ---- Choosing one ----------------------------------------------------------
-export interface Model { name: string; paper: string; doi: string; good: string; bad: string; forces: Force[]; dt: number; group: Int32Array; groups: number; tear: number | null }
+export interface Model { name: string; paper: string; doi: string; good: string; bad: string; forces: Force[]; dt: number; group: Int32Array; groups: number; tear: number | null; /** Made for bonds that snap. */ snaps?: boolean }
 export const MAX_SIM = 3000
 
 /** Separate pieces: atoms joined by bonds share a number. */
@@ -124,6 +125,13 @@ export function pieces(s: Structure): { group: Int32Array; groups: number } {
   for (const b of findBonds(s)) up[top(b.i)] = top(b.j)
   const ids = new Map<number, number>(), group = up.map((_, i) => { const t = top(i); if (!ids.has(t)) ids.set(t, ids.size); return ids.get(t)! })
   return { group, groups: ids.size }
+}
+
+/** The model for pulling and twisting. Joined-up carbon gets the one made for breaking, and the rest keep their usual one. */
+export function strong(s: Structure): Model | string {
+  const m = pick(s); if (typeof m === 'string' || m.groups > 1 || s.atoms.some(a => a.el !== 'C')) return m
+  return { ...m, name: 'Tersoff with screening', paper: 'Pastewka and others, Physical Review B, 2013', doi: '10.1103/PhysRevB.87.205410', good: 'how carbon stretches and snaps. In quantum calculations by Liu and others (2007), perfect graphene gives way when stretched 19% one way and 27% the other. This gives 18% and 25%',
+    bad: 'It snaps up to 15% too easily and is about 10% too stiff, and it makes carbon 3% too big. It runs near absolute zero with no flaws, so real carbon breaks sooner. The exact way the pieces tear is one possibility, not a prediction.', forces: [screened(s.atoms.length)], tear: null, snaps: true }
 }
 
 /** The right quick model for these atoms, or the reason there isn't one. */

@@ -31,3 +31,11 @@ for m in json.load(open(d / "forces.json")):
     a = a.repeat([2 if p and a.cell.lengths()[q] < 7 else 1 for q, p in enumerate(a.pbc)]); times = len(a) // len(m["atoms"]); a.calc = Tersoff(P)
     e, f = a.get_potential_energy() / times, a.get_forces()[:len(m["atoms"])]; worst = np.abs(f.ravel() - m["f"]).max()
     assert abs(e - m["e"]) < 1e-5 * abs(e) and worst < 1e-4, (m["name"], e, m["e"], worst); print("ok", f"forces in {m['name']}, {e:.3f} eV, worst difference {worst:.1e} eV/Å")
+
+# The breaking formula against its authors' own program.
+import atomistica; from atomistica.parameters import Tersoff_PRB_39_5566_Si_C__Scr as SCREENED
+for m in json.load(open(d / "breaking.json")):
+    x = np.array(m["x"]).reshape(-1, 3); a = Atoms(f"C{len(x)}", x, cell=m["cell"], pbc=m["pbc"] if m["cell"] else False)
+    if not m["cell"]: a.center(20)
+    a.calc = atomistica.TersoffScr(**SCREENED); e, f = a.get_potential_energy(), a.get_forces(); worst = np.abs(f.ravel() - m["f"]).max()
+    assert abs(e - m["e"]) < 1e-5 * abs(e) and worst < 1e-3, (m["name"], e, m["e"], worst); print("ok", f"breaking {m['name']}, {e:.3f} eV, worst difference {worst:.1e} eV/Å")

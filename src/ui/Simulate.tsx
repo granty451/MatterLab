@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { evidence } from '../core/evidence'
 import { CARDS } from '../core/recipes'
-import { pick } from '../sim/models'
+import { pick, strong } from '../sim/models'
 import { actions, between, start, type Action, type Frame, type Now, type Run } from '../sim/sim'
 import { live } from './Bench'
 import { Icon, Mark } from './icons'
@@ -41,11 +41,11 @@ export function Simulate() {
       const t = performance.now(); let end = false
       // Half the time goes on physics and half on drawing, whatever the speed of the machine.
       spare = Math.max(12, Math.min(60, t - before - spare)); before = t
-      while (performance.now() - t < spare) { const n = r.next(); if (!n) { end = true; break } last = n; const f = film.current; if (pace && (n.done || (n.graph && n.graph.points.length > (f.at(-1)?.now.graph?.points.length ?? 0)))) f.push(r.frame(n)); if (n.done) { end = true; break } }
+      while (performance.now() - t < spare) { const n = r.next(); if (!n) { end = true; break } last = n; const f = film.current; if (pace && (n.done || n.snap || (n.graph && n.graph.points.length > (f.at(-1)?.now.graph?.points.length ?? 0)))) f.push(r.frame(n)); if (n.done) { end = true; break } }
       if (!Number.isFinite(r.sim.e)) { reset(); return b.say('The atoms flew apart faster than the model can follow. Settle it first, or use less heat.', true) }
       if (pace && film.current.length) {
         const f = film.current, finished = !!f.at(-1)!.now.done, passed = Math.min(0.1, (t - clock) / 1000); clock = t
-        const where = Math.min(f.length - 1, at.current + passed * pace), n = showAt(where), stop = finished && where >= f.length - 1
+        const speed = f[Math.min(f.length - 1, Math.floor(at.current) + 1)].now.snap ? 20 : pace, where = Math.min(f.length - 1, at.current + passed * speed), n = showAt(where), stop = finished && where >= f.length - 1
         if (stop || t - told > 120) { told = t; setNow(n); setHead(where) }
         if (stop) setOn(false); else raf = requestAnimationFrame(loop)
         return
@@ -59,6 +59,7 @@ export function Simulate() {
     raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf)
   }, [on])
 
+  const used = act === 'stretch' || act === 'twist' ? strong(doc.s) : model, shown = typeof used === 'string' ? null : used
   const card = useRef<HTMLElement>(null)
   useEffect(() => { // The 3D view shrinks to the space left above this panel, so nothing hides behind it.
     const main = card.current!.parentElement!, fit = () => main.style.setProperty('--dock', `${card.current?.offsetHeight ?? 0}px`), w = new ResizeObserver(fit); w.observe(card.current!); fit(); const t = setTimeout(() => live.scene?.fit(), 60)
@@ -84,7 +85,7 @@ export function Simulate() {
       {act === 'heat' && <label className="num"><span>Heat<small>{(kelvin - 273).toLocaleString()} °C</small></span><input type="range" min={10} max={4000} step={10} value={kelvin} aria-label="Temperature" onChange={e => { setKelvin(+e.target.value); run.current?.set(+e.target.value) }} /><output>{kelvin} K</output></label>}
       {!on && now && film.current.length > 1 && <label className="num drag"><span>{DRAG[act]}</span><input type="range" min={0} max={film.current.length - 1} step="any" value={head} aria-label={DRAG[act]} onChange={e => drag(+e.target.value)} /><output>{now.rows[0][1]}{now.rows[0][2].length < 3 && now.rows[0][2]}</output></label>}
       <div className="row"><button className="go" onClick={go}>{on ? 'Pause' : now && !now.done ? 'Carry on' : now?.done ? 'Run it again' : 'Start'}</button>{now && !on && <><button onClick={keep}>Keep this shape</button><button onClick={reset}>Put it back</button></>}</div>
-      <details><summary>Can I trust this?</summary><p>These numbers are calculated with a simple model called {model.name}. It is good for {model.good}.</p><p>{model.bad}</p><p>1 ps is a trillionth of a second. 1 GHz is a billion times a second.</p><p>It can't prove that something could be made. <a href={`https://doi.org/${model.doi}`} target="_blank" rel="noreferrer">{model.paper}</a></p></details>
+      <details><summary>Can I trust this?</summary><p>These numbers are calculated with a simple model called {shown!.name}. It is good for {shown!.good}.</p><p>{shown!.bad}</p><p>1 ps is a trillionth of a second. 1 GHz is a billion times a second.</p><p>It can't prove that something could be made. <a href={`https://doi.org/${shown!.doi}`} target="_blank" rel="noreferrer">{shown!.paper}</a></p></details>
     </>}
   </section>
 }

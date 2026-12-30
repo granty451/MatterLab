@@ -24,7 +24,7 @@
 
 ```
 npm test                 maths, files, labels and material cards
-npm run test:ase         compares our shapes with ASE (needs pip install ase)
+npm run test:ase         compares our shapes and forces with ASE and Atomistica (needs pip install ase spglib atomistica)
 npm run build && npm run test:app     uses the desktop app like a person would
 npm run preview && node tests/ui/app.mjs --phone     the same at phone size (set CHROME to your browser)
 npm run check:licences
