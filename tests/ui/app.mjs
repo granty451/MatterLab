@@ -205,6 +205,6 @@ if (!phone) {
     await library('Copper'); await pick(join(tmp, dir, 'matterlab.json')); await page.keyboard.press('Control+o'); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await count(), n); assert.equal(await page.locator('#docname').inputValue(), name); assert.equal(await label(), 'Made and tested')
     await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForFunction(() => document.querySelector('#docname').value === 'out'); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
   })
-  await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'engine,open,save,saveProject']))
+  await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'engine,open,save,saveProject,updateNow,updateReady']))
 }
 assert.deepEqual(errors, []); await app.close(); console.log('All good')
