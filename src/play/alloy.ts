@@ -1,13 +1,14 @@
 import { METALS, type Force } from '../sim/models'
 
 const FINE = 4096
-/** Holds or pulls one atom towards a point. `flat` leaves its height alone, so it rides over the bumps. */
-export interface Pull { id: number; to: [number, number, number]; flat?: boolean; /** eV/Å, filled in as it runs. */ now?: number }
-export const GRIP = 4 // Most a finger or a bot can pull, eV/Å. About what it takes to lift an atom out of a flat surface.
+/** Holds or pulls one atom towards a point. */
+export interface Pull { id: number; to: [number, number, number]; /** eV/Å, filled in as it runs. */ now?: number }
+/** How stiff a pull is, eV/Å², and the most it can manage, eV/Å. A flat surface lets go of an atom at about 4, so this never gets stuck. */
+export const STIFF = 8, GRIP = 12
 
 /** Sutton and Chen's formula for one metal, with Rafii-Tabar and Sutton's rule for the pull between two different ones:
  *  each pair term is the geometric mean of the two pure ones. Tables make it quick enough to run while you play. */
-export function alloy(els: string[], held: Uint8Array): Force & { rho: Float64Array } {
+export function alloy(els: string[], held: Uint8Array): Force {
   const kinds = [...new Set(els)], K = kinds.length, k = Uint8Array.from(els, e => kinds.indexOf(e)), n = els.length, sink = kinds.map(e => METALS[e][0] * METALS[e][2])
   const table = kinds.flatMap(p => kinds.map(q => {
     const [e1, a1, , n1, m1] = METALS[p], [e2, a2, , n2, m2] = METALS[q], R = a1 + a2, N = (n1 + n2) / 2, M = (m1 + m2) / 2, A = Math.sqrt(e1 * e2) * a1 ** (n1 / 2) * a2 ** (n2 / 2), B = a1 ** (m1 / 2) * a2 ** (m2 / 2)
@@ -18,7 +19,7 @@ export function alloy(els: string[], held: Uint8Array): Force & { rho: Float64Ar
   }))
   const rho = new Float64Array(n), base = new Float64Array(n), slope = new Float64Array(n); let first = true, live = new Int32Array(0), D = new Float64Array(0)
   return {
-    reach: Math.max(...table.map(t => Math.sqrt(t.R2))), half: true, rho,
+    reach: Math.max(...table.map(t => Math.sqrt(t.R2))), half: true,
     run(x, cell, p, f, w) {
       let E = 0, c = 0; rho.set(base); if (live.length < 2 * p.j.length) { live = new Int32Array(2 * p.j.length); D = new Float64Array(5 * p.j.length) }
       for (let i = 0; i < n; i++) for (let q = p.at[i], ki = k[i] * K; q < p.at[i + 1]; q++) {
