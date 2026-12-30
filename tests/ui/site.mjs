@@ -21,6 +21,8 @@ page.on('pageerror', e => errors.push(e.message))
 const step = async (n, f) => { await f(); console.log('ok', n) }, ready = () => page.waitForSelector('canvas', { timeout: 30_000 })
 
 await step('opens and keeps a copy', async () => { await page.goto(url); await ready(); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => navigator.serviceWorker.controller) })
+await step('a shared link goes past the intro', async () => { const p = await context.newPage(); await p.goto(url + '#b=x'); await p.waitForSelector('canvas'); assert.equal(await p.locator('.tour').count(), 0); await p.close() })
+await step('the intro shows once', async () => { await page.locator('text=Skip the intro').tap(); await page.reload(); await ready(); assert.equal(await page.locator('.tour').count(), 0) })
 await step('Chrome says it can be installed', async () => {
   const cdp = await context.newCDPSession(page), m = await cdp.send('Page.getAppManifest'); assert.deepEqual(m.errors, [])
   // A Playwright window counts as private browsing, which is the one complaint to expect.
