@@ -31,6 +31,14 @@ await step('Chrome says it can be installed', async () => {
   assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.map(e => e.errorId).filter(e => e !== 'in-incognito'), [])
   for (const s of [180, 192, 512]) assert.deepEqual(await page.evaluate(async s => { const i = new Image(); i.src = `icon-${s}.png`; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, s), [s, s])
 })
+await step('a link from someone opens their build straight away', async () => {
+  await page.locator('text="Share"').tap(); const end = new URL(await page.locator('.share input').inputValue()).hash
+  // One page at a time, because a test machine with no graphics card may stop drawing one that's behind another.
+  await page.goto('about:blank'); await page.goto(url + end); await ready(); const seen = () => page.evaluate(() => ({ name: document.querySelector('#docname')?.value, label: document.querySelector('.stamp strong')?.textContent, welcome: !!document.querySelector('.welcome'), toast: document.querySelector('.toast')?.textContent, at: location.href }))
+  await page.waitForSelector('.welcome', { state: 'detached' }).catch(async () => { throw new Error(`The link didn't open: ${JSON.stringify(await seen())}`) })
+  const s = await seen(); assert.deepEqual([s.name, s.label, s.at], ['3-wall nanotube', 'Plausible, not calculated', url])
+  await page.waitForFunction(() => localStorage.getItem('matterlab.bench')); await page.evaluate(() => localStorage.removeItem('matterlab.bench')); await page.reload(); await page.waitForSelector('.welcome')
+})
 await step('a new version shows on the next open', async () => { mark = '<i id="v2"></i>'; await page.reload(); await ready(); assert.equal(await page.locator('#v2').count(), 1) })
 // Times the copy arriving, not the page drawing, which alone can take 14 seconds on a busy test machine.
 await step('a stuck connection still opens the kept copy', async () => { stall = true; await page.reload(); await ready(); const wait = await page.evaluate(() => performance.getEntriesByType('navigation')[0].responseStart); assert.ok(wait > 2_500 && wait < 8_000, `the copy took ${Math.round(wait)} ms`); assert.equal(await page.locator('#v2').count(), 1) })

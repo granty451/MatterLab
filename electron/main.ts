@@ -63,7 +63,7 @@ app.whenReady().then(() => {
     try { const r = await net.fetch(pathToFileURL(path).href), h = new Headers(r.headers); h.set('Content-Security-Policy', CSP); return new Response(r.body, { headers: h }) } catch { return new Response('Not found', { status: 404 }) }
   })
   session.defaultSession.setSpellCheckerLanguages([]) // Otherwise Chromium downloads a dictionary from Google, even with spellcheck off below.
-  session.defaultSession.setPermissionRequestHandler((_, __, ok) => ok(false))
+  session.defaultSession.setPermissionRequestHandler((_, what, ok) => ok(what === 'clipboard-sanitized-write')) // Only for Copy link.
   // The app has its own File menu and shortcuts. A Mac still needs the system one for quit, copy and paste.
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
   startUpdates()

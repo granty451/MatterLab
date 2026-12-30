@@ -6,8 +6,8 @@ import { FULL, tidy, type Shape } from './shapes'
 
 const SAVE = 'matterlab.design', DEEP = 100
 interface State {
-  /** A 3D file waiting to come in. */
-  incoming: File | null
+  /** A 3D file waiting to come in, or a design from a link. */
+  incoming: File | { shapes?: unknown; models?: unknown } | null
   /** Nobody has designed anything here yet, so there's a ready-made one to look at first. */
   fresh: boolean
   open: boolean; shapes: Shape[]; chosen: number | null; past: Shape[][]; next: Shape[][]; printer: PrinterId

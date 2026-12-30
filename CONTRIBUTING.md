@@ -20,6 +20,7 @@
 | `src/lattice` | The lattice lab. `cells.ts` holds the patterns, `frame.ts` works out bending struts, `squash.ts` presses a block, `shape.ts` makes the printable solid. |
 | `src/ui` | The app you see |
 | `site` | Icons and the offline copy's script for the website. The page itself is the same app. |
+| `src/core/link.ts`, `src/ui/Share.tsx` | Share links. Anything in one comes from a stranger, so check it before using it, and old links have to keep working. |
 | `src/data` | Generated data. Don't edit by hand. |
 | `electron` | The desktop window, and the only code that touches your files |
 | `engine` | The heavy physics engine, a separate Python program, and a check of its results |
