@@ -166,7 +166,21 @@ await step('design a part: drag it, cut it, draw one, save it', async () => {
   await press('.design [role=tab]:has-text("Make it real")'); assert.match(await page.locator('.design .fact').innerText(), /in 2 separate pieces\. About \d+ g/); await shot('33-print')
   const save = async (button, name) => { const file = join(tmp, name); if (phone) { const [d] = await Promise.all([page.waitForEvent('download'), press(button)]); await d.saveAs(file) } else { await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }) }, file); await press(button); await page.waitForSelector(`.toast:has-text("Saved ${name}")`) } return file }
   assert.equal(readFileSync(await save('.design .go', 'part.3mf')).subarray(0, 2).toString(), 'PK')
-  await press('.design [role=tab]:has-text("Shapes")'); const kept = await save('text=Save it', 'part.json'); await press('.bits button:has-text("Hinge")'); assert.ok(await shapes() > 5); await shot('34-hinge'); await page.locator('.design input[type=file]').setInputFiles(kept); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await shapes(), 3)
+  await press('.design [role=tab]:has-text("Shapes")'); const kept = await save('text=Save it', 'part.json'); await press('.bits button:has-text("Hinge")'); assert.ok(await shapes() > 5); await shot('34-hinge'); await page.locator('#designfile').setInputFiles(kept); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await shapes(), 3)
+  await press('text=Back to atoms'); await page.waitForSelector('.design', { state: 'detached' })
+})
+await step('bring in a build made in Blender, cut it, print it, and find it still there', async () => {
+  const shapes = async () => +(await page.locator('.design .stage').getAttribute('aria-label')).match(/(\d+) shapes/)[1], rover = resolve('tests/models/rover.glb'), longest = page.locator('label:has(span:text-is("Longest side")) input'), said = t => page.waitForSelector(`.toast:has-text("${t}")`)
+  // Dropped or opened on the atoms, a 3D file goes to the design screen by itself.
+  if (phone) await page.locator('#openfile').setInputFiles(rover); else { await app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] }) }, rover); await press('text="File"'); await press('text=Open a file') }
+  await said('Brought in rover.glb'); await page.waitForFunction(() => window.__design); await page.waitForTimeout(700); assert.equal(await longest.inputValue(), '200'); await shot('39-rover')
+  await press('.design [role=tab]:has-text("Shapes")'); await press('text=Clear the bed'); await page.locator('#buildfile').setInputFiles(rover); await longest.waitFor(); await page.waitForTimeout(600); assert.equal(await shapes(), 1)
+  await longest.fill('120'); assert.equal(await page.locator('.trio label:has(span:text-is("Tall")) input').inputValue(), '78'); await press('text=Cut a hole in it'); await page.waitForTimeout(300); await press('text=See it finished'); await shot('40-rover-cut'); await press('text=Keep editing')
+  await press('.design [role=tab]:has-text("Make it real")'); assert.match(await page.locator('.design .fact').innerText(), /^120 × 78 × 78 mm, in 1 separate piece/)
+  await press('.design [role=tab]:has-text("Shapes")'); await page.locator('#buildfile').setInputFiles({ name: 'robot.blend', mimeType: '', buffer: Buffer.from('BLENDER') }); await said('File, Export, glTF'); assert.equal(await shapes(), 2)
+  await page.locator('#buildfile').setInputFiles(join(tmp, 'part.3mf')); await said('Brought in part.3mf'); assert.equal(await shapes(), 3); await press('[aria-label=Undo] >> visible=true'); assert.equal(await shapes(), 2)
+  await page.locator('#buildfile').setInputFiles(resolve('tests/models/open.glb')); await page.waitForSelector('.design .note:has-text("gaps in its surface")'); assert.equal(await shapes(), 3); await page.waitForTimeout(700); await shot('41-gaps')
+  await page.waitForTimeout(500); await page.reload(); await page.waitForSelector('canvas'); await press(phone ? '.foot button:has-text("Design")' : 'header button:text-is("Design")'); await page.waitForFunction(() => window.__design); await page.waitForTimeout(700); assert.equal(await shapes(), 3, 'your builds came back'); await shot('42-back')
   await press('text=Back to atoms'); await page.waitForSelector('.design', { state: 'detached' })
 })
 await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))

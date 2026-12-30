@@ -13,7 +13,8 @@ import { openPlay, usePlay } from '../play/store'
 import { Play } from '../play/Play'
 import { openLattice, useLattice } from '../lattice/store'
 import { Lattice } from '../lattice/Lattice'
-import { openDesign, useDesign } from '../design/store'
+import { MODEL_FILE } from '../design/read'
+import { bringIn, openDesign, useDesign } from '../design/store'
 import { Design } from '../design/Design'
 import { blank, useBench, useDoc, type Level, type Tool } from './store'
 
@@ -26,7 +27,9 @@ export function App() {
   useEffect(() => { document.documentElement.classList.toggle('dark', dark) }, [dark])
 
   const take = (name: string, text: string) => { try { b.load(parse(name, text)); b.say(`Opened ${name}`) } catch (e) { b.say((e as Error).message, true) } }
-  const open = async () => { setMenu(false); if (!desktop) return file.current!.click(); try { const f = await desktop.open(); if (f) take(f.name, f.text) } catch (e) { b.say((e as Error).message, true) } }
+  /** Atoms open here. A 3D build goes to the design screen. */
+  const receive = async (f: File) => MODEL_FILE.test(f.name) ? bringIn(f) : take(f.name, await f.text())
+  const open = async () => { setMenu(false); if (!desktop) return file.current!.click(); try { const f = await desktop.open(); if (f) await receive(new File([f.data], f.name)) } catch (e) { b.say((e as Error).message, true) } }
   const store = async (f: Format) => { setMenu(false); const st = useBench.getState(); try { const n = await save(st.steps[st.at].doc, f, st.steps.slice(0, st.at + 1).map(x => x.label), () => live.scene!.picture()); if (n) b.say(`Saved ${n}`) } catch (e) { b.say((e as Error)?.message || "That didn't save.", true) } }
 
   const speed = async () => {
@@ -50,7 +53,7 @@ export function App() {
   }, [])
   const tool = TOOLS.find(t => t[0] === b.tool) ?? TOOLS[0], close = () => setSide(null)
 
-  return <div className={`app ${side ?? ''}`} onDragOver={e => e.preventDefault()} onDrop={async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) take(f.name, await f.text()) }}>
+  return <div className={`app ${side ?? ''}`} onDragOver={e => e.preventDefault()} onDrop={async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) await receive(f) }}>
     <header>
       <h1>MatterLab</h1>
       <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => b.set({ level: i + 1 as Level })}>{n}</button>)}</div>
@@ -67,7 +70,7 @@ export function App() {
         <button role="menuitem" disabled={!doc.s.cell} onClick={() => store('cif')}>Export CIF</button><button role="menuitem" onClick={() => store('xyz')}>Export XYZ</button><button role="menuitem" disabled={!doc.s.cell} onClick={() => store('poscar')}>Export POSCAR</button><button role="menuitem" onClick={() => store('png')}>Save a picture</button><hr />
         <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => { setMenu(false); b.set({ level: i + 1 as Level }) }}>{n}</button>)}</div>
         <button role="menuitem" onClick={() => { setMenu(false); b.set({ theme: dark ? 'light' : 'dark' }) }}>{dark ? 'Light' : 'Dark'} colours</button><button role="menuitem" onClick={() => { setMenu(false); b.set({ guide: 0, seenSource: false, seenLabel: false, tool: 'select' }) }}>Show me around</button><button role="menuitem" onClick={speed}>Test 3D speed</button></div></>}</div></>}
-      <input ref={file} id="openfile" type="file" hidden accept=".cif,.xyz,.extxyz,.vasp,.poscar,.json,.matterlab" onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) take(f.name, await f.text()) }} />
+      <input ref={file} id="openfile" type="file" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await receive(f) }} />
     </header>
 
     <Left tab={tab} setTab={setTab} done={close} />
