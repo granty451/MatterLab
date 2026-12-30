@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-preview/
+dist-electron/
+release/
+.venv/
+__pycache__/
+*.model
+.env*

@@ -1,0 +1,10 @@
+appId: io.github.granty451.matterlab
+productName: MatterLab
+directories: { output: release, buildResources: build }
+files: [dist/**, dist-electron/**, package.json, LICENSE, THIRD-PARTY.md, "!**/node_modules/**"]
+artifactName: MatterLab-${version}-${os}-${arch}.${ext}
+linux: { target: [AppImage, deb], category: Science, maintainer: MatterLab contributors, synopsis: An atom bench where every number says where it came from }
+win: { target: [nsis] }
+nsis: { oneClick: true, perMachine: false }
+mac: { target: [dmg], category: public.app-category.education, identity: null }
+publish: null

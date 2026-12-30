@@ -1,0 +1,47 @@
+{
+  "name": "matterlab",
+  "version": "0.1.0",
+  "description": "An open-source atom bench where every number says where it came from",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/spline-sans-mono": "^6.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.63.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "author": "MatterLab contributors",
+  "homepage": "https://github.com/granty451/MatterLab",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && npm run build:shell",
+    "build:shell": "esbuild electron/main.ts electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outdir=dist-electron --out-extension:.js=.cjs",
+    "start": "npm run build && electron .",
+    "preview": "vite build --mode preview",
+    "test": "vitest run tests/",
+    "test:ase": "python tests/ase_check.py",
+    "test:app": "node tests/ui/app.mjs",
+    "check:cards": "vitest run tests/core.test.ts -t \"material cards\"",
+    "check:licences": "node scripts/licences.mjs",
+    "package": "npm run build && electron-builder --publish never"
+  }
+}

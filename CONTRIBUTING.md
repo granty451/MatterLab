@@ -1,0 +1,32 @@
+# How to help
+
+## Rules that don't bend
+
+- **No fake science.** If something isn't calculated, the app says so. No placeholder results.
+- **Every number has a source.** Don't type numbers into `src/data/cards.json`. Add them to `tools/build_cards.py` with a quote, then rebuild. See [docs/DATA.md](docs/DATA.md).
+- **AI never sets a label.** Labels come from code in `src/core/evidence.ts`.
+- **No keys, passwords or personal details in the repository.**
+- **Ship only code whose licence fits MIT.** `npm run check:licences` stops the rest. GPL tools stay separate programs.
+
+## Where things are
+
+| Folder | What's in it |
+|---|---|
+| `src/core` | Atoms, bonds, builders, files and labels. No screen code. |
+| `src/ui` | The app you see |
+| `src/data` | Generated data. Don't edit by hand. |
+| `electron` | The desktop window, and the only code that touches your files |
+| `engine` | Python physics check, separate from the app |
+| `tools` | Builds the data files |
+
+## Checks
+
+```
+npm test                 maths, files, labels and material cards
+npm run test:ase         compares our shapes with ASE (needs pip install ase)
+npm run build && npm run test:app     uses the desktop app like a person would
+npm run preview && node tests/ui/app.mjs --phone     the same at phone size (set CHROME to your browser)
+npm run check:licences
+```
+
+A Mac check uses GitHub minutes at ten times the normal rate on a private repository, so push finished work rather than every small change.
