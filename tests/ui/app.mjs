@@ -228,7 +228,8 @@ if (!phone) {
     await library('Magnesium oxide').catch(() => library('Copper')); const n = await count(), name = await page.locator('#docname').inputValue()
     const pick = p => app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] }); dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }); dialog.showMessageBox = async () => ({ response: 0 }) }, p)
     await pick(tmp); for (let i = 0; i < 2; i++) { await page.keyboard.press('Control+s'); await page.waitForSelector('.toast:has-text("Saved")'); await page.waitForTimeout(300) }
-    const dir = readdirSync(tmp).find(f => existsSync(join(tmp, f, 'matterlab.json'))); assert.ok(dir, 'folder made'); assert.deepEqual(readdirSync(join(tmp, dir)).sort(), ['matterlab.json', 'structure.cif'])
+    const dir = readdirSync(tmp).find(f => existsSync(join(tmp, f, 'matterlab.json'))); assert.ok(dir, 'folder made'); for (let i = 0; i < 50 && readdirSync(join(tmp, dir)).some(f => f.endsWith('.saving')); i++) await page.waitForTimeout(100) // the first save's message can still be up while the second one writes
+    assert.deepEqual(readdirSync(join(tmp, dir)).sort(), ['matterlab.json', 'structure.cif'])
     for (const [f, m] of [['CIF', 'cif'], ['XYZ', 'xyz'], ['POSCAR', 'vasp']]) { await pick(join(tmp, 'out.' + m)); await press('text="File"'); await press(`text=Export ${f}`); await page.waitForTimeout(400); assert.ok(readFileSync(join(tmp, 'out.' + m)).length > 100) }
     await pick(join(tmp, 'pic.png')); await press('text="File"'); await press('text=Save a picture'); await page.waitForTimeout(600); assert.equal(readFileSync(join(tmp, 'pic.png')).subarray(1, 4).toString(), 'PNG')
     await page.waitForTimeout(800); await app.close(); await start(); assert.equal(await count(), n, 'bench came back by itself')
