@@ -60,6 +60,7 @@ What it can't do:
 | Energy of mixing silver with gold, and copper with nickel, half and half | -2,980 and -480 J/mol. [Published values](https://arxiv.org/abs/cond-mat/9709114) for this formula are -2,710 and -411 at 300 K. |
 | An untouched surface stays put, and a dragged atom goes where it's put | Yes, tested on every change |
 | Nothing hangs in the air: clumps let go of above the surface come back down, and idle bots stand on the stage | Yes, tested on every change |
+| Bots follow orders: build a wall and a fort, sort two metals, clear the surface, build on bumps | Yes, tested on every change. A metal that's a poor fit for the surface (gold on copper or nickel) can leave gaps, and the app says so. |
 | It runs smoothly on a real phone | **Open.** Only tried at phone size on a computer. |
 
 - **The nanobots are made up.** They walk and fly by animation. They only push and pull on the atoms, with a limit on how hard. The bot, its tray and the stage are modelled in Blender by `tools/blender/bot.py`, which says how to rebuild them.

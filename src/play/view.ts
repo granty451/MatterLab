@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import type { V3 } from '../core/structure'
 import { finish, parts, stretch, Walker, type Part } from './bot'
-import { GRASP, MOST, size, type World } from './world'
+import { GRASP, MOST, size, TRIES, type World } from './world'
 
 export type Hand = 'drag' | 'spray' | 'bots' | 'look'
 export interface Way { hand: Hand; lift: boolean; clump: boolean }
@@ -126,9 +126,14 @@ export class PlayView {
       body?.setMatrixAt(i, k.body); belt?.setMatrixAt(i, k.belt); k.legs.forEach((m, j) => (j & 1 ? shin : thigh)?.setMatrixAt(4 * i + (j >> 1), m))
     }); this.fresh = false; this.walkers.length = w.bots.length; done(this.cargo, c); for (const m of [body, belt]) if (m) done(m, w.bots.length); for (const m of [thigh, shin]) if (m) done(m, 4 * w.bots.length)
     // What's still to come: see-through atoms where they'll go, and rings round the ones to take away.
-    let j = 0, g = 0; for (const q of [...w.jobs, ...w.bots.flatMap(b => b.job ? [b.job] : [])]) { const [x0, y0] = w.sites[q.site]; if (q.take) { if (j < 640) put(this.plan, j++, 1, [x0, y0, w.height(x0, y0) + 1.7]) } else if (g < 640) { const r = size(q.el); put(this.ghosts, g, r, [x0, y0, w.seat(x0, y0, r)]); this.ghosts.setColorAt(g++, C.set(PAINT[q.el])) } } done(this.plan, j); done(this.ghosts, g)
-    const some = w.bots.length > 0; for (let k = 0; k < 5; k++) { const r = size(w.paint), a = k * Math.PI / 2; put(this.pile, k, r, k < 4 ? [w.dock[0] + 1.42 * r * Math.cos(a), w.dock[1] + 1.42 * r * Math.sin(a), w.dock[2] + r] : [w.dock[0], w.dock[1], w.dock[2] + 2.41 * r]); this.pile.setColorAt(k, C.set(PAINT[w.paint])) } done(this.pile, some ? 5 : 0)
-    const wide = this.way.hand === 'spray' ? 4.5 : w.order === 'cover' ? 6 : w.order === 'follow' ? 2.5 : 2; this.ring.visible = this.way.hand === 'bots' ? (w.order === 'follow' || (!!this.finger && w.order !== 'draw')) : this.way.hand === 'spray' && !!this.finger; this.ring.scale.setScalar(wide); this.ring.position.set(w.target[0], w.target[1], w.height(...w.target) + 1.8)
+    let j = 0, g = 0; for (const q of w.order === 'program' ? [] : [...w.jobs, ...w.bots.flatMap(b => b.job ? [b.job] : [])]) { const [x0, y0] = w.sites[q.site]; if (q.take) { if (j < 640) put(this.plan, j++, 1, [x0, y0, w.height(x0, y0) + 1.7]) } else if (g < 640) { const r = size(q.el); put(this.ghosts, g, r, [x0, y0, w.seat(x0, y0, r)]); this.ghosts.setColorAt(g++, C.set(PAINT[q.el])) } }
+    if (w.order === 'program') {
+      for (const s of w.slots.values()) if (s.state === 'open' && s.tries < TRIES && g < 640) { const el = s.el ?? w.surface; put(this.ghosts, g, size(el), s.p); this.ghosts.setColorAt(g++, C.set(PAINT[el])) }
+      for (const b of w.bots) if (b.job?.take && b.phase === 'reach') { const i = w.index(b.job.atom!); if (i >= 0) { const p = w.spot(i); put(this.plan, j++, 1, [p[0], p[1], p[2] + 1.7]) } }
+    }
+    done(this.plan, j); done(this.ghosts, g)
+    const some = w.bots.length > 0, stock = (w.order === 'program' && w.rules.find(r => r.from === 'tray')?.el) || w.paint; for (let k = 0; k < 5; k++) { const r = size(stock), a = k * Math.PI / 2; put(this.pile, k, r, k < 4 ? [w.dock[0] + 1.42 * r * Math.cos(a), w.dock[1] + 1.42 * r * Math.sin(a), w.dock[2] + r] : [w.dock[0], w.dock[1], w.dock[2] + 2.41 * r]); this.pile.setColorAt(k, C.set(PAINT[stock])) } done(this.pile, some ? 5 : 0)
+    const wide = this.way.hand === 'spray' ? 4.5 : w.order === 'cover' ? 6 : w.order === 'follow' ? 2.5 : 2; this.ring.visible = this.way.hand === 'bots' ? (w.order === 'follow' || (w.order === 'program' && !!w.rules.length && w.rules[w.chosen].make !== 'tray') || (!!this.finger && w.order !== 'draw' && w.order !== 'program')) : this.way.hand === 'spray' && !!this.finger; this.ring.scale.setScalar(wide); this.ring.position.set(w.target[0], w.target[1], w.height(...w.target) + 1.8)
     this.r.render(this.scene, this.cam)
   }
   /** Where a place in the world sits on screen, for tests. */

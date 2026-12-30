@@ -3,9 +3,10 @@ import { METALS, type Force, type Model } from '../sim/models'
 import { ACC, KB, Sim } from '../sim/sim'
 import { alloy, GRIP, STIFF, type Pull } from './alloy'
 import { letters, stamp, STAMPS } from './ink'
+import { layOut, pair, tidyProgram, type Rule, type Slot } from './program'
 
 export type Texture = 'flat' | 'bumps' | 'grooves' | 'rough'
-export type Order = 'follow' | 'draw' | 'cover' | 'remove'
+export type Order = 'follow' | 'draw' | 'cover' | 'remove' | 'program'
 export const METAL_NAMES: Record<string, string> = { Ag: 'Silver', Au: 'Gold', Cu: 'Copper', Ni: 'Nickel', Pt: 'Platinum' }
 export type Pen = 1 | 2 | 3 | keyof typeof STAMPS
 export const MOST = 2600, DT = 4
@@ -13,9 +14,10 @@ export const MOST = 2600, DT = 4
 export const GRASP = 3.6, STAND = 2.7
 /** Half the gap between neighbours in the pure metal, so touching atoms look like they touch. */
 export const size = (el: string) => METALS[el][1] / Math.SQRT2 / 2
+export const TRIES = 8
 const BIN = 3.9, SIDE = 40, FALL = 0.014 // How fast loose atoms come back down, Å/fs.
-export interface Bot { p: V3; v: V3; walk: boolean; cargo: string | null; job: Job | null; phase: 'free' | 'fetch' | 'bring' | 'reach' | 'lift' | 'return'; grip: number | null; since: number }
-interface Job { site: number; take: boolean; el: string; /** Which atom to take, if only that one will do, and how often it has slipped away. */ atom?: number; slips?: number }
+export interface Bot { p: V3; v: V3; walk: boolean; cargo: string | null; job: Job | null; phase: 'free' | 'fetch' | 'bring' | 'reach' | 'lift' | 'return'; grip: number | null; since: number; /** How high it was when it started lifting. What comes up in a long string isn't coming off. */ from?: number }
+interface Job { site: number; take: boolean; el: string; /** Which atom to take, if only that one will do, and how often it has slipped away. */ atom?: number; slips?: number; /** Where an order wants it put. Without one, a taken atom goes to the tray. */ slot?: Slot }
 interface Kept { id: number; el: string; coat: boolean; held: boolean; p: V3; v: V3 }
 
 /** The patch of metal you play with. Real forces on every atom; the bots are pretend and only push and pull on them. Knows nothing about the screen. */
@@ -24,6 +26,7 @@ export class World {
   /** Places an atom can sit, column by column, `wide` columns of `deep`. */ readonly sites: [number, number][] = []; readonly wide: number; readonly deep: number
   kelvin = 50; pulls: Pull[] = []; bots: Bot[] = []; order: Order = 'follow'; target: [number, number] = [0, 0]; jobs: Job[] = []; all = false; /** Wait by the tray when there's no work, so they don't block the view. */ rest = false; covered = 0; full = false
   pen: Pen = 1; /** What has been drawn, so it can be undone. */ strokes: number[][] = []; private trail: [number, number][] = []
+  /** The bots' orders, first one first, and which one a tap moves. */ rules: Rule[] = []; chosen = 0; slots = new Map<string, Slot>(); /** Atoms nothing is resting on, that no build is using. */ private spare: number[] = []; /** How many places are filled, how many there are, and whether the bots have run out of atoms to do it with. */ built = { done: 0, all: 0, short: false }; private surveyed = -1; private idle = false
   private at = new Map<number, number>(); private next = 0; private rain: { el: string; p: V3; v: V3 }[] = []; private drop = new Set<number>(); private tries = new Map<number, number>(); private last = -1; private clock = 0; private checked = -1; private turn = 0
   private bins: number[][] = []; /** Every atom: 0 joined to the surface, 1 loose in the air, 2 carried by a finger or a bot. */ loose = new Uint8Array(0); private falling: number[] = []
 
@@ -113,12 +116,12 @@ export class World {
     while (this.bots.length < n) { const [x, y] = this.park(this.bots.length); this.bots.push({ p: [x, y, this.floor + STAND], v: [0, 0, 0], walk: true, cargo: null, job: null, phase: 'free', grip: null, since: 0 }) }
     for (const b of this.bots.splice(n)) this.quit(b)
   }
-  private quit(b: Bot, again = false) { if (b.grip !== null) this.release([b.grip]); const j = b.job; if (again && j?.atom !== undefined && this.index(j.atom) >= 0 && (j.slips = (j.slips ?? 0) + 1) < 6) this.jobs.push(j); b.grip = b.job = null; b.phase = b.cargo ? 'return' : 'free'; b.since = 0 }
-  command(o: Order) { if (o === this.order) return; this.order = o; this.all = false; this.jobs = []; for (const b of this.bots) this.quit(b) }
+  private quit(b: Bot, again = false) { if (b.grip !== null) this.release([b.grip]); const j = b.job; if (again && this.order !== 'program' && j?.atom !== undefined && this.index(j.atom) >= 0 && (j.slips = (j.slips ?? 0) + 1) < 6) this.jobs.push(j); b.grip = b.job = null; b.phase = b.cargo ? 'return' : 'free'; b.since = 0 }
+  command(o: Order) { if (o === this.order) return; this.order = o; this.all = false; this.jobs = []; for (const b of this.bots) this.quit(b); this.surveyed = -1 }
   coverAll() { this.command('cover'); this.all = true; this.tries.clear(); this.checked = -1 }
   /** Points the bots somewhere. Depending on the order, they gather there, or get work to do there. */
   point(x: number, y: number, begin = false) {
-    this.target = [x, y]; if (this.order === 'follow') return; if (this.order === 'draw') return this.draw(x, y, begin)
+    this.target = [x, y]; if (this.order === 'follow') return; if (this.order === 'program') { const q = this.rules[this.chosen]; if (q && q.make !== 'tray' && String(this.cell(q.x, q.y)) !== String(this.cell(x, y))) this.run(this.rules.map(o => o === q ? { ...q, x, y } : o)); return } if (this.order === 'draw') return this.draw(x, y, begin)
     if (begin) this.last = -1
     if (this.order === 'cover') return this.sites.forEach(([a, b], s) => { if (Math.hypot(a - x, b - y) < 6 && !this.coat[this.top(a, b)]) this.ask(s) })
     const [i, j] = this.cell(x, y), near = this.site(i, j); if (near === null || near === this.last) return
@@ -132,6 +135,48 @@ export class World {
   private pick() {
     const on = this.bots.flatMap(b => b.job ? [this.sites[b.job.site]] : []), n = this.jobs.findIndex(j => { const [x, y] = this.sites[j.site]; return on.every(([a, b]) => Math.hypot(a - x, b - y) > 5.6) })
     return n < 0 && !this.jobs[0].take ? 0 : n // New atoms get fetched first, so by the time they arrive there's usually room.
+  }
+
+  // ---- Orders ----------------------------------------------------------------
+  /** Gives the bots a list of orders. They keep at it, so anything knocked over gets put back. */
+  run(rules: unknown, chosen = this.chosen) {
+    this.rules = tidyProgram(rules); this.chosen = Math.max(0, Math.min(this.rules.length - 1, chosen)); const next = layOut(this.rules, this), q = this.rules[this.chosen]; if (q) this.target = [q.x, q.y]
+    for (const b of this.bots) if (b.job?.slot) { const key = [...this.slots].find(e => e[1] === b.job!.slot)?.[0], s = key && next.get(key); if (s && s.el === b.job.slot.el) b.job.slot = s; else this.quit(b) }
+    this.slots = next; this.surveyed = -1
+  }
+  /** Looks at what is where: which places are filled, and which atoms are free to take. */
+  private survey() {
+    const { x, held } = this.sim, layer = this.d / Math.SQRT2, used = new Set<number>(); this.built = { done: 0, all: 0, short: false }; this.idle = false; this.surveyed = this.clock
+    for (const s of this.slots.values()) {
+      let at = -1, best = Infinity; this.near(s.p[0], s.p[1], 0.55 * this.d, (i, rr) => { const h = x[3 * i + 2] - s.p[2]; if (!this.loose[i] && Math.abs(h) < 0.6 * layer && rr + h * h < best) { best = rr + h * h; at = i } })
+      s.state = at < 0 ? this.seat(s.p[0], s.p[1], size(s.el ?? this.surface)) > s.p[2] + 1.2 * layer ? 'wrong' : 'open' : (s.el && this.el[at] !== s.el) || s.on.some(o => o.state !== 'done') ? 'wrong' : 'done'; if (s.state === 'done') { used.add(at); s.tries = 0; this.built.done++ } if (s.tries < TRIES) this.built.all++
+    }
+    this.spare = []; for (let i = 0; i < this.id.length; i++) if (!held[i] && !this.loose[i] && x[3 * i + 2] > layer / 2 && !used.has(i)) if (this.above(i) === i) this.spare.push(this.id[i])
+  }
+  /** Climbs from an atom to whatever is resting on it, right up to the top. */
+  private above(i: number) { const { x } = this.sim; for (let k = 0; k < 9 && i >= 0; k++) { let up = -1, z = x[3 * i + 2] + 0.28 * this.d; this.near(x[3 * i], x[3 * i + 1], 0.85 * this.d, j => { if (x[3 * j + 2] > z && !this.loose[j]) { up = j; z = x[3 * j + 2] } }); if (up < 0) break; i = up } return i }
+  /** The next thing for a bot to do, going down the list of orders. Bots keep clear of each other, or they get stuck. */
+  private obey(b: Bot): Job | null {
+    const busy = this.bots.filter(o => o !== b && o.job), on = busy.flatMap(o => [...(o.job!.slot ? [o.job!.slot.p] : []), ...(o.job!.take && o.phase !== 'bring' ? [this.spot(this.index(o.job!.atom!))] : [])]), clear = (p: V3) => on.every(q => !(Math.hypot(q[0] - p[0], q[1] - p[1]) < 5.6))
+    const taken = new Set([...busy.map(o => o.job!.atom), ...this.pulls.map(p => p.id)]), spare = this.spare.flatMap(id => { const i = this.index(id); return i >= 0 && !taken.has(id) && clear(this.spot(i)) ? [i] : [] }), slots = [...this.slots.values()]
+    const free = (r: number) => slots.find(s => s.rule === r && s.state === 'open' && s.tries < TRIES && s.on.every(o => o.state === 'done') && !busy.some(o => o.job!.slot === s) && clear(s.p))
+    const take = (i: number, slot?: Slot): Job => { if (slot) slot.tries++; this.spare = this.spare.filter(q => q !== this.id[i]); return { site: -1, take: true, el: this.el[i], atom: this.id[i], slot } }
+    const open = (r: number) => slots.some(s => s.rule === r && s.state === 'open' && s.tries < TRIES && s.on.every(o => o.state === 'done')), wants = (i: number, k: number) => { const q = this.rules[k]; return q.from === 'top' && q.make !== 'tray' && (q.el === 'any' || q.el === this.el[i]) }
+    const from = (i: number) => { const r = this.rules.findIndex((_, k) => wants(i, k) && free(k)); return r < 0 && this.rules.some((_, k) => wants(i, k) && open(k)) ? null : take(i, r < 0 ? undefined : free(r)) }
+    for (let r = 0; r < this.rules.length; r++) {
+      const q = this.rules[r], fits = spare.filter(i => q.el === 'any' || this.el[i] === q.el); if (q.make === 'tray') { if (fits.length) return take(fits[0]); continue }
+      // Something is in the way: clear it, from the top down.
+      for (const s of slots) if (s.rule === r && s.state === 'wrong' && s.tries < TRIES) { const i = this.above(this.top(s.p[0], s.p[1], 0.85 * this.d, true)), job = spare.includes(i) && from(i); if (job) { s.tries += 0.2; return job } }
+      const s = free(r); if (!s) continue; if (q.from === 'tray') { s.tries++; return { site: -1, take: false, el: q.el, slot: s } }
+      if (fits.length) { const far = (i: number) => { const p = this.spot(i); return Math.hypot(p[0] - s.p[0], p[1] - s.p[1]) }; return take(fits.reduce((a, c) => far(c) < far(a) ? c : a), s) }
+      this.built.short = !this.spare.some(id => q.el === 'any' || this.el[this.index(id)] === q.el) && !busy.length
+    }
+    this.idle = true; return null
+  }
+  /** Sprinkles loose atoms of two metals about, for the bots to sort out. */
+  scatter(n = 20) {
+    const from = [...new Set(this.rules.filter(r => r.from === 'top' && r.el !== 'any' && r.el !== this.surface).map(r => r.el))], els = from.length > 1 ? from : pair(this.surface), at: number[][] = []; this.surveyed = -1
+    for (let k = 0, tries = 0; k < n * els.length && tries < 4000; tries++) { const [x, y] = this.sites[Math.floor(this.random() * this.sites.length)]; if (at.every(p => Math.hypot(p[0] - x, p[1] - y) > 1.5 * this.d) && this.add(x, y, undefined, undefined, els[k % els.length])) { at.push([x, y]); k++ } }
   }
 
   // ---- Drawing ---------------------------------------------------------------
@@ -186,21 +231,23 @@ export class World {
         if (!left.length && !this.busy) this.all = false
       }
     }
+    if (this.order === 'program' && (this.surveyed < 0 || this.clock > this.surveyed + 0.25)) this.survey()
     this.bots.forEach((b, k) => {
       b.since += t; let goal: V3, lift = false
       if (b.phase === 'free' && this.jobs.length) { const n = this.pick(); if (n >= 0) { b.job = this.jobs.splice(n, 1)[0]; b.phase = b.job.take ? 'reach' : 'fetch'; b.since = 0 } }
-      const site = b.job && this.sites[b.job.site], go = (p: Bot['phase']) => { b.phase = p; b.since = 0 }, near = (g: V3, r: number) => Math.hypot(g[0] - b.p[0], g[1] - b.p[1], g[2] - b.p[2]) < r, here = this.ground(b.p[0], b.p[1]), walked = b.walk; b.walk = false
+      if (b.phase === 'free' && this.order === 'program' && !this.idle && (b.job = this.obey(b))) { b.phase = b.job.take ? 'reach' : 'fetch'; b.since = 0 }
+      const site = b.job && (b.job.slot?.p ?? this.sites[b.job.site]), go = (p: Bot['phase']) => { b.phase = p; b.since = 0 }, near = (g: V3, r: number) => Math.hypot(g[0] - b.p[0], g[1] - b.p[1], g[2] - b.p[2]) < r, here = this.ground(b.p[0], b.p[1]), walked = b.walk; b.walk = false
       if (b.phase === 'fetch' || b.phase === 'return') { goal = [this.dock[0] + 4 * Math.cos(k * 2.4), this.dock[1] + 4 * Math.sin(k * 2.4), this.dock[2] + 8]; if (near(goal, 3)) { if (b.phase === 'fetch') { b.cargo = b.job!.el; go('bring') } else { b.cargo = null; go('free') } } }
       else if (b.phase === 'bring') { // Carry it over, then let go just above the surface.
-        const z = this.seat(...site!, size(b.cargo!)) + 0.4; goal = [site![0], site![1], z + GRASP]
+        const z = this.seat(site![0], site![1], size(b.cargo!)) + 0.4; goal = [site![0], site![1], z + GRASP]
         if (Math.hypot(goal[0] - b.p[0], goal[1] - b.p[1]) > 3) goal[2] += 4
         else if (near(goal, 0.7) || b.since > 5) { const ok = this.add(site![0], site![1], z, 0.002, b.cargo!); if (ok) b.cargo = null; if (ok || b.since > 5 || this.full) this.quit(b) }
       } else if (b.phase === 'reach') {
-        const { atom } = b.job!, i = atom === undefined ? this.top(site![0], site![1], this.d, true) : this.index(atom); if (i < 0 || b.since > 5) { this.quit(b, true); goal = [...b.p] } else { const p = this.spot(i); goal = [p[0], p[1], p[2] + GRASP]; if (near(goal, 0.7) && !this.pulls.some(q => q.id === this.id[i])) { b.grip = this.id[i]; this.pulls.push({ id: b.grip, to: p }); go('lift') } }
+        const { atom } = b.job!, i = atom === undefined ? this.top(site![0], site![1], this.d, true) : this.index(atom); if (i < 0 || b.since > 5) { this.quit(b, true); goal = [...b.p] } else { const p = this.spot(i); goal = [p[0], p[1], p[2] + GRASP]; if (near(goal, 0.7) && !this.pulls.some(q => q.id === this.id[i])) { b.from = undefined; b.grip = this.id[i]; this.pulls.push({ id: b.grip, to: p }); go('lift') } }
       } else if (b.phase === 'lift') {
-        lift = true; const pull = this.pulls.find(p => p.id === b.grip), i = b.grip === null ? -1 : this.index(b.grip); if (!pull || i < 0 || b.since > 4) { this.quit(b, true); goal = [...b.p] } else {
+        lift = true; b.from ??= b.p[2]; const pull = this.pulls.find(p => p.id === b.grip), i = b.grip === null ? -1 : this.index(b.grip); if (!pull || i < 0 || b.since > 4 || (!this.loose[i] && b.p[2] > b.from + 9)) { this.quit(b, true); goal = [...b.p] } else {
           const p = this.spot(i), up = Math.min(pull.to[2] + 14 * t, p[2] + 1.5); pull.to[2] = up; goal = [pull.to[0], pull.to[1], p[2] + GRASP]
-          if (this.loose[i] && p[2] > this.height(p[0], p[1]) + 4) { b.cargo = this.el[i]; this.drop.add(b.grip!); this.pulls = this.pulls.filter(q => q !== pull); b.grip = b.job = null; go('return') }
+          if (this.loose[i] && p[2] > this.height(p[0], p[1]) + 4) { b.cargo = this.el[i]; this.drop.add(b.grip!); this.pulls = this.pulls.filter(q => q !== pull); b.grip = null; if (b.job!.slot) go('bring'); else { b.job = null; go('return') } }
         }
       } else { // Nothing to do: stand by the tray, or gather where the finger is. Short trips are walked, long ones are hopped.
         const ring = 5.2 * Math.sqrt(k), edge = (v: number, a: 0 | 1) => Math.max(3 - this.half[a], Math.min(this.half[a] - 3, v)), [x, y] = this.rest || this.order !== 'follow' ? this.park(k) : [edge(this.target[0] + ring * Math.cos(k * 2.4), 0), edge(this.target[1] + ring * Math.sin(k * 2.4), 1)]

@@ -5,6 +5,7 @@ import { findPairs } from '../src/sim/pairs'
 import { Sim } from '../src/sim/sim'
 import { alloy } from '../src/play/alloy'
 import { letters, stamp } from '../src/play/ink'
+import { layOut, READY, tidyProgram } from '../src/play/program'
 import { tidyBegin } from '../src/play/store'
 import { STAND, World, type Texture } from '../src/play/world'
 
@@ -68,6 +69,26 @@ describe('playing', () => {
     for (const n of ['heart', 'star', 'smile', 'bot'] as const) { const s = stamp(n), x = s.map(d => d[0]); expect(Math.abs(Math.max(...x) + Math.min(...x))).toBeLessThan(2) }
   })
 })
+describe('orders', () => {
+  const order = (name: string, w: World) => w.run(READY.find(r => r.name === name)!.rules(w.surface, w.half)), until = (w: World, most: number, over: () => boolean) => { let t = 0; while (t < most && !over()) { play(w, 1); t++ } return t }
+  const start = (surface = 'Ag', texture: Texture = 'flat', seed = 7) => { const w = new World(surface, 'Au', texture, dice(seed)); w.crew(12); w.command('program'); return w }
+  const whole = (w: World) => w.built.all === w.slots.size && w.built.done === w.built.all
+  it('bots build a wall and a fort from the tray, and mend them', () => { for (const [name, s] of [['Wall', 'Ag'], ['Fort', 'Ag'], ['Wall', 'Pt']]) {
+    const w = start(s); order(name, w); until(w, 90, () => w.built.all > 0 && whole(w)); expect(w.built.done).toBeGreaterThan(0.95 * w.slots.size); sound(w)
+    if (name === 'Wall' && s === 'Ag') { const i = w.top(0, 0), id = w.id[i], from = w.grab([id]); play(w, 1.5, t => w.haul(from, [0, Math.min(14, 14 * t), 0], false)); w.release([id]); play(w, 0.5); until(w, 20, () => whole(w)); expect(whole(w)).toBe(true) }
+  } })
+  it('bots sort two metals into two heaps', () => { for (const s of ['Ag', 'Pt']) {
+    const w = start(s); order('Sort', w); w.scatter(); until(w, 90, () => w.built.all > 0 && whole(w)); expect(w.built.done).toBeGreaterThan(0.9 * w.slots.size)
+    for (const q of w.slots.values()) if (q.state === 'done') { const i = w.top(q.p[0], q.p[1]); expect(w.el[i]).toBe(q.el) } sound(w)
+  } })
+  it('bots clear everything off the surface', () => { for (const t of ['flat', 'bumps'] as Texture[]) { const w = start('Ag', t); w.scatter(); play(w, 2); order('Clear up', w); until(w, 120, () => !w.id.some((_, i) => w.spot(i)[2] > 1.2)); expect(w.id.filter((_, i) => w.spot(i)[2] > 1.2).length).toBe(0); sound(w) } })
+  it('clears the ground before building on bumps', () => { const w = start('Ag', 'bumps'); order('Fort', w); until(w, 150, () => w.built.all > 0 && whole(w)); expect(w.built.done).toBeGreaterThan(0.9 * w.slots.size); sound(w) })
+  it('makes sense of any list of orders, and keeps every build on the metal', () => {
+    for (const bad of [null, 'x', {}, [null, 3, { make: 'moon', el: 'Au' }, { make: 'wall', el: 'constructor' }]]) expect(tidyProgram(bad)).toEqual([])
+    expect(tidyProgram([{ make: 'wall', el: 'Au', x: 1e9, y: NaN, big: 9, junk: 1 }])).toEqual([{ el: 'Au', from: 'tray', make: 'wall', x: 60, y: 0, turn: false, big: 2 }]); expect(tidyProgram(Array(50).fill({ make: 'tray', el: 'any' })).length).toBe(6)
+    for (const t of ['flat', 'bumps'] as Texture[]) for (const surface of ['Ag', 'Cu']) { const w = new World(surface, 'Au', t, dice()); for (const make of ['wall', 'tower', 'ring', 'patch']) for (const big of [1, 2, 3]) for (const turn of [true, false]) for (const at of [-60, 0, 60]) { const s = [...layOut(tidyProgram([{ make, el: 'Au', x: at, y: -at, big, turn }]), w).values()]; expect(s.length).toBeGreaterThan(5); for (const q of s) { expect(w.inside(q.p[0], q.p[1])).toBe(true); expect(q.on.length).toBe(q.p[2] > 3 ? 4 : 0) } } }
+  })
+})
 
 describe('sending a drawing', () => {
   it('reads out what is drawn, half done or finished, and the bots build it again', () => {
@@ -75,6 +96,6 @@ describe('sending a drawing', () => {
     const v = new World(sent.surface, sent.paint, sent.texture, dice(3)), flat = (d: Record<string, number[]>) => Object.entries(d).flatMap(([el, l]) => l.map(s => el + s)).sort(); v.crew(sent.crew); v.lay(sent.drawing); expect(flat(v.drawing)).toEqual(flat(sent.drawing)); for (let i = 0; i < 25; i++) { play(v, 1); expect(flat(v.drawing).length, `after ${i} s`).toBeGreaterThan(0.95 * flat(sent.drawing).length) } sound(v); expect(v.coat.filter(Boolean).length).toBeGreaterThan(0.9 * flat(sent.drawing).length)
   })
   it('drops nonsense from a stranger', () => {
-    const b = tidyBegin({ surface: 'constructor', paint: 7, texture: 'x', kelvin: 1e9, crew: -4, drawing: { Au: ['length', 1.5, -1, 99999, null, 3], Xx: [1] } }); expect(b).toEqual({ surface: 'Ag', paint: 'Au', texture: 'flat', kelvin: 2000, crew: 1, drawing: { Au: [-1, 99999, 3] } }); const w = new World(b.surface, b.paint, b.texture, dice()); w.lay(b.drawing); expect(w.jobs.map(j => j.site)).toEqual([3])
+    const b = tidyBegin({ surface: 'constructor', paint: 7, texture: 'x', kelvin: 1e9, crew: -4, drawing: { Au: ['length', 1.5, -1, 99999, null, 3], Xx: [1] }, rules: [{ make: 'moon' }] }); expect(b).toEqual({ surface: 'Ag', paint: 'Au', texture: 'flat', kelvin: 2000, crew: 1, rules: [], drawing: { Au: [-1, 99999, 3] } }); const w = new World(b.surface, b.paint, b.texture, dice()); w.lay(b.drawing); expect(w.jobs.map(j => j.site)).toEqual([3])
   })
 })

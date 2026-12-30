@@ -35,7 +35,7 @@ const WAYS: Record<string, Way> = {
     // The ready-made builds are in everyone's copy already, so a link only has to name them.
     get: async () => { const { shapes } = useDesign.getState(), own = modelKeys(shapes).filter(k => !starterOf(k)); await fetchModels(own); return shapes.length ? { shapes, models: pack(own) } : null }, put: d => { openDesign(); useDesign.setState({ incoming: d }) },
   },
-  play: { note: "Their bots build your drawing again from scratch. Holes you dug and atoms you moved aren't in it.", get: () => usePlay.getState().now?.() ?? null, put: d => openPlay(tidyBegin(d)) },
+  play: { note: "Their bots do your drawing or orders again from scratch. Holes you dug and atoms you moved or sprinkled aren't in it.", get: () => usePlay.getState().now?.() ?? null, put: d => openPlay(tidyBegin(d)) },
 }
 const where = () => useSuit.getState().open ? 'suit' : usePlay.getState().open ? 'play' : useLattice.getState().open ? 'lattice' : useDesign.getState().open ? 'design' : 'atoms'
 const say = (text: string, bad?: boolean) => useBench.getState().say(text, bad), oops = (e: unknown) => say((e as Error)?.message || "That didn't work.", true)
