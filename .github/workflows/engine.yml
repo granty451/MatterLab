@@ -1,7 +1,7 @@
 name: Physics engine
-# Runs the add-on's engine on each system's processor. Test machines have no NVIDIA card.
+# Checks the heavy engine, then sets it up from inside the packaged app and uses it. Test machines have no NVIDIA card, so this all runs on the processor.
 on:
-  pull_request: { paths: ["engine/**", .github/workflows/engine.yml] }
+  pull_request: { paths: ["engine/**", "electron/**", src/sim/heavy.ts, .github/workflows/engine.yml] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
@@ -10,8 +10,22 @@ jobs:
       fail-fast: false
       matrix: { os: [windows-latest, macos-latest, ubuntu-latest] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv run engine/check.py
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build && npx electron-builder --dir --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - name: Set it up and use it from the app
+        shell: bash
+        env: { HEAVY: "1" }
+        run: |
+          case "$RUNNER_OS" in
+            Windows) node tests/ui/app.mjs release/win-unpacked/MatterLab.exe ;;
+            macOS) node tests/ui/app.mjs release/mac-arm64/MatterLab.app/Contents/MacOS/MatterLab ;;
+            *) xvfb-run -a node tests/ui/app.mjs release/linux-unpacked/matterlab ;;
+          esac

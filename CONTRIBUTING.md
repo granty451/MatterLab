@@ -19,7 +19,7 @@
 | `src/ui` | The app you see |
 | `src/data` | Generated data. Don't edit by hand. |
 | `electron` | The desktop window, and the only code that touches your files |
-| `engine` | Python physics check, separate from the app |
+| `engine` | The heavy physics engine, a separate Python program, and a check of its results |
 | `tools` | Builds the data files |
 
 ## Checks

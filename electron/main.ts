@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, session, shel
 import { access, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { basename, join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { cancelSetUp, engineState, onEngine, removeEngine, setUpEngine, stopEngine, toEngine } from './engine'
 import { cleanName, PROJECT_FILES } from './names'
 
 const HOME = 'app://matterlab/', DIST = join(__dirname, '..', 'dist')
@@ -50,21 +51,25 @@ handle('saveProject', async (name: string, files: Record<string, string>) => {
   return basename(dir)
 })
 
+handle('engineState', engineState); handle('engineSetUp', setUpEngine); handle('engineCancel', cancelSetUp); handle('engineRemove', removeEngine); handle('engineSend', toEngine)
+onEngine(m => { if (win && !win.isDestroyed()) win.webContents.send('engine', m) })
+
 app.whenReady().then(() => {
   protocol.handle('app', async q => {
     const u = new URL(q.url), path = normalize(join(DIST, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname)))
     if (u.host !== 'matterlab' || !path.startsWith(DIST + sep)) return new Response('Not found', { status: 404 })
     try { const r = await net.fetch(pathToFileURL(path).href), h = new Headers(r.headers); h.set('Content-Security-Policy', CSP); return new Response(r.body, { headers: h }) } catch { return new Response('Not found', { status: 404 }) }
   })
+  session.defaultSession.setSpellCheckerLanguages([]) // Otherwise Chromium downloads a dictionary from Google, even with spellcheck off below.
   session.defaultSession.setPermissionRequestHandler((_, __, ok) => ok(false))
   // The app has its own File menu and shortcuts. A Mac still needs the system one for quit, copy and paste.
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
   open(); app.on('activate', () => { if (!win) open() })
 })
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
+app.on('window-all-closed', () => { void cancelSetUp(); void stopEngine(); if (process.platform !== 'darwin') app.quit() })
 
 function open() {
-  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 380, minHeight: 520, title: 'MatterLab', show: false, webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } }) // The spell checker would download a dictionary from Google.
+  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 380, minHeight: 520, title: 'MatterLab', show: false, webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } })
   win.once('ready-to-show', () => win?.show()); win.on('closed', () => { win = null })
   // Links to sources open in your normal browser. Nothing else may leave the app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) void shell.openExternal(url); return { action: 'deny' } })

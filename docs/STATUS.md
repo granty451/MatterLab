@@ -6,7 +6,7 @@ Updated 30 December 2026.
 
 | Check | State |
 |---|---|
-| Physics engine runs | Yes, on a Linux processor. Not tried on a graphics card. |
+| Physics engine runs | Yes, on Windows and Linux processors, set up from inside the app. The engine alone has passed on an Apple chip Mac. Not tried on a graphics card. |
 | Runs on an RTX 4060 | **Open.** Run `uv run engine/check.py` on that PC. |
 | 50,000 atoms at 60 frames a second | **Open.** In the app, choose File, Test 3D speed. It uses 51,840 atoms and names the graphics card. |
 | Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. |
@@ -114,6 +114,25 @@ Pass mark: one lattice printed, tested and logged against its prediction. **Open
 - **Holes cut every solid they touch**, except ones marked to be left alone.
 - **It doesn't work out strength.**
 - **Not in it yet:** rounded edges other than a box's upright corners, screw threads, lining shapes up with each other, and moving hinges on screen.
+## The heavy engine
+
+It runs MACE-MPA-0 as a separate program, set up from inside the desktop app. Checked on a processor:
+
+| Check | Result |
+|---|---|
+| Pull, against the slope of the energy, on aluminium, graphene and a nanotube | Matches to 6 figures or better |
+| Stiffness of aluminium along the cube edge (textbook value, about 64 GPa) | 68 GPa |
+| Copper, the same way (about 67) | 56 to 61 GPa |
+| Diamond, the same way (about 1,050) | 670 GPa, a third too low |
+| Graphene (1,050, calculated) | 843 GPa, a fifth too low |
+| Where perfect graphene gives way in its strongest and weakest directions (Liu and others, 2007: 110 GPa at 19%, 121 GPa at 27%) | 106 GPa at 19%, 128 GPa at 28% |
+
+What it can't do:
+
+- **No twisting or sliding yet.** Those stay with the quick engine.
+- **It misses the weak pull between layers,** so stacked sheets and nested tubes can drift apart.
+- **The size limits are guesses.** 1,000 atoms on an NVIDIA card and 200 on a processor haven't been tuned, and no NVIDIA card has been tried.
+- **The Python packages are pinned by version, not by fingerprint.** The installer and the model are checked by fingerprint.
 
 ## Known limits
 
@@ -125,8 +144,8 @@ Pass mark: one lattice printed, tested and logged against its prediction. **Open
 - **Models over 20,000 atoms aren't saved automatically.** The app tells you.
 - **The most it will build is 60,000 atoms.**
 
-## Before simulation goes in
+## Still to decide
 
-- Compare MACE-MPA-0 with Orb-v3 on carbon before picking the default.
+- Compare MACE-MPA-0 with Orb-v3 on carbon before settling on the heavy engine's model.
 - Layered and nested carbon needs a dispersion correction with MACE-MP models.
 - PyTorch has to stay on 2.10, because MACE needs a feature that newer versions dropped.
