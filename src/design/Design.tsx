@@ -1,5 +1,6 @@
 import wasm from 'manifold-3d/manifold.wasm?url'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { bytes } from '../core/bytes'
 import type { V3 } from '../core/structure'
 import { PLA, PRINTERS, write3mf, type PrinterId } from '../suit/print'
 import { extent, pieces, volume } from '../suit/shell'
@@ -15,7 +16,7 @@ import { DesignView, type Handle } from './view'
 
 let kernel: Promise<Kernel> | undefined
 /** The one-page preview carries the file inside itself. The app has it alongside. */
-const start = () => kernel ??= (async () => wasm.startsWith('data:') ? Uint8Array.from(atob(wasm.split(',')[1]), c => c.charCodeAt(0)) : await (await fetch(wasm)).arrayBuffer())().then(b => Kernel.load(b)).catch(e => { kernel = undefined; throw e })
+const start = () => kernel ??= bytes(wasm).then(b => Kernel.load(b)).catch(e => { kernel = undefined; throw e })
 const PICS: Record<Kind, string> = {
   box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8', tube: 'M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6', ball: 'M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M3 12c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4', cone: 'M12 3L4.5 18c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3z', ramp: 'M3 19h13V6zM16 6l5-2v13l-5 2', ring: 'M2.5 12a9.5 6 0 1019 0 9.5 6 0 10-19 0M8.5 12a3.5 1.8 0 107 0 3.5 1.8 0 10-7 0',
   hex: 'M8 4h8l5 8-5 8H8l-5-8z', star: 'M12 3l2.7 6 6.3.6-4.8 4.2 1.5 6.2-5.7-3.4L6.3 20l1.5-6.2L3 9.6l6.3-.6z', heart: 'M12 20C4 14 3 11 3 8.5a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 2.5-1 5.5-9 11.5z', gear: 'M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0M12 12m-6.5 0a6.5 6.5 0 1013 0 6.5 6.5 0 10-13 0M12 5.5V2.5M12 21.5v-3M5.5 12h-3M21.5 12h-3M7.4 7.4L5.3 5.3M18.7 18.7l-2.1-2.1M7.4 16.6l-2.1 2.1M18.7 5.3l-2.1 2.1', drawn: 'M4 20l1-4L16 5l3 3L8 19zM13 8l3 3',
