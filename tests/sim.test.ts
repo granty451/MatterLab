@@ -3,7 +3,7 @@ import * as B from '../src/core/builders'
 import { CARDS, fromRecipe } from '../src/core/recipes'
 import { findBonds, make, type Structure, type V3 } from '../src/core/structure'
 import { METALS, pick, type Model } from '../src/sim/models'
-import { actions, Sim, start, type Action, type Now } from '../src/sim/sim'
+import { actions, Sim, start, between, type Frame, type Action, type Now } from '../src/sim/sim'
 
 vi.setConfig({ testTimeout: 40_000 })
 const dice = (seed = 7) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32 }
@@ -55,6 +55,13 @@ describe('the five actions', () => {
   it('graphene comes out about as stiff as it should, and never shows a break', () => { const p = play(B.graphene(3, 2), 'stretch'); expect(p.get('Stiffness')).toBeGreaterThan(850); expect(p.get('Stiffness')).toBeLessThan(1250); expect(p.last.done).toMatch(/real/) })
   it('stretching a tube and copper works', () => { const t = play(B.tube(6, 3, 1), 'stretch'); expect(t.get('Stiffness')).toBeGreaterThan(800); const c = play(cr('copper', [2, 2, 2]), 'stretch'); expect(c.get('Stiffness')).toBeGreaterThan(20); expect(c.last.done).toMatch(/real piece/) })
   it('settling lowers the energy and says so carefully', () => { const p = play(shake(B.tube(6, 3, 1), 0.2), 'settle'); expect(p.get('Energy given up')).toBeGreaterThan(0); expect(p.last.done).toMatch(/not that it would in real life/) })
+  it('plays back the shapes the physics made', () => {
+    const s = B.tube(6, 3, 1), r = start(s, 'stretch', 300, dice()); if (typeof r === 'string') throw new Error(r)
+    const film: Frame[] = []; for (let n = r.next(); n; n = r.next()) if (n.done || (n.graph && n.graph.points.length > (film.at(-1)?.now.graph?.points.length ?? 0))) film.push(r.frame(n))
+    expect(film[0].now.graph!.points.length).toBe(1); expect(film[0].now.rows[0][1]).toBe('0.00'); expect(film.at(-1)!.now.done).toBeTruthy()
+    const end = between(s, film, 1e9), mid = between(s, film, 1.5); expect(end.s.atoms[5].p[2]).toBeCloseTo(r.sim.x[17], 4); expect(end.s.cell![2][2]).toBeCloseTo(r.sim.cell![2][2], 9)
+    expect(mid.s.cell![2][2]).toBeCloseTo((film[1].cell![2][2] + film[2].cell![2][2]) / 2, 9)
+  })
   it('twisting stores energy', () => { const p = play({ ...B.tube(6, 6, 12) }, 'twist', 300, 1500); expect(p.get('Energy stored')).toBeGreaterThan(0.5) })
   it('an inner tube springs back and keeps going', () => { const p = play(B.nested(5, 0, 2, 20), 'slide', 300, 9000); expect(p.get('Back and')).toBeGreaterThan(5); expect(Math.abs(p.get('Energy error'))).toBeLessThan(1) })
   it('hot gold wanders more than cold gold', () => { const s = B.particle(cr('gold'), 'ball', 14); expect(play(s, 'heat', 1500, 3000).get('Average')).toBeGreaterThan(3 * play(s, 'heat', 200, 3000).get('Average')) })

@@ -79,7 +79,14 @@ export class Sim {
 
 export type Action = 'settle' | 'heat' | 'stretch' | 'twist' | 'slide'
 export interface Now { state: string; rows: [string, string, string][]; graph: { x: string; y: string; points: [number, number][] } | null; done?: string }
-export interface Run { /** How hot or how strained each atom is, 0 to 1, for colouring. */ glow(): Float32Array | null; sim: Sim; model: Model; next(): Now | null; set(kelvin: number): void }
+/** One moment kept from a run, so it can be played at a pace people can follow and then dragged back and forth. */
+export interface Frame { x: Float32Array; cell: Cell | null; now: Now; glow: Float32Array | null }
+/** The shape `at` frames in, blending the two frames either side. */
+export function between(s: Structure, frames: Frame[], at: number): { s: Structure; frame: Frame } {
+  const i = Math.max(0, Math.min(frames.length - 1, Math.floor(at))), a = frames[i], b = frames[Math.min(i + 1, frames.length - 1)], t = Math.max(0, Math.min(1, at - i)), mix = (p: number, q: number) => p + (q - p) * t
+  return { frame: a, s: { ...s, cell: a.cell && a.cell.map((r, j) => r.map((v, k) => mix(v, b.cell![j][k]))) as Cell, atoms: s.atoms.map((o, j) => ({ ...o, p: [0, 1, 2].map(k => mix(a.x[3 * j + k], b.x[3 * j + k])) as V3 })) } }
+}
+export interface Run { frame(now: Now): Frame;  /** How hot or how strained each atom is, 0 to 1, for colouring. */ glow(): Float32Array | null; sim: Sim; model: Model; next(): Now | null; set(kelvin: number): void }
 
 const span = (s: Structure) => [0, 1, 2].map(k => { let lo = Infinity, hi = -Infinity; for (const a of s.atoms) { lo = Math.min(lo, a.p[k]); hi = Math.max(hi, a.p[k]) } return hi - lo })
 /** Which actions make sense for this structure. */
@@ -142,7 +149,8 @@ export function start(s0: Structure, act: Action, kelvin: number, random?: () =>
       for (let r = pre.next(); !r.done; r = pre.next()) yield first(r.value)
       const A = area(sim.structure(), sim.cell!, k), L = sim.cell![k][k], stress = () => sim.w[k] / (A * L) * GPA, zero = stress(); let top = 0, young = 0
       points.push([0, 0]); const out = (strain: number): Now => ({ state: 'Pulling, then letting it settle, over and over', rows: [['Stretched by', num(strain * 100, 2), '%'], ['Pull needed', num(points.at(-1)![1], 1), 'GPa'], ...(young ? [['Stiffness', num(young), 'GPa'] as [string, string, string]] : [])], graph: { x: 'Stretch, %', y: 'Pull, GPa', points } })
-      for (let e = 0; e < 0.1999;) {
+      yield out(0)
+      for (let e = 0; e < 0.3499;) {
         const de = e < 0.0099 ? 0.0025 : 0.005; sim.strain(k, (1 + e + de) / (1 + e) - 1); e += de
         const it = sim.settleBox(side, tol); for (let r = it.next(); !r.done; r = it.next()) yield out(e)
         const now = stress() - zero; points.push([e * 100, now]); top = Math.max(top, now)
@@ -151,7 +159,7 @@ export function start(s0: Structure, act: Action, kelvin: number, random?: () =>
         if (now < top * 0.9) return { ...out(e), state: '', done: `This perfect crystal gives way at about ${num(top)} GPa in the model. A real piece fails far sooner, because flaws decide strength.` }
         yield out(e)
       }
-      return { ...out(0.2), state: '', done: 'Stretched by 20%, which is as far as this test goes. A real piece usually breaks long before this, because of flaws.' }
+      return { ...out(0.35), state: '', done: 'Stretched by 35%, which is as far as this test goes. A real piece usually breaks long before this, because of flaws.' }
     }
     if (act === 'twist') {
       const z = s.atoms.map(a => a.p[2]), lo = Math.min(...z), hi = Math.max(...z), c = centre(s.atoms), end = z.map(q => q < lo + 2.6 ? 1 : q > hi - 2.6 ? 2 : 0)
@@ -160,6 +168,7 @@ export function start(s0: Structure, act: Action, kelvin: number, random?: () =>
       // A perfect tube can't choose which way to buckle, so give it a nudge too small to see.
       for (let i = 0; i < 3 * sim.n; i++) if (!sim.held[(i / 3) | 0]) sim.x[i] += 0.02 * (rnd() - 0.5)
       const out = (d: number): Now => ({ state: 'Turning one end and holding the other', rows: [['Turned by', num(d), '°'], ['Energy stored', num(sim.e - base, 1), 'eV'], ['Per length', num((sim.e - base) / (2 * mid / 10), 1), 'eV/nm']], graph: { x: 'Turn, °', y: 'Energy, eV', points } })
+      yield out(0)
       for (let d = 1; d <= 720; d++) {
         for (let i = 0; i < sim.n; i++) { // Turn the far end by a degree, and everything between by its share, so it settles quickly.
           const h = end[i] === 2 ? 1 : end[i] === 1 ? 0 : (z[i] - lo - 2.6) / (hi - lo - 5.2), a = T1 * h, C = h === 1 ? cs : Math.cos(a), S = h === 1 ? sn : Math.sin(a), X = sim.x[3 * i] - c[0], Y = sim.x[3 * i + 1] - c[1]
@@ -192,5 +201,6 @@ export function start(s0: Structure, act: Action, kelvin: number, random?: () =>
     if (!bonds.length || act === 'settle') return null
     warm.fill(0); bonds.forEach(([i, j, q], b) => { const t = sim.cell ? toCart(sim.cell, q) : [0, 0, 0], e = Math.abs(Math.hypot(sim.x[3 * j] + t[0] - sim.x[3 * i], sim.x[3 * j + 1] + t[1] - sim.x[3 * i + 1], sim.x[3 * j + 2] + t[2] - sim.x[3 * i + 2]) / still[b] - 1) / 0.22; if (e > warm[i]) warm[i] = e; if (e > warm[j]) warm[j] = e }); return warm
   }
-  return { sim, model, glow, set(k) { T = k }, next() { if (over) return null; const r = it.next(); over = !!r.done; return r.value } }
+  const frame = (now: Now): Frame => ({ x: Float32Array.from(sim.x), cell: sim.cell && sim.cell.map(r => [...r]) as Cell, now: { ...now, graph: now.graph && { ...now.graph, points: [...now.graph.points] } }, glow: glow()?.slice() ?? null })
+  return { sim, model, glow, frame, set(k) { T = k }, next() { if (over) return null; const r = it.next(); over = !!r.done; return r.value } }
 }

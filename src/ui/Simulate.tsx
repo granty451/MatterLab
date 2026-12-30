@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { evidence } from '../core/evidence'
 import { CARDS } from '../core/recipes'
 import { pick } from '../sim/models'
-import { actions, start, type Action, type Now, type Run } from '../sim/sim'
+import { actions, between, start, type Action, type Frame, type Now, type Run } from '../sim/sim'
 import { live } from './Bench'
 import { Icon, Mark } from './icons'
 import { bondsOf, useBench, useDoc } from './store'
@@ -15,25 +15,44 @@ const ACTIONS: [Action, string, string, string][] = [
   ['slide', 'Slide', 'Pull the inner tube part way out and let go.', 'Slid'],
 ]
 const LOOK: Partial<Record<Action, string>> = { heat: 'Brighter atoms are moving faster', slide: 'Brighter atoms are moving faster', stretch: 'Brighter atoms have more strained bonds', twist: 'Brighter atoms have more strained bonds' }
+/** The physics can finish in a blink, so these play back at this many frames a second, and can then be dragged by hand. */
+const PACE: Partial<Record<Action, number>> = { settle: 20, stretch: 5, twist: 20 }
+const DRAG: Partial<Record<Action, string>> = { settle: 'Drag to replay it', stretch: 'Drag to pull it yourself', twist: 'Drag to twist it yourself' }
 /** Runs a model on the bench. Frames go straight to the 3D view, so the rest of the page stays still. */
 export function Simulate() {
   const b = useBench(), doc = useDoc(), model = useMemo(() => pick(doc.s), [doc.s]), ok = typeof model !== 'string', can = useMemo(() => ok ? actions(doc.s, model) : null, [doc.s, model])
-  const [act, setAct] = useState<Action>('settle'), [kelvin, setKelvin] = useState(300), [on, setOn] = useState(false), [now, setNow] = useState<Now | null>(null), run = useRef<Run | null>(null)
-  const reset = () => { run.current = null; setOn(false); setNow(null); live.scene?.show(doc.s, bondsOf(doc.s)) }
+  const [act, setAct] = useState<Action>('settle'), [kelvin, setKelvin] = useState(300), [on, setOn] = useState(false), [now, setNow] = useState<Now | null>(null), run = useRef<Run | null>(null), film = useRef<Frame[]>([]), at = useRef(0), [head, setHead] = useState(0)
+  const reset = () => { run.current = null; film.current = []; at.current = 0; setHead(0); setOn(false); setNow(null); live.scene?.show(doc.s, bondsOf(doc.s)) }
   useEffect(() => { reset(); return () => { run.current = null; const st = useBench.getState(), s = st.steps[st.at].doc.s; live.scene?.show(s, bondsOf(s)) } }, [doc.s])
+
+  /** Puts one moment of the kept run on screen. */
+  const showAt = (where: number) => {
+    const f = film.current, { s, frame } = between(doc.s, f, where); at.current = where
+    live.scene?.show(s, bondsOf(s), frame.glow); return frame.now
+  }
+  const drag = (where: number) => { setNow(showAt(where)); setHead(where) }
 
   useEffect(() => {
     if (!on) return
+    const pace = PACE[act]; let clock = performance.now()
     let raf = 0, last: Now | null = null, told = 0, drawn = 0, bonds = bondsOf(doc.s)
     let spare = 13, before = performance.now(); const loop = () => {
       const r = run.current; if (!r) return
       const t = performance.now(); let end = false
       // Half the time goes on physics and half on drawing, whatever the speed of the machine.
       spare = Math.max(12, Math.min(60, t - before - spare)); before = t
-      while (performance.now() - t < spare) { const n = r.next(); if (!n) { end = true; break } last = n; if (n.done) { end = true; break } }
+      while (performance.now() - t < spare) { const n = r.next(); if (!n) { end = true; break } last = n; const f = film.current; if (pace && (n.done || (n.graph && n.graph.points.length > (f.at(-1)?.now.graph?.points.length ?? 0)))) f.push(r.frame(n)); if (n.done) { end = true; break } }
+      if (!Number.isFinite(r.sim.e)) { reset(); return b.say('The atoms flew apart faster than the model can follow. Settle it first, or use less heat.', true) }
+      if (pace && film.current.length) {
+        const f = film.current, finished = !!f.at(-1)!.now.done, passed = Math.min(0.1, (t - clock) / 1000); clock = t
+        const where = Math.min(f.length - 1, at.current + passed * pace), n = showAt(where), stop = finished && where >= f.length - 1
+        if (stop || t - told > 120) { told = t; setNow(n); setHead(where) }
+        if (stop) setOn(false); else raf = requestAnimationFrame(loop)
+        return
+      }
+      clock = t
       const s = r.sim.structure(); if (end || t - drawn > 200 || s.atoms.length < 400) { bonds = bondsOf(s); drawn = t }
       live.scene?.show(s, bonds, r.glow())
-      if (!Number.isFinite(r.sim.e)) { reset(); return b.say('The atoms flew apart faster than the model can follow. Settle it first, or use less heat.', true) }
       if (last && (end || t - told > 120)) { told = t; setNow({ ...last }) }
       if (end) { setOn(false); live.scene?.fit() } else raf = requestAnimationFrame(loop)
     }
@@ -48,10 +67,10 @@ export function Simulate() {
 
   const go = () => {
     if (on) return setOn(false)
-    if (!run.current || now?.done) { const r = start(doc.s, act, kelvin); if (typeof r === 'string') return b.say(r, true); run.current = r; setNow(null) }
+    if (!run.current || now?.done) { const r = start(doc.s, act, kelvin); if (typeof r === 'string') return b.say(r, true); film.current = []; at.current = 0; setHead(0); run.current = r; setNow(null) }
     setOn(true)
   }
-  const keep = () => { const r = run.current; if (!r) return; const name = ACTIONS.find(a => a[0] === act)![3]; b.edit(name, r.sim.structure(), undefined, `${doc.how} Then ${name.toLowerCase()} with the ${r.model.name} model.`); b.set({ tool: 'select' }) }
+  const keep = () => { const r = run.current; if (!r) return; const name = ACTIONS.find(a => a[0] === act)![3]; b.edit(name, film.current.length ? between(doc.s, film.current, at.current).s : r.sim.structure(), undefined, `${doc.how} Then ${name.toLowerCase()} with the ${r.model.name} model.`); b.set({ tool: 'select' }) }
   const choose = (a: Action) => { if (can?.[a]) return b.say(can[a]!, true); setAct(a); reset() }
   const young = act === 'stretch' && now?.rows.some(r => r[0].startsWith('Stiffness')) ? CARDS.find(c => c.id === doc.cardId)?.props.filter(p => p.key === 'young') ?? [] : []
 
@@ -63,6 +82,7 @@ export function Simulate() {
       {on && LOOK[act] && <p className="key"><i />{LOOK[act]}</p>}
       {now?.done && <p className="end" role="status">{now.done}</p>}
       {act === 'heat' && <label className="num"><span>Heat<small>{(kelvin - 273).toLocaleString()} °C</small></span><input type="range" min={10} max={4000} step={10} value={kelvin} aria-label="Temperature" onChange={e => { setKelvin(+e.target.value); run.current?.set(+e.target.value) }} /><output>{kelvin} K</output></label>}
+      {!on && now && film.current.length > 1 && <label className="num drag"><span>{DRAG[act]}</span><input type="range" min={0} max={film.current.length - 1} step="any" value={head} aria-label={DRAG[act]} onChange={e => drag(+e.target.value)} /><output>{now.rows[0][1]}{now.rows[0][2].length < 3 && now.rows[0][2]}</output></label>}
       <div className="row"><button className="go" onClick={go}>{on ? 'Pause' : now && !now.done ? 'Carry on' : now?.done ? 'Run it again' : 'Start'}</button>{now && !on && <><button onClick={keep}>Keep this shape</button><button onClick={reset}>Put it back</button></>}</div>
       <details><summary>Can I trust this?</summary><p>These numbers are calculated with a simple model called {model.name}. It is good for {model.good}.</p><p>{model.bad}</p><p>1 ps is a trillionth of a second. 1 GHz is a billion times a second.</p><p>It can't prove that something could be made. <a href={`https://doi.org/${model.doi}`} target="_blank" rel="noreferrer">{model.paper}</a></p></details>
     </>}
