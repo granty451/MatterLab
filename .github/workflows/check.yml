@@ -4,7 +4,8 @@ on:
   pull_request: { paths-ignore: ["**.md"] }
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+# On main, let a release finish. The newest merge waits its turn and goes out next.
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
 jobs:
   science:
     runs-on: ubuntu-latest
@@ -27,6 +28,14 @@ jobs:
           python tools/fetch_sources.py /tmp/wiki
           python tools/build_cards.py /tmp/wiki data-sources/materials-project.json
           git diff --exit-code src/data/cards.json
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - name: Phone layout
         run: npm run preview && node tests/ui/app.mjs --phone
         env: { CHROME: /usr/bin/google-chrome }
@@ -127,7 +136,7 @@ jobs:
           node tests/ui/app.mjs /Applications/MatterLab.app/Contents/MacOS/MatterLab
   # Puts the installers on the Releases page once Windows and Linux have passed. Installed copies update themselves from there.
   release:
-    needs: [science, desktop, mac-build]
+    needs: [science, phone, desktop, mac-build]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
