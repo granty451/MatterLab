@@ -127,7 +127,7 @@ await step('build a suit, piece by piece', async () => {
 })
 await step('size it and get a piece ready to print', async () => {
   await press('.suit [role=tab]:has-text("Your size")'); await shot('21-size'); await page.locator('.suit input[type=range]').first().fill('160'); await page.waitForFunction(() => { const top = Math.max(...window.__suit.figure.children.map(m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.max.y })); return top > 1570 && top < 1640 }, null, { timeout: 60_000 }); await page.waitForSelector('.working', { state: 'detached' })
-  await press('.suit [role=tab]:has-text("Make it real")'); await press('.suit .go'); await page.waitForSelector('.suit .fact', { timeout: 60_000 }); assert.match(await page.locator('.suit .fact').innerText(), /6 parts to print, about \d+ g/); await shot('22-print')
+  await press('.suit [role=tab]:has-text("Make it real")'); await press('.suit .go'); await page.waitForSelector('.suit .fact', { timeout: 60_000 }); assert.match(await page.locator('.suit .fact').innerText(), /^14 parts to print, about \d+ g/); await shot('22-print')
   const file = join(tmp, 'hand.3mf')
   if (phone) { const [d] = await Promise.all([page.waitForEvent('download'), press('.suit .go')]); await d.saveAs(file) } else { await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }) }, file); await press('.suit .go'); await page.waitForSelector('.toast:has-text("Saved")') }
   const f = readFileSync(file); assert.equal(f.subarray(0, 2).toString(), 'PK'); assert.ok(f.length > 20_000)

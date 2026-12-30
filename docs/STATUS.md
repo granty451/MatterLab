@@ -75,7 +75,7 @@ What it can't do:
 |---|---|
 | Every part is one closed solid, for small, tall and wide people | Yes, tested on every change |
 | Cut parts fit the printer you pick, and cutting changes the amount of plastic by under 1% | Yes, tested on every change |
-| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all 13 pieces at the default size. The back, hands and helmet need supports turned on. |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all 13 pieces at the default size. The chest, back, hands and shins need supports turned on. |
 | Someone has printed a part | **Open.** |
 | Someone has worn it | **Open.** Sizes come from your tape measure and typical body proportions, not from a scan. |
 
