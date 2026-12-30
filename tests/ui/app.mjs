@@ -135,6 +135,16 @@ await step('play: steer the bots, draw, cover, drag and spray', async () => {
   await press('.dock summary'); await press('.play button:text-is("Bumps")'); assert.equal(await coats(), 0); await press('.play fieldset[aria-label=Surface] button:has-text("Copper")'); assert.equal(await page.evaluate(() => window.__play.now.surface), 'Cu'); await page.waitForTimeout(400); await shot('28-bumps')
   await press('text=Back to atoms'); await page.waitForSelector('.play', { state: 'detached' })
 })
+await step('squash a lattice, snap one, print it and test it', async () => {
+  await press(phone ? '.foot button:has-text("Lattice")' : 'header button:text-is("Lattice")'); const ready = cell => page.waitForFunction(c => { const r = window.__lattice?.run; return r?.done && r.design.cell === c }, cell, { timeout: 90_000 }); await ready('waist'); await page.waitForTimeout(300); await shot('29-lattice')
+  const mid = await page.evaluate(() => window.__lattice.view.where()), read = () => page.locator('.read').innerText(); await page.mouse.move(mid.x, mid.y); await page.mouse.down(); await page.mouse.move(mid.x, mid.y + 40, { steps: 5 }); await page.waitForTimeout(150); assert.match(await read(), /mm narrower/); assert.ok(parseFloat(await read()) > 1); await shot('30-squashed'); await page.mouse.up(); await page.waitForFunction(() => /^0\s/.test(document.querySelector('.read').innerText))
+  await press('.lattice .bits button:has-text("Octet")'); await press('.lattice .kinds button:text-is("PLA")'); await page.waitForFunction(() => { const r = window.__lattice.run; return r.done && r.design.cell === 'octet' && r.design.stuff === 'pla' }, null, { timeout: 90_000 }); await page.locator('.lattice input[type=range]').first().fill('1'); await page.waitForSelector('.read .snap'); await shot('31-snapped')
+  await press('.lattice [role=tab]:has-text("Print")'); const file = join(tmp, 'lattice.3mf')
+  if (phone) { const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), press('.lattice .go')]); await d.saveAs(file) } else { await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }) }, file); await press('.lattice .go'); await page.waitForSelector('.toast:has-text("Saved")', { timeout: 60_000 }) }
+  assert.ok(readFileSync(file).length > 200_000); await press('.lattice [role=tab]:has-text("Test it")'); await page.waitForSelector('.lattice .fact:has-text("Octet lattice, PLA")')
+  for (const [kg, mm] of [['20', '0.1'], ['60', '0.2']]) { await page.fill('[aria-label^="Weight on top"]', kg); await page.fill('[aria-label^="How far"]', mm); await press('.lattice .xyz button') } assert.match(await page.locator('.lattice [role=status]').innerText(), /% softer than predicted, from 2/); await shot('32-tested')
+  await press('text=Back to atoms'); await page.waitForSelector('.lattice', { state: 'detached' })
+})
 await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
 
 if (!phone) {
