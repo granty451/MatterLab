@@ -1,6 +1,12 @@
 # MatterLab
 
-An open-source materials science and 3D design app. Right now it's an atom bench: build crystals, nanotubes, nanoparticles and molecules, and see where every number came from.
+An open-source materials science and 3D design app. Build crystals, nanotubes and molecules atom by atom, pull them until they snap, steer nanobots, and design parts for a 3D printer. Every number says where it came from.
+
+![A carbon nanotube being pulled until it snaps](docs/pictures/nanotube-snapping.webp)
+
+| ![Three nanotubes inside each other](docs/pictures/nested-tubes.webp) | ![A swarm of nanobots over a silver surface](docs/pictures/nanobots.webp) | ![A printable lattice being squashed](docs/pictures/lattice.webp) |
+|---|---|---|
+| Build it from atoms | Play with nanobots | Squash a printable lattice |
 
 **This is an early version.** The built-in simulator uses simple published models. They're good for some questions and useless for others, and the app says which. None of them can prove that something you invent could be made.
 
