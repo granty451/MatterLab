@@ -34,7 +34,7 @@ handle('open', async () => {
 handle('save', async (name: string, data: string, kind: string) => {
   const r = await dialog.showSaveDialog(win!, { defaultPath: folder ? join(folder, cleanName(name)) : cleanName(name) })
   if (r.canceled) return null
-  await put(r.filePath, kind === 'png' ? Buffer.from(String(data).split(',')[1], 'base64') : String(data)); return basename(r.filePath)
+  await put(r.filePath, kind === 'binary' ? Buffer.from(String(data).split(',')[1], 'base64') : String(data)); return basename(r.filePath)
 })
 handle('saveProject', async (name: string, files: Record<string, string>) => {
   const r = await dialog.showOpenDialog(win!, { title: 'Choose where to keep the project', buttonLabel: 'Save here', defaultPath: folder, properties: ['openDirectory', 'createDirectory'] })

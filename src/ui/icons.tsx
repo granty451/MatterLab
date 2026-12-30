@@ -1,4 +1,5 @@
 const P: Record<string, string> = {
+  suit: 'M8 3h8l1.5 6-1 6.5L12 21l-4.5-5.5-1-6.5zM8.5 10.5l2.5 1M15.5 10.5l-2.5 1M12 3v4',
   play: 'M7 4.5v15l12-7.5z', select: 'M5 3l13 8.5-5.6 1.3L9.6 19z', add: 'M12 5v14M5 12h14', bond: 'M9 12h6M5.5 12m-3 0a3 3 0 106 0 3 3 0 10-6 0M18.5 12m-3 0a3 3 0 106 0 3 3 0 10-6 0',
   measure: 'M3 15L15 3l6 6L9 21zM8 10l2 2M11 7l2 2M14 4M5 13l2 2', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3', redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3', fit: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',

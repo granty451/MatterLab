@@ -49,6 +49,21 @@ What it can't do:
 - **Sliding is too easy.** The simple formula between carbon layers has too little friction.
 - **Keeping a simulated shape doesn't raise its label.** It still says "Untested idea".
 
+## The suit
+
+| Check | State |
+|---|---|
+| Every part is one closed solid, for small, tall and wide people | Yes, tested on every change |
+| Cut parts fit the printer you pick, and cutting changes the amount of plastic by under 1% | Yes, tested on every change |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced the hands, knees, stomach, chest and helmet at the default size. |
+| Someone has printed a part | **Open.** |
+| Someone has worn it | **Open.** Sizes come from your tape measure and typical body proportions, not from a scan. |
+
+- **The suit growing over you is an animation.** Nothing about it is calculated.
+- **The atoms you zoom in to are ordinary MatterLab structures.** They don't say how strong a suit would be.
+- **It's a costume.** It protects you from nothing, and the helmet blocks a lot of your view.
+- **The design is our own.** Please keep film models, logos and names out of it.
+
 ## Known limits
 
 - **Presets are ideal shapes.** They haven't been allowed to settle until you press Settle.
