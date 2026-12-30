@@ -119,6 +119,22 @@ await step('size it and get a piece ready to print', async () => {
   const f = readFileSync(file); assert.equal(f.subarray(0, 2).toString(), 'PK'); assert.ok(f.length > 20_000)
 })
 await step('zoom from the suit into its atoms', async () => { await press('.suit [role=tab]:has-text("Build")'); await press('.suit button:has-text("Zoom in to the atoms")'); await page.waitForSelector('.suit', { state: 'detached', timeout: 20_000 }); assert.ok(await count() > 100); assert.equal(await label(), 'Plausible, not calculated'); await shot('23-atoms') })
+await step('play: steer the bots, draw, cover, drag and spray', async () => {
+  await press(phone ? '.foot button:has-text("Play")' : 'header button:text-is("Play")'); await page.waitForFunction(() => window.__play?.now); await page.waitForTimeout(800)
+  const spot = (x, y) => page.evaluate(([x, y]) => window.__play.where([x, y, window.__play.now.height(x, y)]), [x, y]), coats = () => page.evaluate(() => window.__play.now.coat.filter(Boolean).length)
+  const cdp = phone && await page.context().newCDPSession(page), finger = async (type, p) => { if (phone) await cdp.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [p] }); else { if (p) await page.mouse.move(p.x, p.y); if (type !== 'move') await page.mouse[type]() } }
+  const swipe = async (a, b) => { await finger('down', a); for (let i = 1; i <= 6; i++) await finger('move', { x: a.x + (b.x - a.x) * i / 6, y: a.y + (b.y - a.y) * i / 6 }); await page.waitForTimeout(200); await finger('up') }
+  await swipe(await spot(0, 0), await spot(9, -9)); assert.ok(await page.evaluate(() => Math.hypot(window.__play.now.target[0] - 9, window.__play.now.target[1] + 9) < 2), 'the swarm was sent there')
+  await page.waitForFunction(() => { const b = window.__play.now.bots; return b.reduce((q, o) => q + Math.hypot(o.p[0] - 9, o.p[1] + 9), 0) / b.length < 14 }, null, { timeout: 30_000 }); await shot('24-swarm')
+  await press('.play button:text-is("Draw")'); await swipe(await spot(-9, 5), await spot(9, 5)); assert.ok(await page.evaluate(() => window.__play.now.busy) > 4, 'the line became jobs'); await page.waitForFunction(() => !window.__play.now.busy, null, { timeout: 60_000 }); assert.ok(await coats() > 4); await shot('25-drawn')
+  await press('.hands button:has-text("Spray")'); const n = await coats(), mid = await spot(0, -5); await finger('down', mid); await page.waitForFunction(n => window.__play.now.coat.filter(Boolean).length > n + 3, n, { timeout: 30_000 }); await finger('up')
+  await press('.hands button:has-text("Drag")'); await press('.play button:text-is("Lift")'); await page.waitForTimeout(300)
+  const at = await page.evaluate(() => { const v = window.__play, w = v.now; for (let i = 0; i < w.id.length; i++) if (w.coat[i]) { const p = v.where(w.spot(i)); if (document.elementFromPoint(p.x, p.y)?.tagName === 'CANVAS') return p } })
+  await finger('down', at); for (let i = 1; i <= 5; i++) await finger('move', { x: at.x, y: at.y - 6 * i }); await page.waitForFunction(() => window.__play.held.length === 1 && window.__play.effort() > 0); await page.waitForSelector('.dock .fine:has-text("Pulling with")'); await shot('26-dragged'); await finger('up'); assert.equal(await page.evaluate(() => window.__play.held.length), 0)
+  await press('.hands button:has-text("Bots")'); await press('.play button:text-is("Cover")'); const was = await page.evaluate(() => window.__play.now.covered); await press('text=Cover it all'); await page.waitForFunction(q => window.__play.now.covered > q + 0.1, was, { timeout: 60_000 }); await shot('27-covering')
+  await press('.dock summary'); await press('.play button:text-is("Bumps")'); assert.equal(await coats(), 0); await press('.play fieldset[aria-label=Surface] button:has-text("Copper")'); assert.equal(await page.evaluate(() => window.__play.now.surface), 'Cu'); await page.waitForTimeout(400); await shot('28-bumps')
+  await press('text=Back to atoms'); await page.waitForSelector('.play', { state: 'detached' })
+})
 await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
 
 if (!phone) {
