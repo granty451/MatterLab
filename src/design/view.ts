@@ -11,7 +11,15 @@ export type Handle = 'move' | 'turn' | 'size'
 export interface Hands { choose: (id: number | null) => void; move: (id: number, at: V3) => void; turn: (id: number, turn: V3, at: V3) => void; size: (id: number, from: Shape, by: V3) => void; done: () => void }
 const RAD = Math.PI / 180, spin = new THREE.Euler()
 const place = (o: THREE.Object3D, s: Shape) => { o.position.set(...s.at); o.quaternion.setFromEuler(spin.set(s.turn[0] * RAD, s.turn[1] * RAD, s.turn[2] * RAD, 'ZYX')) }
+/** Cut faces and unnamed parts of a build in its own colours. */
+const PLAIN = '#a9adb1'
 const snap = (v: number, to: number) => Math.round(v / to) * to
+/** Puts each triangle's own colour on its corners. */
+function dye(g: THREE.BufferGeometry, { paint = [] }: Skin) {
+  const n = g.attributes.position.count, out = new Float32Array(n * 3), c = new THREE.Color()
+  paint.forEach(([hex, from], i) => { c.set(hex ?? PLAIN); for (let v = from * 3; v < (paint[i + 1]?.[1] ?? n / 3) * 3; v++) c.toArray(out, v * 3) })
+  g.setAttribute('color', new THREE.BufferAttribute(out, 3))
+}
 type Body = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>
 
 export class DesignView {
@@ -71,14 +79,15 @@ export class DesignView {
     shapes.forEach((s, i) => {
       const skin = skins[i]; let b = this.bodies.get(s.id)
       if (!b) { b = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05, polygonOffset: true })); b.userData.id = s.id; this.bodies.set(s.id, b); this.scene.add(b) }
-      if (b.userData.skin !== skin) { b.geometry.dispose(); const raw = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(skin.points, 3)); raw.setIndex(new THREE.BufferAttribute(skin.faces, 1)); b.geometry = toCreasedNormals(raw, 0.45); raw.dispose(); b.userData.skin = skin }
+      if (b.userData.skin !== skin) { b.geometry.dispose(); const raw = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(skin.points, 3)); raw.setIndex(new THREE.BufferAttribute(skin.faces, 1)); b.geometry = toCreasedNormals(raw, 0.45); raw.dispose(); if (s.model) dye(b.geometry, skin); b.userData.skin = skin }
       if (skin.loose) place(b, s); else { b.position.set(0, 0, 0); b.quaternion.identity() }
-      const m = b.material; if (m.transparent !== s.hole) { m.transparent = s.hole; m.needsUpdate = true } m.opacity = s.hole ? 0.28 : 1; m.depthWrite = !s.hole; m.color.set(s.hole ? 0x8b9298 : s.colour)
+      b.scale.set(...(skin.unit ? s.size.map((v, k) => v / (skin.unit![k] || 1)) as V3 : [1, 1, 1] as V3))
+      const m = b.material; const own = !!s.own && !s.hole, side = this.kernel.open(s) ? THREE.DoubleSide : THREE.FrontSide; if (m.transparent !== s.hole || m.vertexColors !== own || m.side !== side) { m.transparent = s.hole; m.vertexColors = own; m.side = side; m.needsUpdate = true } m.opacity = s.hole ? 0.28 : 1; m.depthWrite = !s.hole; m.color.set(s.hole ? 0x8b9298 : own ? 0xffffff : s.colour)
       // Two shapes with faces in the same place would flicker, so each sits a hair further back than the last.
       m.polygonOffsetFactor = s.hole ? -2 : 1; m.polygonOffsetUnits = s.hole ? -2 : 1 + i; b.castShadow = b.receiveShadow = !s.hole; b.visible = !(s.hole && this.done); b.renderOrder = s.hole ? 2 : 0
     })
     const at = shapes.findIndex(s => s.id === chosen); this.edge.visible = at >= 0 && !this.done
-    if (at >= 0) { if (this.edged !== skins[at]) { this.edge.geometry.dispose(); this.edge.geometry = new THREE.EdgesGeometry(this.bodies.get(chosen!)!.geometry, 25); this.edged = skins[at] } const b = this.bodies.get(chosen!)!; this.edge.position.copy(b.position); this.edge.quaternion.copy(b.quaternion) }
+    if (at >= 0) { const s = shapes[at]; if (s.model) { this.edge.geometry.dispose(); this.edge.geometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(...s.size)); this.edged = null; place(this.edge, s) } else { if (this.edged !== skins[at]) { this.edge.geometry.dispose(); this.edge.geometry = new THREE.EdgesGeometry(this.bodies.get(chosen!)!.geometry, 25); this.edged = skins[at] } const b = this.bodies.get(chosen!)!; this.edge.position.copy(b.position); this.edge.quaternion.copy(b.quaternion) } }
     this.gizmo.setMode(handle === 'move' ? 'translate' : handle === 'turn' ? 'rotate' : 'scale'); this.gizmo.setSpace(handle === 'size' ? 'local' : 'world'); if (!this.gizmo.dragging) this.hold()
     this.dirty = true; if (!this.started && this.cam.aspect !== 1) this.home()
   }

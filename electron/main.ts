@@ -27,10 +27,10 @@ async function put(path: string, data: string | Buffer) { const t = `${path}.sav
 const exists = (p: string) => access(p).then(() => true, () => false)
 
 handle('open', async () => {
-  const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], defaultPath: folder, filters: [{ name: 'Structures and projects', extensions: ['json', 'cif', 'xyz', 'extxyz', 'vasp', 'poscar'] }, { name: 'All files', extensions: ['*'] }] })
+  const r = await dialog.showOpenDialog(win!, { properties: ['openFile'], defaultPath: folder, filters: [{ name: 'Atoms, projects and 3D builds', extensions: ['json', 'cif', 'xyz', 'extxyz', 'vasp', 'poscar', 'glb', 'gltf', 'stl', 'obj', '3mf'] }, { name: 'All files', extensions: ['*'] }] })
   if (r.canceled) return null
-  if ((await stat(r.filePaths[0])).size > 60e6) throw new Error('That file is too big to open here.')
-  return { name: basename(r.filePaths[0]), text: await readFile(r.filePaths[0], 'utf8') }
+  if ((await stat(r.filePaths[0])).size > 100e6) throw new Error('That file is too big to open here.')
+  return { name: basename(r.filePaths[0]), data: await readFile(r.filePaths[0]) }
 })
 handle('save', async (name: string, data: string, kind: string) => {
   const r = await dialog.showSaveDialog(win!, { defaultPath: folder ? join(folder, cleanName(name)) : cleanName(name) })

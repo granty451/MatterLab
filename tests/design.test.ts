@@ -9,7 +9,7 @@ const loop = Array.from({ length: 40 }, (_, i) => [30 * Math.cos(i / 40 * 6.283)
 const separate = (l: Shape[]) => pieces(k.finish(number(l))!).filter(p => volume(p) > 0).length
 
 describe('design', () => {
-  for (const kind of Object.keys(KINDS) as Kind[]) it(`${KINDS[kind][0]} is one closed solid of the size you asked for`, () => {
+  for (const kind of (Object.keys(KINDS) as Kind[]).filter(k => k !== 'model')) it(`${KINDS[kind][0]} is one closed solid of the size you asked for`, () => {
     for (const wall of KINDS[kind][2] ? [0, 2] : [0]) { const s = make(kind, { size: [44, 32, 9], wall, outline: kind === 'drawn' ? trace(loop)!.outline : undefined }), m = k.finish([s])!; expect([watertight(m), volume(m) > 0, pieces(m).length]).toEqual([true, true, 1]); extent(m).size.forEach((v, i) => expect(Math.abs(v - s.size[i])).toBeLessThan(kind === 'gear' ? 0.6 : 0.2)) }
   })
   it('cuts holes to the right volume, and spares what it should', () => {
