@@ -4,7 +4,7 @@ import { readProject, writeProject, type Doc } from '../core/recipes'
 /** Offered by the desktop app. In a browser it isn't there and we fall back to ordinary downloads. */
 interface Desktop {
   open(): Promise<{ name: string; text: string } | null>
-  save(name: string, data: string, kind: 'text' | 'png'): Promise<string | null>
+  save(name: string, data: string, kind: 'text' | 'binary'): Promise<string | null>
   saveProject(name: string, files: Record<string, string>): Promise<string | null>
 }
 declare global { interface Window { matter?: Desktop; claude?: { use(name: string): Promise<any> } } }
@@ -27,8 +27,12 @@ export async function save(d: Doc, f: Format, steps: string[], picture: () => st
     return desktop.saveProject(base, files)
   }
   const [name, data] = f === 'project' ? [`${base}.matterlab.json`, writeProject(d, steps)] : f === 'cif' ? [`${base}.cif`, writeCif(d.s, d.name)] : f === 'xyz' ? [`${base}.xyz`, writeXyz(d.s, d.name)] : f === 'poscar' ? [`${base}.vasp`, writePoscar(d.s, d.name)] : [`${base}.png`, picture()]
-  if (desktop) return desktop.save(name, data, f === 'png' ? 'png' : 'text')
-  const blob = f === 'png' ? await (async () => { const b = atob(data.split(',')[1]); return new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/png' }) })() : new Blob([data], { type: 'text/plain' })
+  if (desktop) return desktop.save(name, data, f === 'png' ? 'binary' : 'text')
+  return offer(name, f === 'png' ? await (async () => { const b = atob(data.split(',')[1]); return new Blob([Uint8Array.from(b, c => c.charCodeAt(0))], { type: 'image/png' }) })() : new Blob([data], { type: 'text/plain' }))
+}
+/** Hands someone a finished file, wherever the app is running. */
+export async function offer(name: string, blob: Blob): Promise<string | null> {
+  if (desktop) return desktop.save(name, await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result as string); r.onerror = () => no(new Error("That didn't save.")); r.readAsDataURL(blob) }), 'binary')
   if (window.claude) {
     const api = await downloads
     if (!api) throw new Error("This preview can't save files. The desktop app can.")

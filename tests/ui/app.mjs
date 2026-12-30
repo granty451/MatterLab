@@ -92,6 +92,21 @@ await step('simulate a nanotube: settle, stretch, heat', async () => {
   const n = await count(); await press('text=Put it back'); await page.waitForTimeout(200); assert.equal(await label(), 'Plausible, not calculated'); await press('.sim summary'); await shot('15-trust'); await press('[aria-label="Close the simulator"]'); assert.equal(await count(), n)
 })
 await step('it says no when it has no model', async () => { await library('Table salt').catch(() => library('Titanium')); await press('.run'); assert.match(await page.locator('.sim').innerText(), /no quick model/); await shot('16-no'); await press('[aria-label="Close the simulator"]') })
+await step('build a suit, piece by piece', async () => {
+  await press(phone ? '.foot button:has-text("Suit")' : 'header button:text-is("Suit")'); await page.waitForSelector('.suit .go:enabled', { timeout: 60_000 }); await page.waitForTimeout(1200); await shot('17-suiting-up'); await page.waitForTimeout(4500); await shot('18-suit')
+  const on = async () => +(await page.locator('.stage').getAttribute('aria-label')).match(/(\d+) of/)[1]; assert.equal(await on(), 13)
+  await poke(await page.evaluate(() => window.__suit.where('chest'))); assert.equal(await page.locator('.tag strong').innerText(), 'Chest'); await press('.tag button:text-is("Take off")'); assert.equal(await on(), 12)
+  await press('text=Take it all off'); assert.equal(await on(), 0); await press('.bits button:has-text("Helmet")'); await press('.bits button:has-text("Chest")'); assert.equal(await on(), 2); await page.waitForTimeout(900); await shot('19-two-pieces')
+  await press('.suit .go:text-is("Suit up")'); await press('[aria-label=Graphite]'); await page.locator('.suit input[type=range]').first().fill('0.6'); await page.waitForTimeout(4600); await shot('20-apart')
+})
+await step('size it and get a piece ready to print', async () => {
+  await press('.suit [role=tab]:has-text("Your size")'); await shot('21-size'); await page.locator('.suit input[type=range]').first().fill('160'); await page.waitForSelector('.working'); await page.waitForSelector('.working', { state: 'detached', timeout: 60_000 })
+  await press('.suit [role=tab]:has-text("Make it real")'); await press('.suit .go'); await page.waitForSelector('.suit .fact', { timeout: 60_000 }); assert.match(await page.locator('.suit .fact').innerText(), /2 parts to print, about \d+ g/); await shot('22-print')
+  const file = join(tmp, 'hand.3mf')
+  if (phone) { const [d] = await Promise.all([page.waitForEvent('download'), press('.suit .go')]); await d.saveAs(file) } else { await app.evaluate(({ dialog }, p) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }) }, file); await press('.suit .go'); await page.waitForSelector('.toast:has-text("Saved")') }
+  const f = readFileSync(file); assert.equal(f.subarray(0, 2).toString(), 'PK'); assert.ok(f.length > 20_000)
+})
+await step('zoom from the suit into its atoms', async () => { await press('.suit [role=tab]:has-text("Build")'); await press('.suit button:has-text("Zoom in to the atoms")'); await page.waitForSelector('.suit', { state: 'detached', timeout: 20_000 }); assert.ok(await count() > 100); assert.equal(await label(), 'Plausible, not calculated'); await shot('23-atoms') })
 await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
 
 if (!phone) {

@@ -7,6 +7,8 @@ import { Left } from './Left'
 import { Right } from './Right'
 import { fromRecipe } from '../core/recipes'
 import { Simulate } from './Simulate'
+import { useSuit } from '../suit/store'
+import { Suit } from '../suit/Suit'
 import { blank, useBench, useDoc, type Level, type Tool } from './store'
 
 const TOOLS: [Tool, string, string, string][] = [['select', 'Choose and move', 'V', 'Tap an atom to choose it. Drag to move it. Shift-drag to box several.'], ['add', 'Add atoms', 'A', 'Tap an atom to attach a new one, or tap empty space.'], ['bond', 'Join or cut', 'B', 'Tap two atoms.'], ['measure', 'Measure', 'M', 'Tap two, three or four atoms.']]
@@ -14,7 +16,7 @@ const coarse = matchMedia('(pointer: coarse)').matches
 const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 
 export function App() {
-  const b = useBench(), doc = useDoc(), dark = useDark(), [side, setSide] = useState<'left' | 'right' | null>(null), [tab, setTab] = useState<'library' | 'nano' | 'crystal'>('library'), [table, setTable] = useState<null | 'pick' | 'swap'>(null), [menu, setMenu] = useState(false), file = useRef<HTMLInputElement>(null)
+  const suit = useSuit(s => s.open), b = useBench(), doc = useDoc(), dark = useDark(), [side, setSide] = useState<'left' | 'right' | null>(null), [tab, setTab] = useState<'library' | 'nano' | 'crystal'>('library'), [table, setTable] = useState<null | 'pick' | 'swap'>(null), [menu, setMenu] = useState(false), file = useRef<HTMLInputElement>(null)
   useEffect(() => { document.documentElement.classList.toggle('dark', dark) }, [dark])
 
   const take = (name: string, text: string) => { try { b.load(parse(name, text)); b.say(`Opened ${name}`) } catch (e) { b.say((e as Error).message, true) } }
@@ -28,7 +30,7 @@ export function App() {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input,select,textarea')) return
+      if (useSuit.getState().open || (e.target as HTMLElement).closest('input,select,textarea')) return
       const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey, st = useBench.getState()
       if (c && k === 'z') { e.preventDefault(); e.shiftKey ? cmd.redo() : cmd.undo() } else if (c && k === 'y') { e.preventDefault(); cmd.redo() }
       else if (c && k === 'a') { e.preventDefault(); cmd.all() } else if (c && k === 's') { e.preventDefault(); void store('project') } else if (c && k === 'o') { e.preventDefault(); void open() }
@@ -47,13 +49,15 @@ export function App() {
       <h1>MatterLab</h1>
       <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => b.set({ level: i + 1 as Level })}>{n}</button>)}</div>
       <span className="gap" />
+      {suit ? <button className="back" onClick={() => useSuit.setState({ open: false })}>Back to atoms</button> : <>
+      <button className="file wide" onClick={() => { setSide(null); useSuit.setState({ open: true }) }}>Suit</button>
       <button className="icon" onClick={cmd.undo} disabled={!b.at} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" /></button>
       <button className="icon" onClick={cmd.redo} disabled={b.at === b.steps.length - 1} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Icon name="redo" /></button>
       <div className="menu"><button className="file" aria-expanded={menu} onClick={() => setMenu(!menu)}>File</button>{menu && <><div className="veil" onClick={() => setMenu(false)} /><div className="drop" role="menu">
         <button role="menuitem" onClick={() => { setMenu(false); b.load(blank(), 'New bench') }}>New, empty bench</button><button role="menuitem" onClick={open}>Open a file</button><button role="menuitem" onClick={() => store('project')}>Save project</button><hr />
         <button role="menuitem" disabled={!doc.s.cell} onClick={() => store('cif')}>Export CIF</button><button role="menuitem" onClick={() => store('xyz')}>Export XYZ</button><button role="menuitem" disabled={!doc.s.cell} onClick={() => store('poscar')}>Export POSCAR</button><button role="menuitem" onClick={() => store('png')}>Save a picture</button><hr />
         <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => { setMenu(false); b.set({ level: i + 1 as Level }) }}>{n}</button>)}</div>
-        <button role="menuitem" onClick={() => { setMenu(false); b.set({ theme: dark ? 'light' : 'dark' }) }}>{dark ? 'Light' : 'Dark'} colours</button><button role="menuitem" onClick={() => { setMenu(false); b.set({ guide: 0, seenSource: false, seenLabel: false, tool: 'select' }) }}>Show me around</button><button role="menuitem" onClick={speed}>Test 3D speed</button></div></>}</div>
+        <button role="menuitem" onClick={() => { setMenu(false); b.set({ theme: dark ? 'light' : 'dark' }) }}>{dark ? 'Light' : 'Dark'} colours</button><button role="menuitem" onClick={() => { setMenu(false); b.set({ guide: 0, seenSource: false, seenLabel: false, tool: 'select' }) }}>Show me around</button><button role="menuitem" onClick={speed}>Test 3D speed</button></div></>}</div></>}
       <input ref={file} id="openfile" type="file" hidden accept=".cif,.xyz,.extxyz,.vasp,.poscar,.json,.matterlab" onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) take(f.name, await f.text()) }} />
     </header>
 
@@ -69,13 +73,14 @@ export function App() {
       {b.tool === 'watch' && <Simulate />}
       {!b.welcome && b.guide === null && b.tool !== 'watch' && doc.s.atoms.length > 1 && <button className="run" onClick={() => { setSide(null); b.set({ tool: 'watch', selection: new Set(), measure: [], look: { ...b.look, spin: false } }) }}><Icon name="play" size={18} />Simulate</button>}
       {!b.welcome && b.guide === null && b.tool !== 'watch' && <p className="hint">{b.tool === 'add' ? `Adding ${ELEMENT[b.el].name.toLowerCase()}. ` : ''}{b.selection.size && b.tool === 'select' ? `${b.selection.size.toLocaleString()} chosen. ${coarse ? 'Drag to move.' : 'Press Delete to remove, or drag to move.'}` : coarse ? tool[3].replace(' Shift-drag to box several.', '') : tool[3]}</p>}
-      {b.welcome && <div className="welcome"><h2>Build something out of atoms.</h2><p>Start from a real material or make up your own. Every number shows where it came from.</p><div><button className="go" onClick={() => { b.set({ welcome: false, guide: 0 }); setTab('library'); setSide('left') }}>Make graphene, step by step</button><button onClick={() => { b.set({ welcome: false }); setTab('nano'); setSide('left') }}>Play with nanotech</button><button onClick={() => b.load(blank(), 'New bench')}>Empty bench</button></div></div>}
+      {b.welcome && <div className="welcome"><h2>Build something out of atoms.</h2><p>Start from a real material or make up your own. Every number shows where it came from.</p><div><button className="go" onClick={() => { b.set({ welcome: false, guide: 0 }); setTab('library'); setSide('left') }}>Make graphene, step by step</button><button onClick={() => { b.set({ welcome: false }); setTab('nano'); setSide('left') }}>Play with nanotech</button><button onClick={() => useSuit.setState({ open: true })}>Build a suit</button><button onClick={() => b.load(blank(), 'New bench')}>Empty bench</button></div></div>}
       {b.guide !== null && <Guide openLeft={() => { setTab('library'); setSide('left') }} openRight={() => setSide('right')} />}
       {b.speed && <div className="guide" role="status"><h2>3D speed</h2><p>{b.speed}. Your screen's own refresh rate is the most this can show.</p><button className="go" onClick={() => { b.set({ speed: null }); cmd.undo() }}>Go back to my bench</button></div>}
       {b.toast && <p className={`toast ${b.toast.bad ? 'bad' : ''}`} role="status">{b.toast.text}</p>}
     </main>
     <Right done={close} table={sw => setTable(sw ? 'swap' : 'pick')} />
-    <nav className="foot"><button aria-pressed={side === 'left' && tab !== 'nano'} onClick={() => { setTab('library'); setSide(side === 'left' && tab !== 'nano' ? null : 'left') }}><Icon name="library" />Library</button><button aria-pressed={side === 'left' && tab === 'nano'} onClick={() => { setTab('nano'); setSide(side === 'left' && tab === 'nano' ? null : 'left') }}><Icon name="tube" />Nano</button><button aria-pressed={side === 'right'} onClick={() => setSide(side === 'right' ? null : 'right')}><Icon name="info" />Details</button>{b.selection.size > 0 && <button className="danger" onClick={cmd.remove}><Icon name="trash" />Delete</button>}</nav>
+    <nav className="foot"><button aria-pressed={side === 'left' && tab !== 'nano'} onClick={() => { setTab('library'); setSide(side === 'left' && tab !== 'nano' ? null : 'left') }}><Icon name="library" />Library</button><button aria-pressed={side === 'left' && tab === 'nano'} onClick={() => { setTab('nano'); setSide(side === 'left' && tab === 'nano' ? null : 'left') }}><Icon name="tube" />Nano</button><button onClick={() => { setSide(null); useSuit.setState({ open: true }) }}><Icon name="suit" />Suit</button><button aria-pressed={side === 'right'} onClick={() => setSide(side === 'right' ? null : 'right')}><Icon name="info" />Details</button>{b.selection.size > 0 && <button className="danger" onClick={cmd.remove}><Icon name="trash" />Delete</button>}</nav>
+    {suit && <Suit dark={dark} />}
     {table && <Table swap={table === 'swap'} close={() => setTable(null)} />}
   </div>
 }

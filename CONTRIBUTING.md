@@ -14,6 +14,7 @@
 |---|---|
 | `src/core` | Atoms, bonds, builders, files and labels. No screen code. |
 | `src/sim` | The built-in simulator: models, forces and motion. No screen code. |
+| `src/suit` | The armoured suit: shapes, sizes, printing and its screen. `shell.ts` turns a flat drawing on a curved surface into a closed solid. |
 | `src/ui` | The app you see |
 | `src/data` | Generated data. Don't edit by hand. |
 | `electron` | The desktop window, and the only code that touches your files |
