@@ -72,10 +72,11 @@ What it can't do:
 |---|---|
 | Every part is one closed solid, for small, tall and wide people | Yes, tested on every change |
 | Cut parts fit the printer you pick, and cutting changes the amount of plastic by under 1% | Yes, tested on every change |
-| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced the hands, knees, stomach, chest and helmet at the default size. |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all 13 pieces at the default size. The back, hands and helmet need supports turned on. |
 | Someone has printed a part | **Open.** |
 | Someone has worn it | **Open.** Sizes come from your tape measure and typical body proportions, not from a scan. |
 
+- **The person is an average made-up adult**, not a scan of you. Only the sizes you type in change them.
 - **The suit growing over you is an animation.** Nothing about it is calculated.
 - **The atoms you zoom in to are ordinary MatterLab structures.** They don't say how strong a suit would be.
 - **It's a costume.** It protects you from nothing, and the helmet blocks a lot of your view.

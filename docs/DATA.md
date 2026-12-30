@@ -5,6 +5,7 @@
 | Measured values, and some calculated ones | Fixed versions of English Wikipedia pages, listed in `data-sources/wikipedia-revisions.json`. Each value keeps a short quote and the paper Wikipedia cites. | The quotes are from Wikipedia contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Calculated values and crystal positions | [Materials Project](https://materialsproject.org), dataset 2026-09-28. The entries used are in `data-sources/materials-project.json`. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Element names, masses, sizes and colours, and molecule shapes | [ASE](https://ase-lib.org) 3.30 | LGPL 2.1 or later. Only the numbers are used. No ASE code ships with the app. |
+| The body, skin, hair and eyes of the person inside the suit | [MakeHuman](https://github.com/makehumancommunity), from the npm package `ara3d-data` 1.4.0 and from MPFB2 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/), public domain |
 
 Materials Project values were rounded and matched to cards. Nothing was invented to fill a gap: if there's no sourced number, the card has none.
 
