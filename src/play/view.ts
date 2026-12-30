@@ -15,7 +15,7 @@ export class PlayView {
   way: Way = { hand: 'bots', lift: false, clump: false }; /** Atoms under a finger right now. */ held: number[] = []; /** Tells the page something changed, a few times a second. */ tick: () => void = () => {}; /** Tells the page the bots couldn't be loaded. */ trouble: () => void = () => {}
   private r: THREE.WebGLRenderer; private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(34, 1, 1, 2000); private ctl: OrbitControls; private world!: World
   private atoms: THREE.InstancedMesh; private halo: THREE.InstancedMesh; private crew: Partial<Record<Part, THREE.InstancedMesh>> = {}; private walkers: Walker[] = []; private kit: Record<Part, THREE.BufferGeometry> | null = null; private sun = new THREE.DirectionalLight(0xffffff, 2.1); private ghosts: THREE.InstancedMesh; private cargo: THREE.InstancedMesh; private plan: THREE.InstancedMesh; private ring: THREE.Mesh; private pad = new THREE.Group(); private base = new THREE.Group(); private pile: THREE.InstancedMesh
-  private raf = 0; private stop = new AbortController(); private watch: ResizeObserver; private finger: { x: number; y: number; id: number } | null = null; private start: { from: THREE.Vector3; plane: THREE.Plane; atoms: Map<number, V3> } | null = null; private wait = 0; private high = false; private fresh = false; private laid = 0; private slow = 0
+  private raf = 0; private stop = new AbortController(); private watch: ResizeObserver; private finger: { x: number; y: number; id: number } | null = null; private start: { from: THREE.Vector3; plane: THREE.Plane; atoms: Map<number, V3> } | null = null; private wait = 0; private high = false; private fresh = false; private laid = 0; private slow = 0; private plain = 0
 
   constructor(private el: HTMLElement) {
     this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = THREE.NeutralToneMapping; el.append(this.r.domElement)
@@ -35,13 +35,13 @@ export class PlayView {
     this.watch = new ResizeObserver(() => { if (this.cam.aspect === 1) this.home(); else this.fit() }); this.watch.observe(el); this.pointers()
     let last = performance.now(), n = 0, told = 0
     const loop = () => {
-      this.raf = requestAnimationFrame(loop); const now = performance.now(), t = Math.min(0.1, (now - last) / 1000); last = now; if (!this.world) return
+      this.raf = requestAnimationFrame(loop); const now = performance.now(), real = Math.min(0.5, (now - last) / 1000), t = Math.min(0.1, real); last = now; if (!this.world) return
       const w = this.world; this.act(t); w.fly(t); if (n++ % 3 === 0) w.settleIn()
       // Slow devices run fewer moments a frame, so touch stays quick and only the atoms slow down.
       const until = performance.now() + Math.max(8, t * 450); for (let k = Math.ceil(t * 240); k > 0 && performance.now() < until; k--) w.step()
       if (this.laid !== this.rows()) this.stand()
-      // A device that can't keep up gets a plainer picture: first fewer pixels, then no shadows.
-      this.slow = Math.max(0, this.slow + (t > 0.045 ? t : -t)); if (this.slow > 2) { this.slow = 0; if (this.r.getPixelRatio() > 1) this.r.setPixelRatio(1); else this.sun.castShadow = false }
+      // A device that can't keep up gets a plainer picture: first no shadows and fewer pixels, then fewer still and simpler atoms.
+      this.slow = Math.max(0, this.slow + (real > 0.045 ? real : -real)); if (this.slow > 1.5 && this.plain < 2) { this.slow = 0; this.r.setPixelRatio(Math.min(this.r.getPixelRatio(), this.plain++ ? 0.7 : 1)); this.sun.castShadow = false; if (this.plain === 2) { const ball = new THREE.IcosahedronGeometry(1, 2); for (const m of [this.atoms, this.cargo, this.pile, this.halo, this.ghosts]) { m.geometry.dispose(); m.geometry = ball } } }
       // Set by the clock, so turning keeps up with your hand on a slow screen too.
       this.ctl.dampingFactor = 1 - Math.exp(-18 * t); this.ctl.update(); this.draw(t); if (now - told > 200) { told = now; this.tick() }
     }
