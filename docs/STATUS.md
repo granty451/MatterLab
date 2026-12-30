@@ -109,9 +109,13 @@ Pass mark: one lattice printed, tested and logged against its prediction. **Open
 | Gears with 12 and 20 teeth turn a full tooth without overlapping | Yes, tested on every change |
 | The hinge stays in two separate parts as it folds to 180 degrees | Yes, tested on every change |
 | A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all five starters. |
+| Builds from Blender come in the right size, way up and colour, and can be cut | Yes for .glb, .stl and .obj, with files exported from Blender 5.3.1. For .3mf, only MatterLab's own files have been tried. Not tried with files from other programs. |
 | Someone has printed one | **Open.** The gaps for moving parts, 0.4 mm in the hinge and 0.3 mm all round the lid and pegs, are our pick, not tested. |
 
 - **Curves are made of flat faces**, 64 to a circle. That's fine for printing. It isn't exact CAD, so there's no STEP file.
+- **A build you bring in keeps its plain colours, not its pictures.** Moving parts come in frozen. The most is 500,000 triangles.
+- **.stl and .obj files don't say what they were measured in.** Anything under 5 mm or over 500 mm long is set to 100 mm, and the app says so.
+- **A build with gaps in its surface can be looked at but not cut or printed.** MatterLab doesn't mend it.
 - **Holes cut every solid they touch**, except ones marked to be left alone.
 - **It doesn't work out strength.**
 - **Not in it yet:** rounded edges other than a box's upright corners, screw threads, lining shapes up with each other, and moving hinges on screen.

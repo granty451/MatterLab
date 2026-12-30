@@ -3,7 +3,7 @@ import { readProject, writeProject, type Doc } from '../core/recipes'
 
 /** Offered by the desktop app. In a browser it isn't there and we fall back to ordinary downloads. */
 interface Desktop {
-  open(): Promise<{ name: string; text: string } | null>
+  open(): Promise<{ name: string; data: Uint8Array<ArrayBuffer> } | null>
   save(name: string, data: string, kind: 'text' | 'binary'): Promise<string | null>
   saveProject(name: string, files: Record<string, string>): Promise<string | null>
   engine: EngineLink

@@ -1,10 +1,13 @@
 import { create } from 'zustand'
 import { PRINTERS, type PrinterId } from '../suit/print'
 import { useBench } from '../ui/store'
+import { fetchModels, models, sweep } from './models'
 import { FULL, STARTERS, tidy, type Shape } from './shapes'
 
 const SAVE = 'matterlab.design', DEEP = 100
 interface State {
+  /** A 3D file waiting to come in. */
+  incoming: File | null
   open: boolean; shapes: Shape[]; chosen: number | null; past: Shape[][]; next: Shape[][]; printer: PrinterId
   /** Changes the design as one undo step. Changes in a row with the same tag count as one, so a drag is one step. */
   edit: (f: (s: Shape[]) => Shape[], tag?: string) => void
@@ -15,7 +18,7 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE) ?? 'nu
 const first = tidy(saved); let last: string | undefined
 
 export const useDesign = create<State>((set, get) => ({
-  open: false, chosen: null, past: [], next: [], printer: Object.hasOwn(PRINTERS, saved?.printer) ? saved.printer : 'common',
+  incoming: null, open: false, chosen: null, past: [], next: [], printer: Object.hasOwn(PRINTERS, saved?.printer) ? saved.printer : 'common',
   shapes: saved ? first : STARTERS['Nanobot'].shapes().map((s, i) => ({ ...s, id: i + 1 })),
   edit: (f, tag) => { const { shapes, past } = get(), now = f(shapes); if (now === shapes) return; set({ shapes: now, next: [], ...(tag && tag === last ? {} : { past: [...past, shapes].slice(-DEEP) }) }); last = tag },
   change: (id, p, tag) => get().edit(l => l.map(s => s.id !== id ? s : typeof p === 'function' ? p(s) : { ...s, ...p }), tag && `${tag} ${id}`),
@@ -30,6 +33,15 @@ export const useDesign = create<State>((set, get) => ({
 }))
 /** Ends a drag, so the next one is its own undo step. */
 export const settle = () => { last = undefined }
+export const modelKeys = (l: Shape[]) => l.flatMap(s => s.model ?? [])
+/** Gets your own builds back from this device before anything is drawn. */
+export async function ready() {
+  const { shapes, past, next } = useDesign.getState(), all = [shapes, ...past, ...next]; await fetchModels(modelKeys(all.flat()))
+  const here = (l: Shape[]) => l.every(s => !s.model || models.has(s.model)) ? l : l.filter(s => !s.model || models.has(s.model)), left = here(shapes)
+  if (left !== shapes) { useDesign.setState({ shapes: left, past: past.map(here), next: next.map(here) }); useBench.getState().say("A build you brought in wasn't kept on this device. Bring the file in again.", true) }
+  // Reads it fresh, because another window may have saved since this one opened.
+  if (!wait) try { void sweep(localStorage.getItem(SAVE) ?? '') } catch { /* no storage, so nothing to tidy */ }
+}
 /** Stops the bench turning behind, so the phone only has one thing to draw. */
 export const openDesign = () => { const b = useBench.getState(); b.set({ look: { ...b.look, spin: false } }); useDesign.setState({ open: true }) }
 
@@ -39,3 +51,5 @@ useDesign.subscribe((s, p) => { if (s.shapes !== p.shapes || s.printer !== p.pri
 if (typeof addEventListener === 'function') addEventListener('pagehide', () => { if (wait) keep() })
 // Opening a file or building something else goes back to the atoms.
 useBench.subscribe((s, p) => { if (s.steps !== p.steps && useDesign.getState().open) useDesign.setState({ open: false }) })
+/** Opens the design screen with a 3D file made somewhere else. */
+export const bringIn = (f: File) => { if (!useDesign.getState().open) openDesign(); useDesign.setState({ incoming: f }) }
