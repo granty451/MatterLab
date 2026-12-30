@@ -23,6 +23,7 @@ const env = { ...process.env, ...(!windows && { APPIMAGE: app, APPIMAGE_EXTRACT_
 const start = exe => _electron.launch({ executablePath: exe, args: windows ? [] : ['--no-sandbox'], env })
 const stopAll = () => { try { windows ? execFileSync('taskkill', ['/F', '/T', '/IM', 'MatterLab.exe'], { stdio: 'ignore' }) : execFileSync('pkill', ['-x', 'matterlab'], { stdio: 'ignore' }) } catch { /* none running */ } }
 const version = () => windows ? execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Item '${app}').VersionInfo.ProductVersion`], { encoding: 'utf8' }).trim() : ''
+setTimeout(() => { console.error('Gave up after 5 minutes.'); stopAll(); process.exit(1) }, 300_000).unref()
 const wait = ms => new Promise(ok => setTimeout(ok, ms))
 
 const old = unpack()
@@ -32,10 +33,17 @@ const before = readFileSync(app), a = await start(old.exe), page = await a.first
 assert.notEqual(was, newest); console.log('ok starts as', was)
 await page.waitForSelector('.update', { timeout: 120_000 }); if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, 'update.png') })
 assert.match(await page.locator('.update').innerText(), /new version is ready/); console.log('ok finds the newer one and downloads it')
-const gone = new Promise(ok => a.once('close', ok))
+// Not Playwright's own 'close': the restarted app shares the old one's output, so that waits for both.
+const gone = new Promise(ok => a.process().once('exit', ok))
 if (how === 'button') await page.click('.update .go').catch(() => {}); else await a.evaluate(({ app }) => { app.quit() }).catch(() => {})
 await gone
 for (let i = 0; i < 60 && (existsSync(app) ? readFileSync(app).equals(before) || (windows && !version().startsWith(newest)) : true); i++) await wait(2000)
-await wait(5000); stopAll(); await wait(2000)
+await wait(5000)
+if (how === 'button') {
+  const running = () => windows ? /^MatterLab\.exe/m.test(execFileSync('tasklist', { encoding: 'utf8' })) : /^matterlab$/m.test(execFileSync('ps', ['-A', '-o', 'comm'], { encoding: 'utf8' }))
+  for (let i = 0; i < 30 && !running(); i++) await wait(1000)
+  assert.ok(running(), 'it opens again by itself'); console.log('ok opens again by itself')
+}
+stopAll(); await wait(2000)
 const b = await start(unpack().exe); assert.equal(await b.evaluate(({ app }) => app.getVersion()), newest); await (await b.firstWindow()).waitForSelector('header'); await b.close(); server.close()
 console.log(`ok is ${newest} after`, how === 'button' ? 'pressing Restart now' : 'closing it'); process.exit(0)
