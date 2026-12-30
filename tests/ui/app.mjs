@@ -45,7 +45,7 @@ const poke = async p => { if (phone) await page.touchscreen.tap(p.x, p.y); else 
 const count = async () => parseInt((await page.locator('.bench').getAttribute('aria-label')).match(/(\d+) atom/)[1])
 const label = () => page.locator('.stamp strong').innerText()
 const step = async (n, f) => {
-  try { await f() } catch (e) { const fps = await Promise.race([page.evaluate(() => new Promise(ok => { let k = 0; const t = performance.now(), g = () => { k++; if (performance.now() - t > 5000) ok(k / 5); else requestAnimationFrame(g) }; g() })), new Promise(ok => setTimeout(ok, 20_000, 'no'))]).catch(() => 'no'); console.log(`failed: ${n}. The page was drawing ${fps} frames a second.`); throw e }
+  try { await f() } catch (e) { const fps = await Promise.race([page.evaluate(() => new Promise(ok => { let k = 0; const t = performance.now(), g = () => { k++; if (performance.now() - t > 5000) ok(k / 5); else requestAnimationFrame(g) }; g() })), new Promise(ok => setTimeout(ok, 20_000, 'no'))]).catch(() => 'no'); console.log(`failed: ${n}. The page was drawing ${fps} frames a second. Play was holding ${await Promise.race([page.evaluate(() => JSON.stringify([window.__play?.held, window.__play?.now?.pulls])), new Promise(ok => setTimeout(ok, 20_000, 'no answer'))]).catch(() => 'no answer')}.`); throw e }
   console.log('ok', n)
 }
 /** Play redraws all the time, and without a graphics card a full window of it can take a second a frame. Fewer pixels, same checks. */

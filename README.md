@@ -45,7 +45,7 @@ It isn't signed yet, so the first time you open it you'll get a warning:
 - **Windows:** click **More info**, then **Run anyway**.
 - **Mac:** unzip it, drag it into Applications and open it. When the Mac blocks it, go to **System Settings, Privacy & Security**, scroll down and click **Open Anyway**.
 
-**The Mac download itself hasn't been opened on a Mac yet.** The same code passed every test on an Apple chip Mac on 30 December 2026, but these files are put together without one, because GitHub hardly ever has one free. Nobody has tried it on an Intel Mac. If it doesn't open, please [tell us](https://github.com/granty451/MatterLab/issues).
+**The Intel Mac download hasn't been opened on a Mac yet.** The Apple chip one passed every test on a real Mac on 30 December 2026. Not every version since gets that try, because GitHub hardly ever has a Mac free. If it doesn't open, please [tell us](https://github.com/granty451/MatterLab/issues).
 
 **It keeps itself up to date.** On Windows and with the AppImage, a new version downloads by itself and goes in when you close the app. On a Mac or with the `.deb`, the app tells you and gives you a download button. To find new versions, it asks GitHub when it opens and every four hours.
 
