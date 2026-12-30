@@ -38,7 +38,14 @@ Open [the website](https://granty451.github.io/MatterLab/), then add it to your 
 
 ## On your computer
 
-Get it from the [latest release](https://github.com/granty451/MatterLab/releases/latest): the `.exe` for Windows, the `.dmg` for a Mac with an Apple chip, or the `.AppImage` or `.deb` for Linux. It isn't signed yet, so Windows and Mac will warn you.
+Get it from the [latest release](https://github.com/granty451/MatterLab/releases/latest): `win-x64.exe` for Windows, `mac-arm64.zip` for a Mac with an Apple chip (M1 or newer), `mac-x64.zip` for an Intel Mac, or the `.AppImage` or `.deb` for Linux.
+
+It isn't signed yet, so the first time you open it you'll get a warning:
+
+- **Windows:** click **More info**, then **Run anyway**.
+- **Mac:** unzip it, drag it into Applications and open it. When the Mac blocks it, go to **System Settings, Privacy & Security**, scroll down and click **Open Anyway**.
+
+**The Mac download itself hasn't been opened on a Mac yet.** The same code passed every test on an Apple chip Mac on 30 December 2026, but these files are put together without one, because GitHub hardly ever has one free. Nobody has tried it on an Intel Mac. If it doesn't open, please [tell us](https://github.com/granty451/MatterLab/issues).
 
 **It keeps itself up to date.** On Windows and with the AppImage, a new version downloads by itself and goes in when you close the app. On a Mac or with the `.deb`, the app tells you and gives you a download button. To find new versions, it asks GitHub when it opens and every four hours.
 
@@ -59,8 +66,8 @@ npm start
 |---|---|---|
 | Windows | Yes | Yes, quickest with an NVIDIA card |
 | Linux | Yes | Yes, quickest with an NVIDIA card |
-| Mac with an Apple chip | Yes | On the processor. The engine passed on a Mac, but not yet from inside the app. |
-| Mac with an Intel chip | Yes, with its own installer | No. The PyTorch software it needs has dropped Intel Macs. |
+| Mac with an Apple chip | Yes | Yes, on the processor |
+| Mac with an Intel chip | Yes | No. The PyTorch software it needs has dropped Intel Macs. |
 
 ## The heavy physics engine
 

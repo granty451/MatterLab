@@ -37,7 +37,9 @@ assert.match(await page.locator('.update').innerText(), /new version is ready/);
 const gone = new Promise(ok => a.process().once('exit', ok))
 if (how === 'button') await page.click('.update .go').catch(() => {}); else await a.evaluate(({ app }) => { app.quit() }).catch(() => {})
 await gone
-for (let i = 0; i < 60 && (existsSync(app) ? readFileSync(app).equals(before) || (windows && !version().startsWith(newest)) : true); i++) await wait(2000)
+// Windows won't let anyone read the file while the installer writes it, which just means it isn't done.
+const swapped = () => { try { return !readFileSync(app).equals(before) && (!windows || version().startsWith(newest)) } catch { return false } }
+for (let i = 0; i < 60 && !swapped(); i++) await wait(2000)
 await wait(5000)
 if (how === 'button') {
   const running = () => windows ? /^MatterLab\.exe/m.test(execFileSync('tasklist', { encoding: 'utf8' })) : /^matterlab$/m.test(execFileSync('ps', ['-A', '-o', 'comm'], { encoding: 'utf8' }))
