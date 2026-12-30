@@ -64,14 +64,14 @@ export class Sim {
     return false
   }
   /** Settles the atoms, and lets the box find its own size along `axes`. */
-  *settleBox(axes: number[], tol: number): Generator<number, boolean> {
-    let ok = yield* this.settle(tol); if (!axes.length || !this.cell) return ok
+  *settleBox(axes: number[], tol: number, most = 4000): Generator<number, boolean> {
+    let ok = yield* this.settle(tol, most); if (!axes.length || !this.cell) return ok
     // Newton steps on each side of the box. The first guess at stiffness is deliberately high, so it can't overshoot.
     const stiff = axes.map(() => 60 * this.n), was = axes.map(k => this.w[k]), by = axes.map(() => 0)
     for (let turn = 0; turn < 25; turn++) {
       if (Math.max(...axes.map(k => Math.abs(this.w[k]))) / this.n < 2e-3) return ok
       axes.forEach((k, i) => { was[i] = this.w[k]; by[i] = Math.max(-0.02, Math.min(0.02, -this.w[k] / stiff[i])); this.strain(k, by[i]) })
-      ok = yield* this.settle(tol)
+      ok = yield* this.settle(tol, most)
       axes.forEach((k, i) => { const s = (this.w[k] - was[i]) / by[i]; if (s > 5 * this.n && s < 300 * this.n) stiff[i] = s })
     }
     return ok
@@ -157,15 +157,17 @@ export function start(s0: Structure, act: Action, kelvin: number, random?: () =>
       const A = area(sim.structure(), sim.cell!, k), stress = () => sim.w[k] / (A * sim.cell![k][k]) * GPA, zero = stress(); let top = 0, young = 0
       points.push([0, 0]); const out = (strain: number): Now => ({ state: 'Pulling, then letting it settle, over and over', rows: [['Stretched by', num(strain * 100, 2), '%'], ['Pull needed', num(points.at(-1)![1], 1), 'GPa'], ...(young ? [['Stiffness', num(young), 'GPa'] as [string, string, string]] : []), ...count()], graph: { x: 'Stretch, %', y: 'Pull, GPa', points } })
       yield out(0)
-      const far = model.snaps ? 0.6 : 0.35; let peak = 0
+      const far = model.snaps ? 0.6 : 0.35; let peak = 0, since = 0
       for (let e = 0; e < far - 1e-4;) {
         const de = e < 0.0099 ? 0.0025 : 0.005; sim.strain(k, (1 + e + de) / (1 + e) - 1); e += de
         if (model.snaps) jolt()
-        yield* ease(sim.settleBox(side, tol), () => out(e))
+        yield* ease(sim.settleBox(side, tol, since ? 800 : 4000), () => out(e))
         const now = stress() - zero; points.push([e * 100, now]); if (now > top) { top = now; peak = e }
         if (points.length === 5) { let a = 0, b = 0; for (const [p, q] of points) { a += p / 100 * q; b += (p / 100) ** 2 } young = a / b }
         if (torn()) return { ...out(e), state: '', done: STOP }
-        if (model.snaps && now < top * 0.05) return { ...out(e), state: '', done: `It snapped. The pull peaked at ${num(top)} GPa when stretched by ${num(peak * 100, 1)}%. A real piece fails sooner, because of heat and flaws.` }
+        // Once it goes, a little further is worth watching. After that it's only stray threads of atoms unravelling, which takes ages.
+        since = now < top * 0.2 ? since + 1 : 0; const gone = now < top * 0.05
+        if (model.snaps && (gone || since > 4)) return { ...out(e), state: '', done: `It snapped.${gone ? '' : ' Only a few threads of atoms are left holding on.'} The pull peaked at ${num(top)} GPa when stretched by ${num(peak * 100, 1)}%. A real piece fails sooner, because of heat and flaws.` }
         if (!model.snaps && now < top * 0.9) return { ...out(e), state: '', done: `This perfect crystal gives way at about ${num(top)} GPa in the model. A real piece fails far sooner, because flaws decide strength.` }
         yield out(e)
       }
