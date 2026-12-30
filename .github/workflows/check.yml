@@ -32,7 +32,9 @@ jobs:
   desktop:
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest, macos-latest, macos-15-intel, ubuntu-latest] }
+      # GitHub often has no Intel Mac free, which cancels the whole run. Start the check by hand to include one.
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest","macos-latest","ubuntu-latest","macos-15-intel"]' || '["windows-latest","macos-latest","ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
