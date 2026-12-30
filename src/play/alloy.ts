@@ -2,7 +2,7 @@ import { METALS, type Force } from '../sim/models'
 
 const FINE = 4096
 /** Holds or pulls one atom towards a point. */
-export interface Pull { id: number; to: [number, number, number]; /** eV/Å, filled in as it runs. */ now?: number }
+export interface Pull { id: number; to: [number, number, number]; /** eV/Å, filled in as it runs. */ now?: number; /** The bots left it there to hold a new atom still until its neighbours are in. */ pin?: boolean }
 /** How stiff a pull is, eV/Å², and the most it can manage, eV/Å. A flat surface lets go of an atom at about 4, so this never gets stuck. */
 export const STIFF = 8, GRIP = 12
 

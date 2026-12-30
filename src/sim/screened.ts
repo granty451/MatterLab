@@ -1,4 +1,3 @@
-import type { Cell } from '../core/structure'
 import type { Force } from './models'
 
 // Tersoff's 1989 carbon formula with the screening of Pastewka, Klemenz, Gumbsch and Moseler (Physical Review B, 2013).
@@ -20,14 +19,17 @@ export function screened(n: number): Force {
   return {
     reach: REACH, half: false,
     run(x, cell, p, f, w) {
-      const c = cell ?? ([[0, 0, 0], [0, 0, 0], [0, 0, 0]] as Cell); let E = 0
+      let E = 0
       for (let i = 0; i < n; i++) {
-        let m = 0
+        let m = 0, close = 0
         for (let q = p.at[i]; q < p.at[i + 1] && m < MOST; q++) {
-          const j = p.j[q], a = p.s[3 * q], b = p.s[3 * q + 1], d = p.s[3 * q + 2]
-          const u = x[3 * j] + a * c[0][0] + b * c[1][0] + d * c[2][0] - x[3 * i], v = x[3 * j + 1] + a * c[0][1] + b * c[1][1] + d * c[2][1] - x[3 * i + 1], t = x[3 * j + 2] + a * c[0][2] + b * c[1][2] + d * c[2][2] - x[3 * i + 2], r2 = u * u + v * v + t * t
+          const j = p.j[q]; let u = x[3 * j] - x[3 * i], v = x[3 * j + 1] - x[3 * i + 1], t = x[3 * j + 2] - x[3 * i + 2]
+          if (cell) { const a = p.s[3 * q], b = p.s[3 * q + 1], d = p.s[3 * q + 2]; u += a * cell[0][0] + b * cell[1][0] + d * cell[2][0]; v += a * cell[0][1] + b * cell[1][1] + d * cell[2][1]; t += a * cell[0][2] + b * cell[1][2] + d * cell[2][2] }
+          const r2 = u * u + v * v + t * t
           if (r2 >= REACH * REACH) continue
-          X[m] = u; Y[m] = v; Z[m] = t; R[m] = Math.sqrt(r2); J[m] = j; m++
+          // The nearest go first, because they're the ones most likely to be in the way of the rest.
+          let at = m++; if (r2 < NEAR * NEAR) { const o = close++; X[at] = X[o]; Y[at] = Y[o]; Z[at] = Z[o]; R[at] = R[o]; J[at] = J[o]; at = o }
+          X[at] = u; Y[at] = v; Z[at] = t; R[at] = Math.sqrt(r2); J[at] = j
         }
         // How much of each bond is left, given what stands between its two atoms.
         let bonds = 0
@@ -40,14 +42,14 @@ export function screened(n: number): Force {
               const C = (2 * (P + Q) - D * D - 1) / den; if (C >= 3) continue; if (C <= 1) { sum = Infinity; break }
               const y = (3 - C) / (C - 1); sum += y * y; if (sum > 40) { sum = Infinity; break }
             }
-            const near = fade(R[a], EDGE), s = near + (1 - near) * fade(R[a], REACH) * Math.exp(-sum); S[a] = s
+            const near = fade(R[a], EDGE); S[a] = sum === Infinity ? near : near + (1 - near) * fade(R[a], REACH) * Math.exp(-sum)
           }
           if (S[a] > 1e-12) on[bonds++] = a
         }
         for (let p1 = 0; p1 < bonds; p1++) {
           const a = on[p1], r = R[a], ux = X[a] / r, uy = Y[a] / r, uz = Z[a] / r; let z = 0
           for (let p2 = 0; p2 < bonds; p2++) if (p2 !== p1) { const k = on[p2], q = h0 - (ux * X[k] + uy * Y[k] + uz * Z[k]) / R[k], y = K * (r - R[k]); z += S[k] * Math.exp(y * y * y) * (1 + c2 / d2 - c2 / (d2 + q * q)) }
-          const pz = z > 0 ? (beta * z) ** n0 : 0, bij = (1 + pz) ** (-0.5 / n0), rep = A * Math.exp(-l1 * r), att = B * Math.exp(-l2 * r), whole = 0.5 * (rep - bij * att)
+          const pz = z > 0 ? Math.exp(n0 * Math.log(beta * z)) : 0, bij = Math.exp(-0.5 / n0 * Math.log1p(pz)), rep = A * Math.exp(-l1 * r), att = B * Math.exp(-l2 * r), whole = 0.5 * (rep - bij * att)
           E += S[a] * whole; dS[a] += whole; fr[a] += 0.5 * S[a] * (l2 * bij * att - l1 * rep)
           const dz = z > 0 ? 0.25 * S[a] * att * bij * pz / (z * (1 + pz)) : 0; if (!dz) continue
           for (let p2 = 0; p2 < bonds; p2++) if (p2 !== p1) {
