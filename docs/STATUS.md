@@ -79,6 +79,26 @@ What it can't do:
 - **It's a costume.** It protects you from nothing, and the helmet blocks a lot of your view.
 - **The design is our own.** Please keep film models, logos and names out of it.
 
+## The lattice lab
+
+Pass mark: one lattice printed, tested and logged against its prediction. **Open.** Nobody has printed or squashed one yet.
+
+| Check | Result |
+|---|---|
+| A bending bar and a buckling column, against textbook formulas | Within 1% and 3% |
+| Stiffness of all six patterns at two thicknesses, against a separate, slower sum on the solid shape | Within 18%, and usually within 10%. How much of each strut the joints bury was tuned to this same check. |
+| A printed PLA octet from [a published test](https://doi.org/10.1590/0104-1428.20260019) (8 mm repeats, 1.2 mm struts) | Our sum gives 167 MPa with their measured plastic. Their own sum gave 146, and the real print measured 62. |
+| Each printer file is one closed solid | Yes, tested on every change |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all six patterns at 36 mm. |
+
+- **Real prints can be far off the sums,** as that published test shows. It's why the app locks in a prediction before you test. We only simulated part of their block, and the paper gives two different sizes for it.
+- **The snapping point hasn't been checked against anything.** It's when the most strained strut reaches the breaking stress on the plastic's data sheet. What happens after that isn't worked out.
+- **TPU is treated as a perfect spring.** The real thing gets softer the further it goes, and we don't work out when it tears.
+- **Struts can pass through each other.** The app stops at 16% squash, before that matters much.
+- **PLA and PETG movement is drawn 10 times bigger than real.** The numbers aren't.
+- **Plastic numbers come from UltiMaker's data sheets,** for bars printed standing up. The bulge of each plastic is a typical value, not from a sheet.
+- **It must never be used to say something will hold a person.**
+
 ## 3D design
 
 | Check | State |

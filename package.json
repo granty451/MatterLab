@@ -40,6 +40,7 @@
     "preview": "vite build --mode preview",
     "test": "vitest run tests/",
     "test:ase": "python tests/ase_check.py",
+    "test:lattice": "python tests/lattice_check.py",
     "test:app": "node tests/ui/app.mjs",
     "check:cards": "vitest run tests/core.test.ts -t \"material cards\"",
     "check:licences": "node scripts/licences.mjs",
