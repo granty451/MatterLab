@@ -7,7 +7,7 @@ An open-source materials science and 3D design app. Right now it's an atom bench
 ## What works
 
 - **Build:** 32 materials, 7 molecules, nanotubes, nested tubes, ribbons, twisted layers, nanoparticles, and your own crystals.
-- **Simulate:** settle, heat, stretch, twist and slide. Works for carbon, silicon, germanium, silicon carbide, flat boron nitride, and pure copper, silver, gold, nickel or platinum, up to 3,000 atoms.
+- **Simulate:** settle, heat, stretch, twist and slide. Carbon sheets, tubes and diamond can be pulled until they snap. Works for carbon, silicon, germanium, silicon carbide, flat boron nitride, and pure copper, silver, gold, nickel or platinum, up to 3,000 atoms.
 - **Suit up:** build an armoured suit piece by piece, paint it, size it to yourself, zoom from the metal down to real atoms, and save any piece as a 3MF file for a 3D printer. It's a costume, not protection.
 - **Edit:** add, move, delete, swap, copy and join atoms, with undo for everything.
 - **Measure:** distances, angles and twists.
