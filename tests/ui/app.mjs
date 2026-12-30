@@ -86,7 +86,7 @@ await step('drag an atom', async () => {
   await press('[aria-label="Choose and move"]'); const id = await visible(5), p = await at(id)
   if (phone) { const c = await page.context().newCDPSession(page), t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await t('touchStart', p.x, p.y); for (let i = 1; i <= 6; i++) await t('touchMove', p.x + 8 * i, p.y); await t('touchEnd') }
   else { await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 24, p.y, { steps: 4 }); await page.mouse.move(p.x + 48, p.y, { steps: 4 }); await page.mouse.up() }
-  await page.waitForTimeout(200); const q = await at(id); assert.ok(Math.abs(q.x - p.x - 48) < 4 && Math.abs(q.y - p.y) < 4, `moved to ${q.x - p.x}, ${q.y - p.y}`); await press('[aria-label=Undo]'); await page.waitForFunction(([i, x]) => Math.abs(window.__scene.where(i).x - x) < 1, [id, p.x], { timeout: 5000 })
+  await page.waitForTimeout(200); const q = await at(id); assert.ok(Math.abs(q.x - p.x - 48) < 4 && Math.abs(q.y - p.y) < 4, `moved to ${q.x - p.x}, ${q.y - p.y}`); await press('[aria-label=Undo]'); await page.waitForFunction(([i, x]) => Math.abs(window.__scene.where(i).x - x) < 1, [id, p.x], { timeout: 5000 }).catch(async () => { throw new Error(`Undo left atom ${id} at ${JSON.stringify(await at(id))}, from ${JSON.stringify(p)}. Redo ${await page.locator('[aria-label=Redo]').isEnabled() ? 'is' : 'is not'} lit, ${await count()} atoms. ${await page.locator('.toast').allInnerTexts()}`) })
 })
 await step('build every kind of nanotech', async () => {
   for (const [k, want] of [['Nested tubes', /3-wall/], ['Nanoparticle', /Au/], ['Twisted layers', /Twisted/], ['Ribbon', /ribbon/], ['Nanotube', /Nanotube/]]) {
