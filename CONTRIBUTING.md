@@ -13,6 +13,7 @@
 | Folder | What's in it |
 |---|---|
 | `src/core` | Atoms, bonds, builders, files and labels. No screen code. |
+| `src/sim` | The built-in simulator: models, forces and motion. No screen code. |
 | `src/ui` | The app you see |
 | `src/data` | Generated data. Don't edit by hand. |
 | `electron` | The desktop window, and the only code that touches your files |
@@ -23,7 +24,7 @@
 
 ```
 npm test                 maths, files, labels and material cards
-npm run test:ase         compares our shapes with ASE (needs pip install ase)
+npm run test:ase         compares our shapes and forces with ASE and Atomistica (needs pip install ase spglib atomistica)
 npm run build && npm run test:app     uses the desktop app like a person would
 npm run preview && node tests/ui/app.mjs --phone     the same at phone size (set CHROME to your browser)
 npm run check:licences

@@ -12,6 +12,8 @@
 
 Run:  uv run engine/check.py        (uv fetches Python and the rest, a few GB the first time)
 
+Works on Windows, Linux and Macs with an Apple chip. PyTorch no longer supports Intel Macs.
+
 torch stays on 2.10: MACE needs torch.jit.script, which newer versions have dropped.
 """
 import hashlib, json, pathlib, platform, sys, time, urllib.request, warnings

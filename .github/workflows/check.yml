@@ -19,7 +19,7 @@ jobs:
       - run: npx tsc
       - run: npm test
       - run: npm run check:licences -- --check
-      - run: pip install ase==3.30.0 spglib==2.8.0
+      - run: pip install ase==3.30.0 spglib==2.8.0 atomistica==1.2.7
       - run: npm run test:ase
       - name: Material cards can be rebuilt from their sources
         run: |
@@ -32,7 +32,9 @@ jobs:
   desktop:
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest, macos-latest, ubuntu-latest] }
+      # GitHub often has no Intel Mac free, which cancels the whole run. Start the check by hand to include one.
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest","macos-latest","ubuntu-latest","macos-15-intel"]' || '["windows-latest","macos-latest","ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -49,7 +51,7 @@ jobs:
         run: |
           Start-Process (Get-Item release/*.exe).FullName -ArgumentList '/S' -Wait
           node tests/ui/app.mjs "$env:LOCALAPPDATA/Programs/matterlab/MatterLab.exe"
-      - name: Install and use it (Mac)
+      - name: Install and use it (Mac, Apple chip or Intel)
         if: runner.os == 'macOS'
         run: |
           hdiutil attach release/*.dmg -mountpoint /tmp/dmg && cp -R /tmp/dmg/MatterLab.app /Applications/
@@ -61,7 +63,7 @@ jobs:
           xvfb-run -a node tests/ui/app.mjs /opt/MatterLab/matterlab
       - uses: actions/upload-artifact@v4
         with:
-          name: MatterLab-${{ runner.os }}
+          name: MatterLab-${{ runner.os }}-${{ runner.arch }}
           path: |
             release/*.exe
             release/*.dmg

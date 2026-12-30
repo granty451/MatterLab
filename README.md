@@ -2,11 +2,12 @@
 
 An open-source materials science and 3D design app. Right now it's an atom bench: build crystals, nanotubes, nanoparticles and molecules, and see where every number came from.
 
-**This is an early version.** It draws and checks shapes. It doesn't simulate anything yet, so it can't tell you whether something you invent would hold together, and it says so.
+**This is an early version.** The built-in simulator uses simple published models. They're good for some questions and useless for others, and the app says which. None of them can prove that something you invent could be made.
 
 ## What works
 
 - **Build:** 32 materials, 7 molecules, nanotubes, nested tubes, ribbons, twisted layers, nanoparticles, and your own crystals.
+- **Simulate:** settle, heat, stretch, twist and slide. Carbon sheets, tubes and diamond can be pulled until they snap. Works for carbon, silicon, germanium, silicon carbide, flat boron nitride, and pure copper, silver, gold, nickel or platinum, up to 3,000 atoms.
 - **Edit:** add, move, delete, swap, copy and join atoms, with undo for everything.
 - **Measure:** distances, angles and twists.
 - **Open and save:** CIF, XYZ, POSCAR, pictures, and projects saved as plain folders.
@@ -30,9 +31,18 @@ npm start
 
 `npm run package` makes an installer for the computer you're on. The installers aren't signed yet, so Windows and Mac will warn you.
 
-## Try the physics engine
+## Which computers
 
-The simulation add-on isn't in the app yet. To see whether your computer can run it, install [uv](https://docs.astral.sh/uv/) and run:
+| | App and built-in simulator | Heavy physics engine (not in the app yet) |
+|---|---|---|
+| Windows | Yes | Yes, quickest with an NVIDIA card |
+| Linux | Yes | Yes, quickest with an NVIDIA card |
+| Mac with an Apple chip | Yes | Yes, on the processor |
+| Mac with an Intel chip | Yes, with its own installer | No. PyTorch has dropped Intel Macs. |
+
+## Try the heavy physics engine
+
+It isn't in the app yet, and will cover far more elements. To see whether your computer can run it, install [uv](https://docs.astral.sh/uv/) and run:
 
 ```
 uv run engine/check.py

@@ -11,10 +11,13 @@ import { _electron, chromium } from 'playwright-core'
 
 const arg = process.argv[2], phone = arg === '--phone', tmp = mkdtempSync(join(tmpdir(), 'matterlab-')), errors = []
 // Test machines have no graphics card, so the processor draws instead. Macs manage without.
-const soft = process.platform !== 'darwin' && (process.env.CI || process.env.SOFT) ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])] : []
+const SOFT = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+// Test machines often have no graphics card. Windows and Linux ones draw in software. Mac ones differ, so try the app as it ships first and say which way worked.
+const ways = !(process.env.CI || process.env.SOFT) ? [[]] : process.platform === 'darwin' ? [[], ['--ignore-gpu-blocklist'], SOFT, [...SOFT, '--ignore-gpu-blocklist', '--disable-gpu-sandbox']] : [[...SOFT, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])]]
+let soft = ways[0]
 let app, page
 const listen = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()) }) }
-async function start() {
+async function open() {
   if (phone) {
     app = await chromium.launch({ executablePath: process.env.CHROME, args: soft })
     page = await (await app.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); listen(page)
@@ -23,7 +26,16 @@ async function start() {
     app = await _electron.launch({ ...(arg ? { executablePath: resolve(arg), args: soft } : { args: ['.', ...soft] }), env: { ...process.env, MATTERLAB_DATA: join(tmp, 'settings') } })
     page = await app.firstWindow(); listen(page)
   }
-  await page.waitForSelector('canvas').catch(async e => { throw new Error(`No 3D view. The page says: ${await page.locator('body').innerText()}\n${errors.join('\n')}\n${e.message}`) }); await page.waitForTimeout(800)
+  await page.waitForSelector('.panel.right', { state: 'attached' }); return page.waitForSelector('canvas', { timeout: ways.length > 1 ? 8000 : 30000 }).then(() => true, () => false)
+}
+async function start() {
+  for (;;) {
+    if (await open()) break
+    const said = `The page says: ${await page.locator('body').innerText()}\n${errors.join('\n')}`; await app.close(); errors.length = 0; ways.shift()
+    if (!ways.length) throw new Error(`No 3D view. ${said}`)
+    console.log(`no 3D view with [${soft}], so trying [${ways[0]}]`); soft = ways[0]
+  }
+  await page.waitForTimeout(800)
 }
 const shot = n => process.env.SHOTS && page.screenshot({ path: join(process.env.SHOTS, `${phone ? 'phone' : 'desk'}-${n}.png`) })
 const press = async s => { const l = page.locator(s).first(); if (phone) await l.tap(); else await l.click() }
@@ -74,7 +86,10 @@ await step('drag an atom', async () => {
   await press('[aria-label="Choose and move"]'); const id = await visible(5), p = await at(id)
   if (phone) { const c = await page.context().newCDPSession(page), t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await t('touchStart', p.x, p.y); for (let i = 1; i <= 6; i++) await t('touchMove', p.x + 8 * i, p.y); await t('touchEnd') }
   else { await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 24, p.y, { steps: 4 }); await page.mouse.move(p.x + 48, p.y, { steps: 4 }); await page.mouse.up() }
-  await page.waitForTimeout(200); const q = await at(id); assert.ok(Math.abs(q.x - p.x - 48) < 4 && Math.abs(q.y - p.y) < 4, `moved to ${q.x - p.x}, ${q.y - p.y}`); await press('[aria-label=Undo]'); const r = await at(id); assert.ok(Math.abs(r.x - p.x) < 1)
+  await page.waitForTimeout(200); const q = await at(id); assert.ok(Math.abs(q.x - p.x - 48) < 4 && Math.abs(q.y - p.y) < 4, `moved to ${q.x - p.x}, ${q.y - p.y}`); 
+  // Phone Chromium swallows a tap that comes within about 200 ms of a swipe, on any page. If Undo still fails, the click count says whether the app is at fault.
+  await page.waitForTimeout(500); await page.evaluate(() => { window.__clicks = 0; document.querySelector('[aria-label=Undo]').addEventListener('click', () => window.__clicks++) })
+  await press('[aria-label=Undo]'); await page.waitForFunction(([i, x]) => Math.abs(window.__scene.where(i).x - x) < 1, [id, p.x], { timeout: 5000 }).catch(async () => { throw new Error(`Undo was clicked ${await page.evaluate(() => window.__clicks)} times and left atom ${id} at ${JSON.stringify(await at(id))}, from ${JSON.stringify(p)}. Redo ${await page.locator('[aria-label=Redo]').isEnabled() ? 'is' : 'is not'} lit, ${await count()} atoms. ${await page.locator('.toast').allInnerTexts()}`) })
 })
 await step('build every kind of nanotech', async () => {
   for (const [k, want] of [['Nested tubes', /3-wall/], ['Nanoparticle', /Au/], ['Twisted layers', /Twisted/], ['Ribbon', /ribbon/], ['Nanotube', /Nanotube/]]) {
@@ -83,6 +98,15 @@ await step('build every kind of nanotech', async () => {
     await details(async () => { assert.equal(await label(), 'Plausible, not calculated', k); assert.match(await right() + await page.locator('#docname').inputValue(), want) })
   }
 })
+const rows = () => page.locator('.sim .live').innerText()
+await step('simulate a nanotube: settle, stretch, heat', async () => {
+  await press('.run'); await press('.sim .go'); await page.waitForSelector('.sim .end', { timeout: 60_000 }); assert.match(await page.locator('.sim .end').innerText(), /not that it would in real life/); await shot('12-settled')
+  await press('.sim .kinds button:text-is("Stretch")'); const began = Date.now(); await press('.sim .go'); await page.waitForSelector('.sim .end', { timeout: 90_000 }); const g = parseFloat((await rows()).match(/Stiffness\s*([\d,]+)/)[1].replace(/,/g, '')); assert.ok(g > 800 && g < 1300, `stiffness ${g}`); assert.match(await page.locator('.sim .end').innerText(), /^It snapped/); await shot('13-stretched'); assert.ok(Date.now() - began > 4000, 'slow enough to watch')
+  const by = async () => parseFloat((await rows()).match(/Stretched by\s*([\d.]+)/)[1]), most = await by(), slider = page.locator('.sim .drag input'); await slider.focus(); await page.keyboard.press('Home'); await page.waitForTimeout(150); assert.equal(await by(), 0); await slider.fill('10'); await page.waitForTimeout(150); assert.ok(await by() > 1 && await by() < most); await shot('13b-dragged')
+  await press('.sim .kinds button:text-is("Heat")'); await press('.sim .go'); await page.waitForSelector('.sim .live:has-text("wander")', { timeout: 60_000 }); await page.waitForTimeout(1500); await press('.sim .go'); await shot('14-hot')
+  const n = await count(); await press('text=Put it back'); await page.waitForTimeout(200); assert.equal(await label(), 'Plausible, not calculated'); await press('.sim summary'); await shot('15-trust'); await press('[aria-label="Close the simulator"]'); assert.equal(await count(), n)
+})
+await step('it says no when it has no model', async () => { await library('Table salt').catch(() => library('Titanium')); await press('.run'); assert.match(await page.locator('.sim').innerText(), /no quick model/); await shot('16-no'); await press('[aria-label="Close the simulator"]') })
 await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
 
 if (!phone) {
@@ -106,7 +130,7 @@ if (!phone) {
     await pick(join(tmp, 'pic.png')); await press('text="File"'); await press('text=Save a picture'); await page.waitForTimeout(600); assert.equal(readFileSync(join(tmp, 'pic.png')).subarray(1, 4).toString(), 'PNG')
     await page.waitForTimeout(800); await app.close(); await start(); assert.equal(await count(), n, 'bench came back by itself')
     await library('Copper'); await pick(join(tmp, dir, 'matterlab.json')); await page.keyboard.press('Control+o'); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await count(), n); assert.equal(await page.locator('#docname').inputValue(), name); assert.equal(await label(), 'Made and tested')
-    await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForTimeout(600); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
+    await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForFunction(() => document.querySelector('#docname').value === 'out'); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
   })
   await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'open,save,saveProject']))
 }

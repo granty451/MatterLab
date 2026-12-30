@@ -31,6 +31,7 @@ export function Bench({ dark }: { dark: boolean }) {
       sc = scene.current = live.scene = new Scene(el.current!, {
         tap(id, more) {
           const st = useBench.getState(), d = st.steps[st.at].doc.s
+          if (st.tool === 'watch') return
           if (st.tool === 'measure') { if (id === null) return st.set({ measure: [] }); const m = st.measure.includes(id) ? st.measure.filter(x => x !== id) : [...st.measure.slice(st.measure.length === 4 ? 4 : 0), id]; return st.set({ measure: m }) }
           if (st.tool === 'bond') {
             if (id === null) return st.set({ measure: [] })

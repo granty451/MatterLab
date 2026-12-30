@@ -64,7 +64,7 @@ function Nano({ done }: { done: () => void }) {
     {kind === 'ribbon' && <><p>A strip of graphene. The shape of its edge changes how it conducts.</p><Pick label="Edge" value={edge} set={setEdge} of={[['zigzag', 'Zigzag'], ['armchair', 'Armchair']]} /><Num label="Width" value={w} set={setW} min={2} max={24} unit=" rows" /><Num label="Length" value={len} set={setLen} min={1} max={24} /><label className="tick"><input id="cap" type="checkbox" checked={cap} onChange={e => setCap(e.target.checked)} />Cap the edges with hydrogen</label></>}
     {kind === 'graphene' && <><p>A flat sheet of carbon, one atom thick, that repeats forever sideways.</p><Num label="Across" value={nx} set={setNx} min={1} max={40} /><Num label="Up" value={ny} set={setNy} min={1} max={24} /><p className="fact"><b>{(nx * .246).toFixed(1)} × {(ny * .426).toFixed(1)} nm</b></p></>}
     <button className="go" onClick={() => { make(recipe); done() }}>Build it</button>
-    <p className="fine">These are clean, perfect shapes. MatterLab hasn't worked out whether they'd hold together, so they're marked "Plausible, not calculated".</p>
+    <p className="fine">These are clean, perfect shapes. MatterLab hasn't worked out whether they'd hold together, so they're marked "Plausible, not calculated". Press Simulate afterwards to pull, heat or twist one.</p>
   </div>
 }
 

@@ -1,0 +1,17 @@
+name: Physics engine
+# Runs the add-on's engine on each system's processor. Test machines have no NVIDIA card.
+on:
+  pull_request: { paths: ["engine/**", .github/workflows/engine.yml] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, macos-latest, ubuntu-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run engine/check.py

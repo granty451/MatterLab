@@ -27,9 +27,31 @@ Engine results on a processor, with MACE-MPA-0. The 2% limit was picked after se
 
 Pass mark: a beginner builds graphene unaided and can say where each number came from. **Open.** A script can finish the guided tour, but no beginner has tried it.
 
+## The built-in simulator
+
+| Check | Result |
+|---|---|
+| Tersoff forces against ASE, a separate library | Match to 12 decimal places on 7 structures |
+| Metal and layer forces against the slope of the energy | Match |
+| Energy when left alone | Stays put to within 0.001 eV per atom |
+| Diamond, silicon and germanium cell size and energy | Match the values usually quoted for Tersoff's model |
+| Metal cell size, and energy holding each atom | Within 1% and 6% of textbook values |
+| Gap between two carbon layers | 3.4 Å, about right |
+| Graphene stiffness | 1,179 GPa with the breaking formula that Stretch uses. The library's calculated value is 1,050. |
+| Breaking formula against its authors' own program (Atomistica) | Forces match to 0.0001 eV/Å on 4 structures with bonds on their way out |
+| Where perfect graphene gives way (Liu and others, 2007, quantum calculations: 110 GPa at 19%, 121 GPa at 27%) | 94 GPa at 18%, 113 GPa at 25% |
+
+What it can't do:
+
+- **Only joined-up carbon can break.** Stretching and twisting a sheet, tube or diamond uses a formula made for snapping bonds. Nested tubes, layers and boron nitride still stop before that, because their formula can't be trusted there.
+- **Breaking is for perfect pieces near absolute zero.** Real carbon has flaws and heat, and fails sooner. How the pieces tear is one possibility, not a prediction. Twisting hasn't been checked against published results.
+- **Metals are rough.** They melt too cool, and stiffness can be well off.
+- **Sliding is too easy.** The simple formula between carbon layers has too little friction.
+- **Keeping a simulated shape doesn't raise its label.** It still says "Untested idea".
+
 ## Known limits
 
-- **Nothing is simulated.** Shapes are ideal and haven't been allowed to settle.
+- **Presets are ideal shapes.** They haven't been allowed to settle until you press Settle.
 - **Bonds are drawn by distance.** They aren't calculated, and there are no double bonds.
 - **Shape checks only look at distances and bond counts.** Passing them doesn't mean stable.
 - **No second reviewer has checked the material cards.** A script confirms each number is on the cited page. Nobody has opened the original papers.

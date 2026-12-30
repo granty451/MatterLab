@@ -64,7 +64,7 @@ app.whenReady().then(() => {
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit() })
 
 function open() {
-  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 380, minHeight: 520, title: 'MatterLab', show: false, webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false } })
+  win = new BrowserWindow({ width: 1360, height: 860, minWidth: 380, minHeight: 520, title: 'MatterLab', show: false, webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false } }) // The spell checker would download a dictionary from Google.
   win.once('ready-to-show', () => win?.show()); win.on('closed', () => { win = null })
   // Links to sources open in your normal browser. Nothing else may leave the app.
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) void shell.openExternal(url); return { action: 'deny' } })
