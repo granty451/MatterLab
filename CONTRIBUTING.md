@@ -15,7 +15,8 @@
 |---|---|
 | `src/core` | Atoms, bonds, builders, files and labels. No screen code. |
 | `src/sim` | The built-in simulator: models, forces and motion. No screen code. |
-| `src/suit` | The armoured suit: shapes, sizes, printing and its screen. `shell.ts` turns a flat drawing on a curved surface into a closed solid. |
+| `src/suit` | The armoured suit: fitting it to a person, printing and its screen. `suit.bin` and `person.webp` are made by `tools/blender`. |
+| `tools/blender` | The Blender scripts that model the suit and the person. Its README says how to run them. |
 | `src/lattice` | The lattice lab. `cells.ts` holds the patterns, `frame.ts` works out bending struts, `squash.ts` presses a block, `shape.ts` makes the printable solid. |
 | `src/ui` | The app you see |
 | `site` | Icons and the offline copy's script for the website. The page itself is the same app. |
@@ -33,7 +34,10 @@ npm run test:lattice     compares lattice stiffness with a slow sum on the solid
 npm run build && npm run test:app     uses the desktop app like a person would
 npm run preview && node tests/ui/app.mjs --phone     the same at phone size (set CHROME to your browser)
 npm run site && node tests/ui/site.mjs     the website: installing it, updating it and using it offline (set CHROME too)
+node tests/ui/update.mjs     an installed app turning itself into a newer one (the top of the file says how)
 npm run check:licences
 ```
 
 A Mac check uses GitHub minutes at ten times the normal rate on a private repository, so push finished work rather than every small change.
+
+Every push to main that passes on Windows and Linux becomes a new release, and installed copies update to it by themselves. So only merge what you'd be happy for people to get that day.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { block, CELLS, type CellId } from '../src/lattice/cells'
 import { Frame } from '../src/lattice/frame'
 import { amount, solid } from '../src/lattice/shape'
-import { Press, stiffness, verdict, type Design, type Frozen } from '../src/lattice/squash'
+import { MOST, Press, STUFF, stiffness, verdict, type Design, type Frozen } from '../src/lattice/squash'
 import { thickest, tidy } from '../src/lattice/store'
 import { extent, pieces, volume, watertight } from '../src/suit/shell'
 
@@ -22,6 +22,19 @@ describe('lattice', () => {
     const p = new Press(make('waist', { n: 2 })), f = p.frame, tall = p.tall, energy = (by: number) => { for (const i of p.top) f.x[3 * i + 2] = tall * (1 - by); f.settle(1e-7); return f.energy }
     const a = energy(0.05), b = energy(0.0502), force = p.to(0.0501).force; expect((b - a) / (0.0002 * tall) / force).toBeCloseTo(1, 2)
   })
+  it('TPU stretches like its data sheet: 7.9 MPa at half as long again, 9.9 at double', () => {
+    for (const [by, mpa] of [[0.5, 7.9], [1, 9.9]]) { const f = new Frame([[0, 0, 0], [20, 0, 0]], [{ a: 0, b: 1, r: 1 }], STUFF.tpu); f.x[3] = 20 * (1 + by); f.look(); expect(Math.abs(f.pull[0] / mpa - 1)).toBeLessThan(0.04) }
+  })
+  it('two crossed bars push apart the way Hertz worked out, and not before they touch', () => {
+    const E = 50, nu = 0.45, r = 1, f = new Frame([[-5, 0, 0], [5, 0, 0], [0, -5, 3], [0, 5, 3]], [{ a: 0, b: 1, r }, { a: 2, b: 3, r }], { E, nu }); f.plates = [-50, 50, 50]
+    const push = (z: number) => { f.x[8] = f.x[11] = z; f.look(); return -(f.g[8] + f.g[11]) }; expect(push(2.01)).toBeCloseTo(0, 9)
+    for (const deep of [0.05, 0.3]) expect(push(2 - deep) / (4 / 3 * E / 2 / (1 - nu * nu) * Math.sqrt(r) * deep ** 1.5)).toBeCloseTo(1, 6)
+  })
+  it.each(['cross', 'diamond'] as const)('a TPU %s crushes to half its height, and its struts pile up instead of passing through', cell => {
+    const p = new Press(make(cell)), all = [...p.squash()].filter((f): f is Frozen => !!f), end = all.at(-1)!, f = p.frame as any, o = new Float64Array(6); expect(end.by).toBeCloseTo(MOST); expect(f.gap.length).toBeGreaterThan(10)
+    for (let i = 0; i < f.gap.length; i++) expect(f.close(f.x, f.near[2 * i], f.near[2 * i + 1], o)).toBeGreaterThan(f.gap[i] - 0.4 * p.r)
+    const slope = (a: number, b: number) => { const [p, q] = [a, b].map(v => all.reduce((x, f) => Math.abs(f.by - v) < Math.abs(x.by - v) ? f : x)); return (q.force - p.force) / (q.by - p.by) }; if (cell === 'cross') expect(slope(0.44, 0.5)).toBeGreaterThan(2 * slope(0.2, 0.3))
+  })
   it.each(ids)('%s prints as one closed solid, flat top and bottom', id => {
     const p = new Press(make(id)), m = solid(p), { lo, size } = extent(m); expect([watertight(m), pieces(m).length]).toEqual([true, 1]); expect(volume(m) / amount(p)).toBeGreaterThan(0.9); expect(volume(m) / amount(p)).toBeLessThan(1.02)
     expect(size[0]).toBeCloseTo(p.tall + 2 * p.r, 0); expect(size[2]).toBeCloseTo(p.tall + p.r, 1); expect(m.points.filter(q => q[2] < lo[2] + 1e-6).length).toBeGreaterThan(20)
@@ -30,8 +43,8 @@ describe('lattice', () => {
   it('triangles are far stiffer than bending struts, and thicker is stiffer', () => { expect(stiffness(make('octet'))).toBeGreaterThan(5 * stiffness(make('cross'))); expect(stiffness(make('cross', { thick: 2.4 }))).toBeGreaterThan(1.5 * stiffness(make('cross'))) })
   it('comes out like the authors’ own sums for a printed octet (Ertek 2026: 145.9 MPa)', () => { const mpa = stiffness({ cell: 'octet', size: 8, n: 4, thick: 1.2, stuff: 'pla' }) / 33.2; expect(mpa).toBeGreaterThan(130); expect(mpa).toBeLessThan(180) })
   it('PLA stops at the first snap, TPU keeps going', () => {
-    const pla = squash(make('octet', { stuff: 'pla' })).at(-1)!, tpu = squash(make('octet')).at(-1)!
-    expect(pla.snaps).toBe(true); expect(Math.max(...pla.stress)).toBeCloseTo(1, 1); expect(tpu.snaps).toBeUndefined(); expect(tpu.by).toBeCloseTo(0.16)
+    const pla = squash(make('octet', { stuff: 'pla' })).at(-1)!, tpu = squash(make('cube')).at(-1)!
+    expect(pla.snaps).toBe(true); expect(Math.max(...pla.stress)).toBeCloseTo(1, 1); expect(tpu.snaps).toBeUndefined(); expect(tpu.by).toBeCloseTo(MOST)
   })
   it('neighbours share their struts', () => { const b = block('cube', 10, 2); expect([b.points.length, b.struts.length]).toEqual([27, 54]) })
   it('compares a real test fairly', () => {

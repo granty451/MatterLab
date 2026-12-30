@@ -11,6 +11,7 @@ Updated 30 December 2026.
 | 50,000 atoms at 60 frames a second | **Open.** In the app, choose File, Test 3D speed. It uses 51,840 atoms and names the graphics card. |
 | The website can go on a home screen, and opens with no internet | Checked in Chrome on every change. **Open** on a real iPhone or Android phone. |
 | Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. On a Mac, 3D design, bringing in your own builds, the ready-made designs, the lattice lab and the heavy engine inside the app went in before that check could run, because GitHub had no Mac machine free. |
+| Updates itself | On Windows and with the Linux AppImage, checked on every change: an installed copy finds a newer one on the test machine and turns into it. **Open** from the real Releases page. A Mac only lets signed apps replace themselves, so there it's a download button, not tried on a Mac yet. The installers aren't signed, so an update is only as safe as the GitHub account it comes from. |
 | Installs on a normal home PC | **Open.** The installers aren't signed, so expect a warning. |
 
 Engine results on a processor, with MACE-MPA-0. The 2% limit was picked after seeing the first results, so this shows that it runs, not that it's accurate.
@@ -71,10 +72,11 @@ What it can't do:
 |---|---|
 | Every part is one closed solid, for small, tall and wide people | Yes, tested on every change |
 | Cut parts fit the printer you pick, and cutting changes the amount of plastic by under 1% | Yes, tested on every change |
-| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced the hands, knees, stomach, chest and helmet at the default size. |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all 13 pieces at the default size. The back, hands and helmet need supports turned on. |
 | Someone has printed a part | **Open.** |
 | Someone has worn it | **Open.** Sizes come from your tape measure and typical body proportions, not from a scan. |
 
+- **The person is an average made-up adult**, not a scan of you. Only the sizes you type in change them.
 - **The suit growing over you is an animation.** Nothing about it is calculated.
 - **The atoms you zoom in to are ordinary MatterLab structures.** They don't say how strong a suit would be.
 - **It's a costume.** It protects you from nothing, and the helmet blocks a lot of your view.
@@ -94,10 +96,11 @@ Pass mark: one lattice printed, tested and logged against its prediction. **Open
 
 - **Real prints can be far off the sums,** as that published test shows. It's why the app locks in a prediction before you test. We only simulated part of their block, and the paper gives two different sizes for it.
 - **The snapping point hasn't been checked against anything.** It's when the most strained strut reaches the breaking stress on the plastic's data sheet. What happens after that isn't worked out.
-- **TPU is treated as a perfect spring.** The real thing gets softer the further it goes, and we don't work out when it tears.
-- **Struts can pass through each other.** The app stops at 16% squash, before that matters much.
+- **TPU softens as it goes, to match a real data sheet within 3%** (7.9 MPa at 50% stretch, 9.9 at 100%). Those are stretching tests, and we use them for squashing too. Each strut softens as a whole, not just where it bends most. We don't work out when it tears.
+- **Struts bump into each other and pile up.** Two crossed bars push back exactly as Hertz's formula says. They slide with no friction, and a strut folded in half can still pass through itself. A deep squash hasn't been checked against a real one.
+- **TPU stops at half its height,** because past that the struts are too mashed to count as beams. The app says so on screen.
 - **PLA and PETG movement is drawn 10 times bigger than real.** The numbers aren't.
-- **Plastic numbers come from UltiMaker's data sheets,** for bars printed standing up. The bulge of each plastic is a typical value, not from a sheet.
+- **Plastic numbers come from data sheets,** Ultrafuse's for TPU and UltiMaker's for PLA and PETG, for bars printed standing up. The bulge of each plastic is a typical value, not from a sheet.
 - **It must never be used to say something will hold a person.**
 
 ## 3D design

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import type { Frozen, Press } from './squash'
+import { MOST, type Frozen, type Press } from './squash'
 
 const HEAT = ['#5b6b73', '#7a2f8f', '#d8374a', '#ff8a1f', '#ffc21a'].map(c => new THREE.Color(c))
 const heat = (t: number, out: THREE.Color) => { const k = Math.max(0, Math.min(1, t)) * (HEAT.length - 1), i = Math.min(HEAT.length - 2, Math.floor(k)); return out.copy(HEAT[i]).lerp(HEAT[i + 1], k - i) }
@@ -16,14 +16,19 @@ export class PressView {
     this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = THREE.NeutralToneMapping; el.append(this.r.domElement)
     const pm = new THREE.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; pm.dispose()
     const key = new THREE.DirectionalLight(0xffffff, 2); key.position.set(-1, 3, 2); this.scene.add(key)
-    this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.enablePan = false; this.ctl.maxPolarAngle = Math.PI * 0.6; this.ctl.addEventListener('change', () => { this.dirty = true })
+    this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.enablePan = false; this.ctl.enableDamping = true; this.ctl.rotateSpeed = 1.6; this.ctl.zoomSpeed = 1.8; this.ctl.maxPolarAngle = Math.PI * 0.6; this.ctl.addEventListener('change', () => { this.dirty = true })
     // A finger that lands on the block pushes it. Anywhere else turns the view.
     const c = this.r.domElement, opt = { signal: this.stop.signal, capture: true }; let held: { id: number; y: number; by: number } | null = null
     c.addEventListener('pointerdown', e => { if (held || !e.isPrimary || !this.p || !this.hit(e.clientX, e.clientY)) return; e.stopImmediatePropagation(); held = { id: e.pointerId, y: e.clientY, by: this.by }; c.setPointerCapture(e.pointerId); push(this.by) }, opt)
-    c.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; e.stopImmediatePropagation(); const seen = 2 * this.cam.position.distanceTo(this.ctl.target) * Math.tan(this.cam.fov * Math.PI / 360) / c.clientHeight; push(Math.max(0, held.by + (e.clientY - held.y) * seen / this.p!.tall / this.grow)) }, opt)
+    c.addEventListener('pointermove', e => { 
+      if (!held) { if (e.pointerType === 'mouse' && !e.buttons) c.style.cursor = this.p && this.hit(e.clientX, e.clientY) ? 'ns-resize' : 'grab'; return } if (e.pointerId !== held.id) return; e.stopImmediatePropagation()
+      // A finger moves the plate exactly as far as it goes. A mouse or trackpad gets extra, so half the height is a flick, not a long haul. Turning round at either end answers straight away.
+      const seen = 2 * this.cam.position.distanceTo(this.ctl.target) * Math.tan(this.cam.fov * Math.PI / 360) / c.clientHeight, gain = e.pointerType === 'touch' || this.grow > 1 ? 1 : 2.5, end = this.p!.s.limit ? this.frames.at(-1)!.by : MOST
+      held.by = Math.max(0, Math.min(end, held.by + (e.clientY - held.y) * seen / this.p!.tall / this.grow * gain)); held.y = e.clientY; push(held.by)
+    }, opt)
     for (const t of ['pointerup', 'pointercancel'] as const) c.addEventListener(t, e => { if (!held || e.pointerId !== held.id) return; e.stopImmediatePropagation(); held = null; push(null) }, opt)
     this.watch = new ResizeObserver(() => { const { clientWidth: w, clientHeight: h } = el; if (!w || !h) return; const first = this.cam.aspect === 1; this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true; if (first) this.home() }); this.watch.observe(el)
-    const loop = () => { this.raf = requestAnimationFrame(loop); this.ctl.update(); if (this.dirty) { this.dirty = false; this.r.render(this.scene, this.cam) } }; loop()
+    let was = performance.now(); const loop = () => { this.raf = requestAnimationFrame(loop); const now = performance.now(); this.ctl.dampingFactor = 1 - Math.exp(-0.018 * (now - was)); was = now; this.ctl.update(); if (this.dirty) { this.dirty = false; this.r.render(this.scene, this.cam) } }; loop()
   }
   private hit(x: number, y: number) { const b = this.r.domElement.getBoundingClientRect(), c = new THREE.Raycaster(); c.setFromCamera(new THREE.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), this.cam); const s = this.p!.tall / 2 + this.p!.r; return c.ray.intersectsBox(new THREE.Box3(new THREE.Vector3(-s, -s - 3, -s), new THREE.Vector3(s, s + 3, s))) }
   home() { const s = (this.p?.tall ?? 36) * 2.2, half = Math.tan(this.cam.fov * Math.PI / 360), d = Math.max(s / 2 / half, s * 0.46 / half / this.cam.aspect); this.ctl.minDistance = d * 0.35; this.ctl.maxDistance = d * 2.5; this.ctl.target.set(0, 0, 0); this.cam.position.set(d * 0.42, d * 0.3, d * 0.86); this.dirty = true }

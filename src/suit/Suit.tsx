@@ -1,11 +1,15 @@
+import type { ManifoldToplevel } from 'manifold-3d'
+import wasm from 'manifold-3d/manifold.wasm?url'
 import { useEffect, useRef, useState } from 'react'
+import { bytes } from '../core/bytes'
 import { fromRecipe } from '../core/recipes'
 import { offer } from '../ui/files'
 import { Icon } from '../ui/icons'
 import { useBench } from '../ui/store'
-import { armour, guess, LIMITS, PIECES, type Body, type PieceId, type Role } from './armour'
+import { forge, guess, LIMITS, PIECES, unpack, type Body, type Kit, type PieceId, type Role } from './armour'
 import { grams, PRINTERS, sections, write3mf, type PrinterId, type Section } from './print'
 import { METALS, PAINTS, useSuit } from './store'
+import file from './suit.bin?url'
 import './suit.css'
 import { SuitView } from './view'
 
@@ -14,10 +18,14 @@ const SIZES: [keyof Body, string, string][] = [
   ['head', 'Head', 'Round the forehead'], ['chest', 'Chest', 'Round the widest part'], ['waist', 'Waist', 'Round the narrowest part'], ['arm', 'Upper arm', 'Round the thickest part'], ['forearm', 'Forearm', 'Round the thickest part'],
   ['thigh', 'Thigh', 'Round, near the top'], ['calf', 'Calf', 'Round the thickest part'], ['foot', 'Foot', 'Heel to toe'],
 ]
+let kit: Promise<Kit> | undefined, lib: Promise<ManifoldToplevel> | undefined
+const openKit = () => kit ??= bytes(file).then(unpack).catch(e => { kit = undefined; throw e })
+/** Cuts big plates up. It's only needed for printing, so it waits until then. */
+const cutter = () => lib ??= (async () => { const { default: Module } = await import('manifold-3d'), m = await Module({ wasmBinary: await bytes(wasm) } as unknown as Parameters<typeof Module>[0]); m.setup(); return m })().catch(e => { lib = undefined; throw e })
 const pause = () => new Promise(r => setTimeout(r, 20))
 
 export function Suit({ dark }: { dark: boolean }) {
-  const s = useSuit(), el = useRef<HTMLDivElement>(null), view = useRef<SuitView>(null), [tab, setTab] = useState<'build' | 'size' | 'print'>('build'), [ready, setReady] = useState(false), [broken, setBroken] = useState(false)
+  const s = useSuit(), el = useRef<HTMLDivElement>(null), view = useRef<SuitView>(null), [tab, setTab] = useState<'build' | 'size' | 'print'>('build'), [ready, setReady] = useState(false), [broken, setBroken] = useState(false), [lost, setLost] = useState('')
   useEffect(() => {
     let v: SuitView
     try { v = view.current = new SuitView(el.current!, p => { const st = useSuit.getState(); st.set({ chosen: st.chosen === p ? null : p }) }) } catch { setBroken(true); return }
@@ -25,8 +33,9 @@ export function Suit({ dark }: { dark: boolean }) {
   }, [])
   useEffect(() => { view.current?.show({ on: s.on, colours: s.colours, apart: s.apart, chosen: s.chosen, dark }) }, [s.on, s.colours, s.apart, s.chosen, dark])
   const first = useRef(true)
-  useEffect(() => { // Waits until you stop dragging, because every part gets rebuilt.
-    const t = setTimeout(async () => { setReady(false); if (!await view.current?.fit(s.body)) return; setReady(true); if (first.current) { first.current = false; view.current?.suitUp() } }, first.current ? 0 : 350)
+  useEffect(() => { // Waits until you stop dragging, because every part gets refitted.
+    const t = setTimeout(async () => { setReady(false); try { if (!await view.current?.fit(await openKit(), s.body)) return } catch (e) { setLost((e as Error).message); return }
+      setReady(true); if (first.current) { first.current = false; view.current?.suitUp() } }, first.current ? 0 : 350)
     return () => clearTimeout(t)
   }, [s.body])
 
@@ -34,7 +43,8 @@ export function Suit({ dark }: { dark: boolean }) {
   const chosen = s.chosen && s.on.includes(s.chosen) ? s.chosen : null
   return <section className="suit" aria-label="Suit">
     <div className="stage" ref={el} role="application" aria-label={`3D view of the suit, ${s.on.length} of ${PIECES.length} pieces on`}>{broken && <p className="nogl">This device can't draw 3D right now. Try updating your graphics driver, or turning on hardware acceleration in your browser.</p>}</div>
-    {!broken && !ready && <p className="working" role="status">Shaping the armour</p>}
+    {lost && <p className="nogl" role="alert">{lost}</p>}
+    {!broken && !lost && !ready && <p className="working" role="status">Shaping the armour</p>}
     {ready && chosen && <div className="tag"><strong>{NAMES[chosen]}</strong><button onClick={() => s.toggle(chosen)}>Take off</button><button className="icon" aria-label="Done with this piece" onClick={() => s.set({ chosen: null })}><Icon name="close" size={16} /></button></div>}
     <aside>
       <div className="tabs" role="tablist">{([['build', 'Build'], ['size', 'Your size'], ['print', 'Make it real']] as const).map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
@@ -66,20 +76,20 @@ function Size() {
   const s = useSuit(), b = s.body, put = (k: keyof Body, v: number) => s.set({ body: k === 'height' ? { ...guess(v), head: b.head } : { ...b, [k]: v } })
   const row = (k: keyof Body, name: string, about: string) => <label className="num" key={k}><span>{name}<small>{about}</small></span><input type="range" min={LIMITS[k][0]} max={LIMITS[k][1]} step={k === 'height' ? 1 : 0.5} value={b[k]} onChange={e => put(k, +e.target.value)} /><output>{b[k]} cm</output></label>
   return <div className="maker"><p>Set your height first. That guesses the rest, so then fix each one with a tape measure.</p>{row('height', 'Height', 'Without shoes')}{SIZES.map(x => row(...x))}
-    <p className="fine">There's an 8 mm gap all round for clothes, and 13 mm in the helmet for padding. Arm and leg lengths come from your height, so check them on yourself before printing the long pieces.</p></div>
+    <p className="fine">There's a gap of about 8 mm under most plates for clothes. It's tighter at the hands and collar, and the helmet has room for thin padding. Arm and leg lengths come from your height, so check them on yourself before printing the long pieces.</p></div>
 }
 
 function Print() {
-  const s = useSuit(), b = useBench(), [piece, setPiece] = useState<PieceId>(s.chosen ?? 'hand'), [busy, setBusy] = useState(false), [made, setMade] = useState<{ key: object; list: Section[] } | null>(null)
+  const s = useSuit(), b = useBench(), [piece, setPiece] = useState<PieceId>(s.chosen ?? 'knee'), [busy, setBusy] = useState(false), [made, setMade] = useState<{ key: object; list: Section[] } | null>(null)
   const ask = `${piece} ${s.printer} ${JSON.stringify(s.body)}`, fresh = made && (made.key as { ask: string }).ask === ask ? made.list : null
   const cut = async () => {
     setBusy(true); await pause()
-    try { const list: Section[] = []; for (const p of armour(s.body).parts.filter(p => p.piece === piece)) { list.push(...sections(p, s.printer)); await pause() } setMade({ key: { ask }, list }) } catch (e) { b.say((e as Error).message, true) }
+    try { const [k, m] = await Promise.all([openKit(), cutter()]), list: Section[] = []; for (const p of k.parts.filter(p => p.piece === piece)) { list.push(...sections(forge(k, p, s.body), p.name, p.pair, s.printer, m)); await pause() } setMade({ key: { ask }, list }) } catch (e) { b.say((e as Error).message, true) }
     setBusy(false)
   }
   const store = async () => { setBusy(true); try { const n = await offer(`Suit ${NAMES[piece]}.3mf`, new Blob([await write3mf(`Suit: ${NAMES[piece]}`, fresh!)])); if (n) b.say(`Saved ${n}`) } catch (e) { if ((e as { code?: string }).code !== 'declined') b.say((e as Error)?.message || "That didn't save.", true) } setBusy(false) }
   return <div className="maker">
-    <p>Turn a piece into a file for a 3D printer, in your size. Start with the hands: they're small and quick to check.</p>
+    <p>Turn a piece into a file for a 3D printer, in your size. Start with a knee: it's small and quick to check.</p>
     <label className="sel"><span>Piece</span><select value={piece} onChange={e => setPiece(e.target.value as PieceId)}>{PIECES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
     <label className="sel"><span>Printer</span><select value={s.printer} onChange={e => s.set({ printer: e.target.value as PrinterId })}>{Object.entries(PRINTERS).map(([k, p]) => <option key={k} value={k}>{p.name}</option>)}</select></label>
     {fresh ? <><p className="fact">{fresh.length} {fresh.length === 1 ? 'part' : 'parts'} to print, about {Math.round(grams(fresh) / 5) * 5} g altogether if they're solid PLA plastic.</p><button className="go" disabled={busy} onClick={store}>{busy ? 'Saving' : 'Save the file'}</button></> : <button className="go" disabled={busy} onClick={cut}>{busy ? 'Cutting it to fit' : 'Get it ready'}</button>}

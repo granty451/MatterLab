@@ -43,7 +43,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm run package
+      # Every run gets a higher version number than the last, so an installed copy can tell what's newer.
+      - run: npm run package -- -c.extraMetadata.version=$(node -p "require('./package.json').version.replace(/\d+$/, process.env.GITHUB_RUN_NUMBER)")
+        shell: bash
         env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
       # Installs the real installer on a clean machine, then uses the app like a person would.
       - name: Install and use it (Windows)
@@ -62,6 +64,21 @@ jobs:
         run: |
           sudo apt-get install -y ./release/*.deb
           xvfb-run -a node tests/ui/app.mjs /opt/MatterLab/matterlab
+      # Makes a pretend newer version, and checks that the real one finds it and turns into it. Once with the button, once by closing the app.
+      - name: Update itself
+        if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          npx electron-builder --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=release-next ${{ runner.os == 'Windows' && '--win nsis' || '--linux AppImage' }}
+          for how in button close; do
+            if [ "$RUNNER_OS" = Windows ]; then
+              powershell -Command "Start-Process (Get-Item release/*.exe).FullName -ArgumentList '/S' -Wait"
+              node tests/ui/update.mjs "$LOCALAPPDATA/Programs/matterlab/MatterLab.exe" release-next $how
+            else
+              cp release/*.AppImage /tmp/MatterLab.AppImage
+              xvfb-run -a node tests/ui/update.mjs /tmp/MatterLab.AppImage release-next $how
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: MatterLab-${{ runner.os }}-${{ runner.arch }}
@@ -70,4 +87,23 @@ jobs:
             release/*.dmg
             release/*.AppImage
             release/*.deb
+            release/latest*.yml
+            release/*.blockmap
           if-no-files-found: error
+  # Puts the installers that just passed on the Releases page. Installed copies update themselves from there.
+  release:
+    needs: [science, desktop]
+    # A Mac that GitHub never finds fails the desktop job, and mustn't hold up everyone else. Installers are only kept once they've passed, so a missing one means it didn't.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.science.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          ls files; test -f files/latest.yml && test -f files/latest-linux.yml
+          v=$(sed -n 's/^version: //p' files/latest.yml)
+          gh release create "v$v" files/* --target "$GITHUB_SHA" --title "MatterLab $v" --latest --notes "**Windows:** the .exe. **Mac with an Apple chip:** the .dmg, when there is one. **Linux:** the .AppImage or .deb. On Windows and with the AppImage, MatterLab updates itself from then on."
+

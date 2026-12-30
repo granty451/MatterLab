@@ -28,7 +28,8 @@ await step('Chrome says it can be installed', async () => {
   for (const s of [180, 192, 512]) assert.deepEqual(await page.evaluate(async s => { const i = new Image(); i.src = `icon-${s}.png`; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, s), [s, s])
 })
 await step('a new version shows on the next open', async () => { mark = '<i id="v2"></i>'; await page.reload(); await ready(); assert.equal(await page.locator('#v2').count(), 1) })
-await step('a stuck connection still opens the kept copy', async () => { stall = true; const t = Date.now(); await page.reload(); await ready(); assert.ok(Date.now() - t < 15_000); assert.equal(await page.locator('#v2').count(), 1) })
+// Times the copy arriving, not the page drawing, which alone can take 14 seconds on a busy test machine.
+await step('a stuck connection still opens the kept copy', async () => { stall = true; await page.reload(); await ready(); const wait = await page.evaluate(() => performance.getEntriesByType('navigation')[0].responseStart); assert.ok(wait > 2_500 && wait < 8_000, `the copy took ${Math.round(wait)} ms`); assert.equal(await page.locator('#v2').count(), 1) })
 await step('opens and works with no internet', async () => {
   server.closeAllConnections(); await new Promise(ok => server.close(ok))
   await page.reload(); await ready(); await page.locator('text=Make graphene, step by step').tap(); await page.locator('.cards button:has(strong:text-is("Graphene"))').tap()

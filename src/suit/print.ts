@@ -1,12 +1,12 @@
 import type { V3 } from '../core/structure'
-import { forge, type Part } from './armour'
-import { extent, pieces, volume, type Field, type Mesh } from './shell'
+import type { ManifoldToplevel } from 'manifold-3d'
+import { extent, pieces, volume, type Mesh } from './shell'
 
 /** Printers by how big a thing they can print: across, deep and tall, in millimetres. */
 export const PRINTERS = { small: { name: 'Small, 180 mm', size: [180, 180, 180] }, common: { name: 'Common, 220 mm', size: [220, 220, 250] }, large: { name: 'Large, 256 mm', size: [256, 256, 256] }, huge: { name: 'Huge, 350 mm', size: [350, 350, 350] } } as const
 export type PrinterId = keyof typeof PRINTERS
 export interface Section { name: string; mesh: Mesh }
-const EDGE = 8, GRID = 2.6
+const EDGE = 8
 /** Grams in a cubic millimetre of PLA, the usual printing plastic. */
 export const PLA = 1.24e-3
 
@@ -15,18 +15,22 @@ function stand(m: Mesh, mirror: boolean): Mesh {
   const points = m.points.map(([x, y, z]) => [mirror ? -x : x, -z, y] as V3), { lo } = extent({ points, faces: [] })
   return { points: points.map(p => p.map((v, k) => v - lo[k]) as V3), faces: mirror ? m.faces.map(([a, b, c]) => [a, c, b]) : m.faces }
 }
-/** Everything you'd print for one part, cut wherever it's too big for the printer. */
-export function sections(p: Part, printer: PrinterId): Section[] {
-  const [w, d, h] = PRINTERS[printer].size, room = [w - EDGE, h - EDGE, d - EDGE], whole = forge(p, GRID, [], true), { lo, size } = extent(whole)
-  const n = size.map((s, k) => Math.ceil(s / room[k])), bits: Mesh[] = []
-  if (n.every(k => k === 1)) bits.push(...pieces(whole))
-  else for (let i = 0; i < n[0]; i++) for (let j = 0; j < n[1]; j++) for (let k = 0; k < n[2]; k++) {
-    const cuts: Field[] = []
-    // The same line, seen from both sides, so the two halves meet exactly.
-    ;[i, j, k].forEach((at, x) => { const line = (e: number) => lo[x] + size[x] * e / n[x] + 0.0137; if (at) cuts.push(q => line(at) - q.p[x]); if (at < n[x] - 1) cuts.push(q => q.p[x] - line(at + 1)) })
-    const m = forge(p, GRID, cuts, true); if (m.faces.length) bits.push(...pieces(m))
+/** Everything you'd print for one part, cut wherever it's too big for the printer. `lib` is the Manifold library, which keeps cut solids closed. */
+export function sections(whole: Mesh, name: string, pair: boolean, printer: PrinterId, lib: ManifoldToplevel): Section[] {
+  const [w, d, h] = PRINTERS[printer].size, room = [w - EDGE, h - EDGE, d - EDGE], bits: Mesh[] = []
+  const cut = (m: Mesh): Mesh[] => {
+    const { lo, size } = extent(m), n = size.map((s, k) => Math.ceil(s / room[k])), axis = n.findIndex(k => k > 1); if (axis < 0) return [m]
+    // Slices off one printer's worth, then looks again at both bits.
+    const solid = new lib.Manifold(new lib.Mesh({ numProp: 3, vertProperties: new Float32Array(m.points.flat()), triVerts: new Uint32Array(m.faces.flat()) })), way: V3 = [0, 0, 0]; way[axis] = 1
+    const halves = solid.splitByPlane(way, lo[axis] + size[axis] / n[axis]), out: Mesh[] = []
+    for (const half of halves) for (const bit of half.decompose()) {
+      if (bit.volume() > 1) { const g = bit.getMesh(), points: V3[] = [], faces: Mesh['faces'] = []; for (let i = 0; i < g.numVert; i++) points.push([...g.position(i)] as V3); for (let i = 0; i < g.numTri; i++) faces.push([...g.verts(i)] as Mesh['faces'][number]); out.push({ points, faces }) }
+      bit.delete()
+    }
+    solid.delete(); for (const half of halves) half.delete(); return out.flatMap(cut)
   }
-  return (p.pair ? ['left', 'right'] : ['']).flatMap(side => bits.map((m, i) => ({ name: [p.name, side, bits.length > 1 ? `${i + 1} of ${bits.length}` : ''].filter(Boolean).join(', '), mesh: stand(m, side === 'right') })))
+  for (const m of pieces(whole)) bits.push(...cut(m))
+  return (pair ? ['left', 'right'] : ['']).flatMap(side => bits.map((m, i) => ({ name: [name, side, bits.length > 1 ? `${i + 1} of ${bits.length}` : ''].filter(Boolean).join(', '), mesh: stand(m, side === 'right') })))
 }
 export const grams = (s: Section[]) => s.reduce((t, x) => t + volume(x.mesh) * PLA, 0)
 

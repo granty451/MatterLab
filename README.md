@@ -36,7 +36,13 @@ Code sets both from where a thing came from. Nobody can switch them by hand, and
 
 Open [the website](https://granty451.github.io/MatterLab/), then add it to your home screen: **Share, Add to Home Screen** on iPhone, or the menu's **Install** or **Add to Home screen** on Android. It opens like an app and works with no internet after the first visit. It's the same code as the desktop app.
 
-## Run it
+## On your computer
+
+Get it from the [latest release](https://github.com/granty451/MatterLab/releases/latest): the `.exe` for Windows, the `.dmg` for a Mac with an Apple chip, or the `.AppImage` or `.deb` for Linux. It isn't signed yet, so Windows and Mac will warn you.
+
+**It keeps itself up to date.** On Windows and with the AppImage, a new version downloads by itself and goes in when you close the app. On a Mac or with the `.deb`, the app tells you and gives you a download button. To find new versions, it asks GitHub when it opens and every four hours.
+
+## Run it from the code
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 
@@ -45,7 +51,7 @@ npm ci
 npm start
 ```
 
-`npm run package` makes an installer for the computer you're on. The installers aren't signed yet, so Windows and Mac will warn you.
+`npm run package` makes an installer for the computer you're on.
 
 ## Which computers
 

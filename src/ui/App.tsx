@@ -96,8 +96,15 @@ export function App() {
     {play && <Play />}
     {lattice && <Lattice />}
     {design && <Design dark={dark} />}
+    <Update />
     {table && <Table swap={table === 'swap'} close={() => setTable(null)} />}
   </div>
+}
+
+function Update() {
+  const [found, setFound] = useState<{ installs: boolean } | null>(null)
+  useEffect(() => { void desktop?.updateReady().then(setFound) }, [])
+  return found && <div className="update" role="status"><p>{found.installs ? "A new version is ready. It goes in when you close MatterLab." : 'A new version is out.'}</p><button className="go" onClick={() => void desktop!.updateNow()}>{found.installs ? 'Restart now' : 'Download it'}</button><button className="link" onClick={() => setFound(null)}>Later</button></div>
 }
 
 function Table({ swap, close }: { swap: boolean; close: () => void }) {

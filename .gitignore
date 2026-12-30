@@ -9,3 +9,4 @@ __pycache__/
 *.model
 .env*
 atomistica.log
+release-next/

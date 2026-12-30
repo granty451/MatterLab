@@ -9,6 +9,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
     "@fontsource-variable/spline-sans-mono": "^6.0.1",
+    "electron-updater": "^6.8.11",
     "manifold-3d": "^4.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
