@@ -49,11 +49,12 @@ export class SuitView {
     c.addEventListener('pointercancel', () => { down = null }, opt)
     c.addEventListener('pointerup', e => { const d = down; down = null; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 8) tap(this.at(e.clientX, e.clientY)) }, opt)
     this.watch = new ResizeObserver(() => { const { clientWidth: w, clientHeight: h } = el; if (!w || !h) return; const first = this.cam.aspect === 1; this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.dirty = true; if (first) this.home() }); this.watch.observe(el)
-    const loop = () => {
+    let last = performance.now(); const loop = () => {
       this.raf = requestAnimationFrame(loop)
+      const now = performance.now(), n = (now - last) * 0.06; last = now // Sixtieths of a second gone by, so slow computers don't get slow motion.
       if (this.grow.value < 1) { this.grow.value = Math.min(1, (performance.now() - this.born) / 4200); this.dirty = true }
-      for (const m of this.parts.children) if (m.userData.slide > 0) { m.userData.slide = m.userData.slide < 0.01 ? 0 : m.userData.slide * 0.84; this.put(m) } // A new piece slides on.
-      if (this.dive) { const d = this.dive; d.t += 0.03; this.cam.position.lerp(d.to, 0.12); this.ctl.target.lerp(d.to, 0.2); this.dirty = true; if (d.t >= 1) { this.dive = null; d.done(); return } }
+      for (const m of this.parts.children) if (m.userData.slide > 0) { m.userData.slide = m.userData.slide < 0.01 ? 0 : m.userData.slide * 0.84 ** n; this.put(m) } // A new piece slides on.
+      if (this.dive) { const d = this.dive; d.t += 0.03 * n; this.cam.position.lerp(d.to, 1 - 0.88 ** n); this.ctl.target.lerp(d.to, 1 - 0.8 ** n); this.dirty = true; if (d.t >= 1) { this.dive = null; d.done(); return } }
       this.ctl.update(); if (this.dirty) { this.dirty = false; this.r.render(this.scene, this.cam) }
     }
     loop()
