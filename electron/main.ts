@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { cleanName, PROJECT_FILES } from './names'
 
 const HOME = 'app://matterlab/', DIST = join(__dirname, '..', 'dist')
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
 let win: BrowserWindow | null = null, folder: string | undefined
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
