@@ -1,7 +1,7 @@
 import type { Material, Mesh, Object3D } from 'three'
 
 /** One object from a file: three corners per triangle in millimetres with Z up, and which colour starts at which triangle. */
-export interface Part { points: Float32Array; paint: [string | null, number][] }
+export interface Part { /** Which object in the file it belongs to. */ piece?: string; points: Float32Array; paint: [string | null, number][] }
 export interface Found { parts: Part[]; /** It had pictures on it, which we don't keep. */ pictures: boolean }
 
 export const MODEL_FILE = /\.(glb|gltf|stl|obj|3mf|blend|fbx|dae|ply|step|stp|iges|igs|usdz?|usdc|f3d|skp|3ds|max|c4d|rbxm|rbxmx|rbxl)$/i
@@ -42,7 +42,8 @@ export async function readModel(name: string, data: ArrayBuffer): Promise<Found>
     if (!n) return; if (!points.every(Number.isFinite)) throw new Error(`That .${kind} file is damaged.`)
     const colour = (x?: Material) => { const c = kind !== 'stl' && (x as unknown as { color?: { getHexString(): string } })?.color?.getHexString(); return c && c !== 'ffffff' ? `#${c}` : null }
     const mats = Array.isArray(m.material) ? m.material : [m.material], groups = Array.isArray(m.material) && g.groups.length ? [...g.groups].sort((a, b) => a.start - b.start) : [{ start: 0, materialIndex: 0 }]
-    parts.push({ points, paint: groups.filter(q => q.start / 3 < n).map(q => [colour(mats[q.materialIndex ?? 0]), Math.floor(q.start / 3)]) })
+    let top: Object3D = o; while (top.parent && top.parent.parent !== root) top = top.parent
+    parts.push({ piece: top.name, points, paint: groups.filter(q => q.start / 3 < n).map(q => [colour(mats[q.materialIndex ?? 0]), Math.floor(q.start / 3)]) })
   })
   if (!parts.length) throw new Error("There aren't any solid shapes in that file.")
   return { parts, pictures }

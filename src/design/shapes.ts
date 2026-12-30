@@ -55,8 +55,6 @@ export function gear(teeth: number, across: number): [number, number][] {
   }
   return out
 }
-/** How far apart two gears with the same size of tooth should sit. */
-export const mesh = (a: number, b: number, tooth: number) => tooth * (a + b) / 2
 
 const fill = (pts: [number, number][]): [number, number][] => { const x = pts.map(p => p[0]), y = pts.map(p => p[1]), a = Math.min(...x), b = Math.min(...y), w = Math.max(...x) - a, h = Math.max(...y) - b; return pts.map(p => [(p[0] - a) / w - 0.5, (p[1] - b) / h - 0.5]) }
 const ring = (n: number, f: (a: number, i: number) => [number, number]) => fill(Array.from({ length: n }, (_, i) => f(i * 2 * Math.PI / n, i)))
@@ -75,23 +73,14 @@ export function trace(pts: [number, number][]): { outline: [number, number][]; s
   return w < 3 || h < 3 ? null : { outline: fill(line), size: [Math.round(w), Math.round(h)] }
 }
 
-const [Y, R, B, G, P, S] = COLOURS
-export const STARTERS: Record<string, { about: string; shapes: () => Shape[] }> = {
-  'Nanobot': { about: 'A little desk robot', shapes: () => [
-    make('box', { size: [34, 26, 24], at: [0, 0, 24], round: 7, colour: S }), make('tube', { size: [15, 15, 8], at: [0, -12, 27], turn: [90, 0, 0], colour: B }), make('tube', { size: [8, 8, 8], at: [0, -15, 27], turn: [90, 0, 0], hole: true }),
-    ...[[-12, -9], [12, -9], [-12, 9], [12, 9]].map(([x, y]) => make('tube', { size: [7, 7, 14], at: [x, y, 7], colour: Y })), make('tube', { size: [3.5, 3.5, 12], at: [0, 0, 41], colour: Y }), make('ball', { size: [8, 8, 8], at: [0, 0, 48], colour: R })] },
-  'Phone stand': { about: 'With a slot for the cable', shapes: () => [
-    make('box', { size: [76, 90, 6], at: [0, 0, 3], round: 8, colour: B }), make('box', { size: [76, 6, 96], at: [0, 14, 48], turn: [-18, 0, 0], round: 2, colour: B }), make('box', { size: [76, 5, 16], at: [0, -24, 12], round: 2, colour: Y }), make('box', { size: [16, 34, 40], at: [0, -26, 26], hole: true })] },
-  'Box with a lid': { about: 'The lid drops in', shapes: () => [
-    make('box', { size: [60, 40, 30], at: [-34, 0, 15], round: 5, wall: 2, colour: G }), make('box', { size: [60, 40, 3], at: [34, 0, 1.5], round: 5, colour: Y }), make('box', { size: [55.4, 35.4, 6], at: [34, 0, 5], round: 2.7, wall: 2, colour: Y })] },
-  'Hinge': { about: 'Prints in one go and still folds', shapes: () => [
-    make('box', { size: [40, 30, 4], at: [0, -20.4, 2], colour: B }), make('box', { size: [40, 30, 4], at: [0, 20.4, 2], colour: Y }),
-    // Knuckles: two on one leaf, one on the other, with 0.4 mm of air wherever they'd touch.
-    ...[-13.6, 13.6].flatMap(x => [make('tube', { size: [10, 10, 12.8], at: [x, 0, 5], turn: [0, 90, 0], colour: B }), make('box', { size: [12.8, 6, 4], at: [x, -4, 2], colour: B })]), make('tube', { size: [10, 10, 13.6], at: [0, 0, 5], turn: [0, 90, 0], colour: Y }), make('box', { size: [13.6, 6, 4], at: [0, 4, 2], colour: Y }),
-    make('tube', { size: [5, 5, 30], at: [0, 0, 5], turn: [0, 90, 0], colour: R, spare: true }), make('tube', { size: [5.8, 5.8, 14.4], at: [0, 0, 5], turn: [0, 90, 0], hole: true })] },
-  'Pair of gears': { about: 'Push them on the pegs and turn', shapes: () => {
-    const [a, b] = [12, 20], far = mesh(a, b, 2), peg = (x: number) => make('tube', { size: [8, 8, 16], at: [x, 40, 8], colour: S }), wheel = (n: number, x: number, colour: string) => [make('gear', { size: [2 * (n + 2), 2 * (n + 2), 8], at: [x, 0, 4], teeth: n, colour }), make('tube', { size: [8.6, 8.6, 10], at: [x, 0, 4], hole: true })]
-    return [make('box', { size: [far + 26, 26, 5], at: [0, 40, 2.5], round: 12, colour: S }), peg(-far / 2), peg(far / 2), ...wheel(a, -24, R), ...wheel(b, 18, P)] } },
+/** Ready-made designs, modelled in Blender. The nanobot comes from tools/blender/bot.py and the rest from tools/make_models.py. */
+export const STARTERS: Record<string, { about: string; file: string }> = {
+  'Nanobot': { about: 'The one from Play, to hold', file: 'nanobot' },
+  'Mars rover': { about: 'Six wheels, camera and arm', file: 'rover' },
+  'Phone stand': { about: 'With a slot for the cable', file: 'stand' },
+  'Box with a lid': { about: 'The lid drops in', file: 'box' },
+  'Hinge': { about: 'Prints in one go and still folds', file: 'hinge' },
+  'Pair of gears': { about: 'Push them on the pegs and turn', file: 'gears' },
 }
 
 /** Reads a saved design and drops anything damaged, so a bad file can't break the app. */

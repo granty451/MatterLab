@@ -2,12 +2,14 @@ import { create } from 'zustand'
 import { PRINTERS, type PrinterId } from '../suit/print'
 import { useBench } from '../ui/store'
 import { fetchModels, models, sweep } from './models'
-import { FULL, STARTERS, tidy, type Shape } from './shapes'
+import { FULL, tidy, type Shape } from './shapes'
 
 const SAVE = 'matterlab.design', DEEP = 100
 interface State {
   /** A 3D file waiting to come in. */
   incoming: File | null
+  /** Nobody has designed anything here yet, so there's a ready-made one to look at first. */
+  fresh: boolean
   open: boolean; shapes: Shape[]; chosen: number | null; past: Shape[][]; next: Shape[][]; printer: PrinterId
   /** Changes the design as one undo step. Changes in a row with the same tag count as one, so a drag is one step. */
   edit: (f: (s: Shape[]) => Shape[], tag?: string) => void
@@ -19,7 +21,7 @@ const first = tidy(saved); let last: string | undefined
 
 export const useDesign = create<State>((set, get) => ({
   incoming: null, open: false, chosen: null, past: [], next: [], printer: Object.hasOwn(PRINTERS, saved?.printer) ? saved.printer : 'common',
-  shapes: saved ? first : STARTERS['Nanobot'].shapes().map((s, i) => ({ ...s, id: i + 1 })),
+  shapes: first, fresh: !saved,
   edit: (f, tag) => { const { shapes, past } = get(), now = f(shapes); if (now === shapes) return; set({ shapes: now, next: [], ...(tag && tag === last ? {} : { past: [...past, shapes].slice(-DEEP) }) }); last = tag },
   change: (id, p, tag) => get().edit(l => l.map(s => s.id !== id ? s : typeof p === 'function' ? p(s) : { ...s, ...p }), tag && `${tag} ${id}`),
   add: s => {
