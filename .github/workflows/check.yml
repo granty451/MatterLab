@@ -4,7 +4,8 @@ on:
   pull_request: { paths-ignore: ["**.md"] }
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+# On main, let a release finish. The newest merge waits its turn and goes out next.
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
 jobs:
   science:
     runs-on: ubuntu-latest
@@ -27,6 +28,14 @@ jobs:
           python tools/fetch_sources.py /tmp/wiki
           python tools/build_cards.py /tmp/wiki data-sources/materials-project.json
           git diff --exit-code src/data/cards.json
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - name: Phone layout
         run: npm run preview && node tests/ui/app.mjs --phone
         env: { CHROME: /usr/bin/google-chrome }
@@ -127,7 +136,7 @@ jobs:
           node tests/ui/app.mjs /Applications/MatterLab.app/Contents/MacOS/MatterLab
   # Puts the installers on the Releases page once Windows and Linux have passed. Installed copies update themselves from there.
   release:
-    needs: [science, desktop, mac-build]
+    needs: [science, phone, desktop, mac-build]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -139,5 +148,5 @@ jobs:
         run: |
           ls files; test -f files/latest.yml && test -f files/latest-linux.yml && test -f files/latest-mac.yml
           v=$(sed -n 's/^version: //p' files/latest.yml)
-          gh release create "v$v" files/* --target "$GITHUB_SHA" --title "MatterLab $v" --latest --notes "**Windows:** win-x64.exe. **Mac with an Apple chip (M1 or newer):** mac-arm64.zip. **Mac with an Intel chip:** mac-x64.zip. **Linux:** the .AppImage or .deb. Ignore the other files, the app uses them to update itself. The Mac app is built without a Mac and may not have been tried on one, so please [say if it does not open](https://github.com/$GH_REPO/issues). [How to open it the first time](https://github.com/$GH_REPO#on-your-computer)."
+          gh release create "v$v" files/* --target "$GITHUB_SHA" --title "MatterLab $v" --latest --notes "**Windows:** win-x64.exe. **Mac with an Apple chip (M1 or newer):** mac-arm64.zip. **Mac with an Intel chip:** mac-x64.zip. **Linux:** the .AppImage or .deb. Ignore the other files, the app uses them to update itself. The Mac app is built without a Mac. The Apple chip one passed every test on a real Mac on 30 December 2026, but this version may not have been tried on one, and nobody has tried the Intel one. Please [say if it does not open](https://github.com/$GH_REPO/issues). [How to open it the first time](https://github.com/$GH_REPO#on-your-computer)."
 
