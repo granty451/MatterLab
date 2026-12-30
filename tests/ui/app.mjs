@@ -1,0 +1,113 @@
+// Uses MatterLab the way a person does: clicks, drags, types, saves, reopens. Run: npm run test:app
+//   node tests/ui/app.mjs                 the desktop app from this folder
+//   node tests/ui/app.mjs <path to app>   an installed or packaged copy
+//   node tests/ui/app.mjs --phone         the single-page preview, at phone size with touch
+// Set SHOTS=<folder> to keep screenshots.
+import assert from 'node:assert/strict'
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { _electron, chromium } from 'playwright-core'
+
+const arg = process.argv[2], phone = arg === '--phone', tmp = mkdtempSync(join(tmpdir(), 'matterlab-')), errors = []
+// Test machines have no graphics card, so the processor draws instead. Macs manage without.
+const soft = process.platform !== 'darwin' && (process.env.CI || process.env.SOFT) ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])] : []
+let app, page
+const listen = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()) }) }
+async function start() {
+  if (phone) {
+    app = await chromium.launch({ executablePath: process.env.CHROME, args: soft })
+    page = await (await app.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage(); listen(page)
+    await page.goto('file://' + resolve('dist-preview/index.html'))
+  } else {
+    app = await _electron.launch({ ...(arg ? { executablePath: resolve(arg), args: soft } : { args: ['.', ...soft] }), env: { ...process.env, MATTERLAB_DATA: join(tmp, 'settings') } })
+    page = await app.firstWindow(); listen(page)
+  }
+  await page.waitForSelector('canvas').catch(async e => { throw new Error(`No 3D view. The page says: ${await page.locator('body').innerText()}\n${errors.join('\n')}\n${e.message}`) }); await page.waitForTimeout(800)
+}
+const shot = n => process.env.SHOTS && page.screenshot({ path: join(process.env.SHOTS, `${phone ? 'phone' : 'desk'}-${n}.png`) })
+const press = async s => { const l = page.locator(s).first(); if (phone) await l.tap(); else await l.click() }
+const right = () => page.locator('.panel.right').innerText()
+const at = id => page.evaluate(i => window.__scene.where(i), id)
+const poke = async p => { if (phone) await page.touchscreen.tap(p.x, p.y); else await page.mouse.click(p.x, p.y); await page.waitForTimeout(150) }
+const count = async () => parseInt((await page.locator('.bench').getAttribute('aria-label')).match(/(\d+) atom/)[1])
+const label = () => page.locator('.stamp strong').innerText()
+const step = async (n, f) => { await f(); console.log('ok', n) }
+/** An atom you can really see: the topmost thing at its own spot. */
+const visible = async (ids = 60) => page.evaluate(n => { for (let i = 0; i < n; i++) { const p = window.__scene.where(i); if (p && window.__scene.at(p.x, p.y) === i && document.elementFromPoint(p.x, p.y)?.tagName === 'CANVAS') return i } return -1 }, ids)
+const library = async name => { if (phone) await press('.foot button:has-text("Library")'); else await press('[role=tab]:has-text("Library")'); await press(`.cards button:has(strong:text-is("${name}"))`); await page.waitForTimeout(900) }
+const details = async f => { if (phone) await press('.foot button:has-text("Details")'); await page.waitForTimeout(350); await f(); if (phone) { await press('.panel.right .shut'); await page.waitForTimeout(350) } }
+
+await start()
+await step('opens on the welcome screen', async () => { assert.match(await page.locator('.welcome h2').innerText(), /atoms/); await shot('1-welcome') })
+await step('the guided graphene tour can be finished', async () => {
+  await press('text=Make graphene, step by step'); await page.waitForTimeout(400)
+  await press('.cards button:has(strong:text-is("Graphene"))'); await page.waitForSelector('.guide h2:has-text("where a number")')
+  if (phone) await press('.guide .go'); await page.waitForTimeout(400)
+  await press('.props button >> nth=0'); await page.waitForSelector('.source'); assert.match(await page.locator('.source').innerText(), /Original source/); await shot('2-source')
+  await page.waitForSelector('.guide h2:has-text("Knock out")'); if (phone) { await press('.guide .go'); } await page.waitForTimeout(500)
+  const n = await count(), id = await visible(160); assert.ok(id >= 0, 'an atom is visible'); await poke(await at(id)); await shot('3-chosen')
+  if (phone) await press('.foot .danger'); else await page.keyboard.press('Delete')
+  assert.equal(await count(), n - 1); await page.waitForSelector('.guide h2:has-text("label change")'); if (phone) await press('.guide .go'); await page.waitForTimeout(400)
+  assert.equal(await label(), 'Untested idea'); await press('.stamp'); await page.waitForSelector('.guide h2:has-text("whole idea")'); await shot('4-done')
+  if (phone) await press('.panel.right .shut'); await page.waitForTimeout(400); await press('text=Start building')
+})
+await step('undo and redo', async () => { const n = await count(); await press('[aria-label=Undo]'); assert.equal(await count(), n + 1); await press('[aria-label=Redo]'); assert.equal(await count(), n) })
+await step('build methane by hand, atom by atom', async () => {
+  await press('text="File"'); await press('text=New, empty bench'); await page.waitForTimeout(500); assert.equal(await count(), 0)
+  const put = async el => { await press('.rail .tile'); await press(`dialog .grid button[aria-label="${el}"]`) }, b = await page.locator('.bench').boundingBox()
+  await put('Carbon'); await poke({ x: b.x + b.width / 2, y: b.y + b.height / 2 }); assert.equal(await count(), 1)
+  await press('[aria-label="Fit to view"]'); await page.waitForTimeout(700); await put('Hydrogen'); for (let i = 0; i < 4; i++) await poke(await at(0))
+  assert.equal(await count(), 5); await shot('5-methane')
+  await details(async () => { const t = await right(); assert.match(t, /CH4|CH₄/); assert.doesNotMatch(t, /open bond|too close|overlap/i) })
+})
+await step('measure one of its angles', async () => {
+  await press('[aria-label="Fit to view"]'); await page.waitForTimeout(700); await press('[aria-label=Measure]')
+  const seen = await page.evaluate(() => [1, 2, 3, 4].filter(i => { const p = window.__scene.where(i); return window.__scene.at(p.x, p.y) === i })); assert.ok(seen.length >= 2)
+  await poke(await at(seen[0])); await poke(await at(0)); await poke(await at(seen[1])); const deg = parseFloat(await page.locator('.ruler-label').innerText()); assert.ok(Math.abs(deg - 109.5) < 1, `angle ${deg}`); await shot('6-angle')
+})
+await step('cut a bond and join it again', async () => {
+  await press('[aria-label="Join or cut"]'); const seen = await visible(5) || 1, bonds = () => page.evaluate(() => window.__scene.bonds()), n = await bonds()
+  await poke(await at(0)); await poke(await at(seen)); assert.equal(await bonds(), n - 1); await poke(await at(0)); await poke(await at(seen)); assert.equal(await bonds(), n)
+})
+await step('drag an atom', async () => {
+  await press('[aria-label="Choose and move"]'); const id = await visible(5), p = await at(id)
+  if (phone) { const c = await page.context().newCDPSession(page), t = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await t('touchStart', p.x, p.y); for (let i = 1; i <= 6; i++) await t('touchMove', p.x + 8 * i, p.y); await t('touchEnd') }
+  else { await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 24, p.y, { steps: 4 }); await page.mouse.move(p.x + 48, p.y, { steps: 4 }); await page.mouse.up() }
+  await page.waitForTimeout(200); const q = await at(id); assert.ok(Math.abs(q.x - p.x - 48) < 4 && Math.abs(q.y - p.y) < 4, `moved to ${q.x - p.x}, ${q.y - p.y}`); await press('[aria-label=Undo]'); const r = await at(id); assert.ok(Math.abs(r.x - p.x) < 1)
+})
+await step('build every kind of nanotech', async () => {
+  for (const [k, want] of [['Nested tubes', /3-wall/], ['Nanoparticle', /Au/], ['Twisted layers', /Twisted/], ['Ribbon', /ribbon/], ['Nanotube', /Nanotube/]]) {
+    if (phone) await press('.foot button:has-text("Nano")'); else await press('[role=tab]:has-text("Nano")'); await press(`.kinds button:text-is("${k}")`); await press('.maker .go'); await page.waitForTimeout(900)
+    assert.ok(await count() > 20); await shot(`7-${k.toLowerCase().replace(' ', '-')}`)
+    await details(async () => { assert.equal(await label(), 'Plausible, not calculated', k); assert.match(await right() + await page.locator('#docname').inputValue(), want) })
+  }
+})
+await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
+
+if (!phone) {
+  await step('box-select, copy, and swap an element', async () => {
+    await library('Copper'); const b = await page.locator('.bench').boundingBox(), n = await count()
+    await page.keyboard.down('Shift'); await page.mouse.move(b.x + 120, b.y + 90); await page.mouse.down(); await page.mouse.move(b.x + b.width - 60, b.y + b.height - 60, { steps: 5 }); await page.mouse.up(); await page.keyboard.up('Shift')
+    const got = +(await right()).match(/(\d+) atoms chosen/)[1]; assert.ok(got > n * .8 && got <= n); await page.keyboard.press('Control+a'); assert.match(await right(), new RegExp(`${n} atoms chosen`)); await press('.chosen button:has-text("Change element")'); await press('dialog button[aria-label="Gold"]'); assert.match(await right(), /Au/); assert.equal(await label(), 'Untested idea')
+    await press('.chosen button:has-text("Duplicate")'); assert.equal(await count(), n * 2)
+  })
+  await step('a bigger untouched crystal keeps its label', async () => {
+    await press('.levels button:has-text("Intermediate")'); await library('Diamond'); const n = await count(); await press('.xyz button:has-text("Repeat")'); await page.waitForTimeout(700); assert.equal(await count(), n * 8); assert.equal(await label(), 'Made and tested'); await shot('8-diamond')
+  })
+  await step('invent a crystal', async () => { await press('[role=tab]:has-text("Crystal")'); await page.selectOption('#seatA', 'Au').catch(async () => page.locator('[id^=seat]').first().selectOption('Au')); await press('.maker .go'); await page.waitForTimeout(700); assert.match(await label(), /Untested idea|Conflicts/); await press('.levels button:has-text("Advanced")'); await shot('9-advanced') })
+  await step('dark colours', async () => { await press('text="File"'); await press('text=Dark colours'); await page.waitForTimeout(300); await shot('10-dark'); await press('.rail .tile'); await shot('11-table'); await page.keyboard.press('Escape'); await press('text="File"'); await press('text=Light colours') })
+  await step('save a project folder, quit, reopen it', async () => {
+    await library('Magnesium oxide').catch(() => library('Copper')); const n = await count(), name = await page.locator('#docname').inputValue()
+    const pick = p => app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [p] }); dialog.showSaveDialog = async () => ({ canceled: false, filePath: p }); dialog.showMessageBox = async () => ({ response: 0 }) }, p)
+    await pick(tmp); for (let i = 0; i < 2; i++) { await page.keyboard.press('Control+s'); await page.waitForSelector('.toast:has-text("Saved")'); await page.waitForTimeout(300) }
+    const dir = readdirSync(tmp).find(f => existsSync(join(tmp, f, 'matterlab.json'))); assert.ok(dir, 'folder made'); assert.deepEqual(readdirSync(join(tmp, dir)).sort(), ['matterlab.json', 'structure.cif'])
+    for (const [f, m] of [['CIF', 'cif'], ['XYZ', 'xyz'], ['POSCAR', 'vasp']]) { await pick(join(tmp, 'out.' + m)); await press('text="File"'); await press(`text=Export ${f}`); await page.waitForTimeout(400); assert.ok(readFileSync(join(tmp, 'out.' + m)).length > 100) }
+    await pick(join(tmp, 'pic.png')); await press('text="File"'); await press('text=Save a picture'); await page.waitForTimeout(600); assert.equal(readFileSync(join(tmp, 'pic.png')).subarray(1, 4).toString(), 'PNG')
+    await page.waitForTimeout(800); await app.close(); await start(); assert.equal(await count(), n, 'bench came back by itself')
+    await library('Copper'); await pick(join(tmp, dir, 'matterlab.json')); await page.keyboard.press('Control+o'); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await count(), n); assert.equal(await page.locator('#docname').inputValue(), name); assert.equal(await label(), 'Made and tested')
+    await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForTimeout(600); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
+  })
+  await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'open,save,saveProject']))
+}
+assert.deepEqual(errors, []); await app.close(); console.log('All good')

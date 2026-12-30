@@ -1,0 +1,6552 @@
+[
+ {
+  "id": "graphene",
+  "name": "Graphene",
+  "formula": "C",
+  "family": "Carbon",
+  "blurb": "A single sheet of carbon, one atom thick.",
+  "structure": {
+   "kind": "graphene",
+   "nx": 8,
+   "ny": 5
+  },
+  "note": "130 GPa is for a tiny, nearly perfect flake. Real parts break far below that, because flaws decide strength. Don't use it as a part's strength.",
+  "props": [
+   {
+    "key": "bond",
+    "label": "Bond length",
+    "value": [
+     1.42
+    ],
+    "unit": "Å",
+    "conditions": "carbon layer in graphite",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      0.142
+     ],
+     "unit": "nm"
+    },
+    "quote": "with a bond length of 0.142&nbsp;nm",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Graphite",
+     "revision": 1393914241,
+     "primary": {
+      "text": "Delhaes, P., Graphite and Precursors, CRC Press, 2001",
+      "url": "https://books.google.com/books?id=7p2pgNOWPbEC&pg=PA146"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "strength",
+    "label": "Tensile strength",
+    "value": [
+     130.0
+    ],
+    "unit": "GPa",
+    "conditions": "tiny flawless flake, not a usable part",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      130.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "[[tensile strength]] of {{convert|130|GPa|abbr=on|lk=on}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Graphene",
+     "revision": 1393511738,
+     "primary": {
+      "text": "Class for Physics of the Royal Swedish Academy of Sciences, Scientific Background on the Nobel Prize in Physics 2010 GRAPHENE, Nobel Prize, 2010",
+      "url": "http://www.nobelprize.org/nobel_prizes/physics/laureates/2010/advanced-physicsprize2010.pdf"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     1050.0
+    ],
+    "unit": "GPa",
+    "conditions": "computed, not a test",
+    "origin": "calculated",
+    "printed": {
+     "value": [
+      1050.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Graphene]]\n| {{cvt|1050|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Liu, Ab initio calculation of ideal strength and phonon instability of graphene under tension, Physical Review B, 2007",
+      "doi": "10.1103/PhysRevB.76.064120"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     500.0,
+     600.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "resting on an amorphous material, room temperature",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      500.0,
+      600.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "{{val|500}} – {{val|600|u=W⋅m<sup>−1</sup>⋅K<sup>−1</sup>}} at room temperature",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Graphene",
+     "revision": 1393511738,
+     "primary": {
+      "text": "Seol, Two-Dimensional Phonon Transport in Supported Graphene, Science, 2010",
+      "doi": "10.1126/science.1184014"
+     }
+    },
+    "aiReview": null
+   }
+  ]
+ },
+ {
+  "id": "graphite",
+  "name": "Graphite",
+  "formula": "C",
+  "family": "Carbon",
+  "blurb": "Stacked graphene sheets that slide over each other. Pencil lead.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 194,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaabw",
+   "cell": [
+    [
+     2.45951,
+     0.0,
+     0.0
+    ],
+    [
+     -1.22976,
+     2.13,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     6.7
+    ]
+   ],
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     0.25
+    ],
+    [
+     "C",
+     0.0,
+     0.0,
+     0.75
+    ],
+    [
+     "C",
+     0.33333,
+     0.66667,
+     0.25
+    ],
+    [
+     "C",
+     0.66667,
+     0.33333,
+     0.75
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "bond",
+    "label": "Bond length",
+    "value": [
+     1.42
+    ],
+    "unit": "Å",
+    "conditions": "within a layer",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      0.142
+     ],
+     "unit": "nm"
+    },
+    "quote": "with a bond length of 0.142&nbsp;nm",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Graphite",
+     "revision": 1393914241,
+     "primary": {
+      "text": "Delhaes, P., Graphite and Precursors, CRC Press, 2001",
+      "url": "https://books.google.com/books?id=7p2pgNOWPbEC&pg=PA146"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "bond",
+    "label": "Gap between layers",
+    "value": [
+     3.35
+    ],
+    "unit": "Å",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      0.335
+     ],
+     "unit": "nm"
+    },
+    "quote": "the distance between planes is 0.335&nbsp;nm",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Graphite",
+     "revision": 1393914241,
+     "primary": {
+      "text": "Delhaes, P., Graphite and Precursors, CRC Press, 2001",
+      "url": "https://books.google.com/books?id=7p2pgNOWPbEC&pg=PA146"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     2000.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "pyrolytic graphite, along the layers, room temperature",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2000.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "[[graphite]] of approximately {{val|2,000|u=W⋅m<sup>−1</sup>⋅K<sup>−1</sup>}} at room temperature",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Graphene",
+     "revision": 1393511738,
+     "primary": {
+      "text": "Touloukian, Thermophysical Properties of Matter: Thermal conductivity: nonmetallic solids, IFI/Plenum, 1970"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     1.939
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 1.9392789972830469"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     2.467
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 2.467291"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     7.803
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 7.803073"
+   }
+  ]
+ },
+ {
+  "id": "diamond",
+  "name": "Diamond",
+  "formula": "C",
+  "family": "Carbon",
+  "blurb": "Every carbon locked to four others. The classic hard crystal.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 227,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaaco",
+   "cell": [
+    [
+     3.567,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     3.567,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.567
+    ]
+   ],
+   "atoms": [
+    [
+     "C",
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "C",
+     0.25,
+     0.25,
+     0.75
+    ],
+    [
+     "C",
+     0.0,
+     0.5,
+     0.0
+    ],
+    [
+     "C",
+     0.25,
+     0.75,
+     0.25
+    ],
+    [
+     "C",
+     0.5,
+     0.0,
+     0.0
+    ],
+    [
+     "C",
+     0.75,
+     0.25,
+     0.25
+    ],
+    [
+     "C",
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     "C",
+     0.75,
+     0.75,
+     0.75
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.567
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3.567
+     ],
+     "unit": "Å"
+    },
+    "quote": "C ([[diamond]])|| 3.567",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Lattice Constants, Argon National Labs (Advanced Photon Source)",
+      "url": "http://7id.xray.aps.anl.gov/calculators/crystal_lattice_parameters.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     3.515
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3.515
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "! Density (g/cm<sup>3</sup>)\n| 2.28\n| ~2.1\n| 3.45\n| 3.49\n| ~2.1\n| 3.515",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Boron nitride",
+     "revision": 1392538781,
+     "primary": {
+      "text": "BN – Boron Nitride, Ioffe Institute Database",
+      "url": "http://www.ioffe.ru/SVA/NSM/Semicond/BN/index.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     1050.0,
+     1210.0
+    ],
+    "unit": "GPa",
+    "conditions": "synthetic",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      1050.0,
+      1210.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Diamond]] (C), synthetic\n| {{cvt|1050|-|1210|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Spear, Synthetic Diamond: Emerging CVD Science and Technology, Wiley, 1994"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "bulk",
+    "label": "Bulk modulus",
+    "value": [
+     440.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      440.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "! [[Bulk modulus]] (GPa)\n| 100\n| 36.5\n| 400\n| 400\n| 34\n| 440",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Boron nitride",
+     "revision": 1392538781,
+     "primary": {
+      "text": "BN – Boron Nitride, Ioffe Institute Database",
+      "url": "http://www.ioffe.ru/SVA/NSM/Semicond/BN/index.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     600.0,
+     2000.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      600.0,
+      2000.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "| 200–2000 ∥, <br/>2–800 ⟂\n| 600–2000",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Boron nitride",
+     "revision": 1392538781,
+     "primary": {
+      "text": "BN – Boron Nitride, Ioffe Institute Database",
+      "url": "http://www.ioffe.ru/SVA/NSM/Semicond/BN/index.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaco",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     3.534
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 3.5341481027718786"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaco",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     435.2
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 435.156"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaco",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     520.0
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 519.951"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaco",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.561
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.560745"
+   }
+  ]
+ },
+ {
+  "id": "c60",
+  "name": "Buckyball (C₆₀)",
+  "formula": "C60",
+  "family": "Nano",
+  "blurb": "Sixty carbons in a football shape. The first fullerene found.",
+  "structure": {
+   "kind": "molecule",
+   "id": "c60"
+  },
+  "note": "The starting shape comes from the ASE library, which doesn't say how it was worked out. It has the right two kinds of bond, about 1.38 and 1.44 Å.",
+  "props": []
+ },
+ {
+  "id": "nanotube",
+  "name": "Carbon nanotube",
+  "formula": "C",
+  "family": "Nano",
+  "blurb": "A graphene sheet rolled into a tube a nanometre or so wide.",
+  "structure": {
+   "kind": "tube",
+   "n": 8,
+   "m": 4,
+   "repeats": 1
+  },
+  "note": "63 GPa was one tube under a microscope. Threads you can hold are far weaker.",
+  "props": [
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     1000.0
+    ],
+    "unit": "GPa",
+    "conditions": "along the tube, single wall",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      1000.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|Single-walled [[carbon nanotube]]\n|{{cvt|1000|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Forró, Electronic and Mechanical Properties of Carbon Nanotubes, Science and Application of Nanotubes, 2002",
+      "doi": "10.1007/0-306-47098-5_22"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "strength",
+    "label": "Tensile strength",
+    "value": [
+     63.0
+    ],
+    "unit": "GPa",
+    "conditions": "one multi-walled tube, year 2000. Not a fibre or a part",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      63.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "tensile strength of {{convert|63|GPa|abbr=on}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Carbon nanotube",
+     "revision": 1391264444,
+     "primary": {
+      "text": "Yu MF, Strength and breaking mechanism of multiwalled carbon nanotubes under tensile load, Science, 2000",
+      "doi": "10.1126/science.287.5453.637"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     3500.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "one single-walled tube, along its axis, room temperature",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3500.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "along its axis of about 3500 W·m<sup>−1</sup>·K<sup>−1</sup>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Carbon nanotube",
+     "revision": 1391264444,
+     "primary": {
+      "text": "Pop E, Thermal conductance of an individual single-wall carbon nanotube above room temperature, Nano Letters, 2006",
+      "doi": "10.1021/nl052145f"
+     }
+    },
+    "aiReview": null
+   }
+  ]
+ },
+ {
+  "id": "silicon",
+  "name": "Silicon",
+  "formula": "Si",
+  "family": "Semiconductor",
+  "blurb": "The crystal nearly every chip is cut from.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 227,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaaft",
+   "cell": [
+    [
+     5.43099,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     5.43099,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     5.43099
+    ]
+   ],
+   "atoms": [
+    [
+     "Si",
+     0.75,
+     0.75,
+     0.25
+    ],
+    [
+     "Si",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Si",
+     0.75,
+     0.25,
+     0.75
+    ],
+    [
+     "Si",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Si",
+     0.25,
+     0.75,
+     0.75
+    ],
+    [
+     "Si",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "Si",
+     0.25,
+     0.25,
+     0.25
+    ],
+    [
+     "Si",
+     0.5,
+     0.0,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     5.430986
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      543.0986
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;543.0986&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox silicon",
+     "revision": 1374108828,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     130.0,
+     185.0
+    ],
+    "unit": "GPa",
+    "conditions": "depends on direction",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      130.0,
+      185.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Silicon]], single crystal, different directions\n| {{cvt|130|-|185|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Boyd, Measurement of the Anisotropy of Young's Modulus in Single-Crystal Silicon, Journal of Microelectromechanical Systems, 2012",
+      "doi": "10.1109/JMEMS.2011.2174415"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "bulk",
+    "label": "Bulk modulus",
+    "value": [
+     97.6
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      97.6
+     ],
+     "unit": "GPa"
+    },
+    "quote": "Bulk modulus=97.6",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox silicon",
+     "revision": 1374108828,
+     "primary": {
+      "text": "Hopcroft, What is the Young's Modulus of Silicon?, Journal of Microelectromechanical Systems, 2010",
+      "doi": "10.1109/JMEMS.2009.2039697"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     2.556
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2.556
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|2.556|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox silicon",
+     "revision": 1374108828,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaft",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     2.313
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 2.3128002565764314"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaft",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     88.9
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 88.916"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaft",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     62.4
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 62.445"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaft",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     5.444
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 5.443702"
+   }
+  ]
+ },
+ {
+  "id": "germanium",
+  "name": "Germanium",
+  "formula": "Ge",
+  "family": "Semiconductor",
+  "blurb": "Silicon's heavier neighbour, used in the first transistors.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 227,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaabg",
+   "cell": [
+    [
+     5.65774,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     5.65774,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     5.65774
+    ]
+   ],
+   "atoms": [
+    [
+     "Ge",
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "Ge",
+     0.25,
+     0.25,
+     0.75
+    ],
+    [
+     "Ge",
+     0.0,
+     0.5,
+     0.0
+    ],
+    [
+     "Ge",
+     0.25,
+     0.75,
+     0.25
+    ],
+    [
+     "Ge",
+     0.5,
+     0.0,
+     0.0
+    ],
+    [
+     "Ge",
+     0.75,
+     0.25,
+     0.25
+    ],
+    [
+     "Ge",
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     "Ge",
+     0.75,
+     0.75,
+     0.75
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     5.65774
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      565.774
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;565.774&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox germanium",
+     "revision": 1277858619,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     103.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      103.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "Young's modulus=103",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox germanium",
+     "revision": 1277858619,
+     "primary": {
+      "text": "Properties of Germanium, Ioffe Institute",
+      "url": "http://www.ioffe.ru/SVA/NSM/Semicond/Ge"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "bulk",
+    "label": "Bulk modulus",
+    "value": [
+     75.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      75.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "Bulk modulus=75",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox germanium",
+     "revision": 1277858619,
+     "primary": {
+      "text": "Properties of Germanium, Ioffe Institute",
+      "url": "http://www.ioffe.ru/SVA/NSM/Semicond/Ge"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     5.79
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      5.79
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|5.79|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox germanium",
+     "revision": 1277858619,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabg",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     5.28
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 5.280205111627243"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabg",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     57.9
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 57.916"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabg",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     45.1
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 45.07"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabg",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     5.675
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 5.674854"
+   }
+  ]
+ },
+ {
+  "id": "aluminium",
+  "name": "Aluminium",
+  "formula": "Al",
+  "family": "Metal",
+  "blurb": "Light, soft and everywhere, from cans to aircraft.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaafe",
+   "cell": [
+    [
+     4.0493,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.0493,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.0493
+    ]
+   ],
+   "atoms": [
+    [
+     "Al",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Al",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Al",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Al",
+     0.5,
+     0.5,
+     0.0
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     4.0493
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      404.93
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;404.93&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox aluminium",
+     "revision": 1368326041,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     68.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      68.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "[[Aluminium]] (<sub>13</sub>Al)\n| {{cvt|68|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Aluminum, Al, MatWeb",
+      "url": "http://www.matweb.com/search/DataSheet.aspx?MatGUID=0cd1edf33ac145ee93a0aa6fc666c0e0"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     237.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "near room temperature",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      237.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "[[Aluminium]]\n| {{nts|237}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "List of thermal conductivities",
+     "revision": 1391462148,
+     "primary": {
+      "text": "Touloukian, Powell, Ho and Klemens, Purdue Research Foundation, TPRC Data Series Volume 1 (1970): http://www.dtic.mil/dtic/tr/fulltext/u2/a951935.pdf Retrieved 14:46 AM 15 May 2018 (CET)."
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     22.87
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      22.87
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|22.87|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox aluminium",
+     "revision": 1368326041,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaafe",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     2.72
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 2.7200502090190675"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaafe",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     76.9
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 76.871"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaafe",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.039
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.038930"
+   }
+  ]
+ },
+ {
+  "id": "copper",
+  "name": "Copper",
+  "formula": "Cu",
+  "family": "Metal",
+  "blurb": "The wiring metal.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaabe",
+   "cell": [
+    [
+     3.615,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     3.615,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.615
+    ]
+   ],
+   "atoms": [
+    [
+     "Cu",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Cu",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Cu",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Cu",
+     0.5,
+     0.5,
+     0.0
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.615
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      361.5
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;361.50&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox copper",
+     "revision": 1379401703,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     110.0
+    ],
+    "unit": "GPa",
+    "conditions": "annealed",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      110.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Copper]] (Cu), annealed\n| {{cvt|110|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Copper, Cu; Annealed, MatWeb",
+      "url": "http://www.matweb.com/search/DataSheet.aspx?MatGUID=9aebe83845c04c1db5126fada6f76f7e"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     401.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "near room temperature",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      401.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "[[Copper]]\n| {{nts|401}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "List of thermal conductivities",
+     "revision": 1391462148,
+     "primary": {
+      "text": "Thermal Conductivity of common Materials and Gases, www.engineeringtoolbox.com",
+      "url": "http://www.engineeringtoolbox.com/thermal-conductivity-d_429.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     16.64
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      16.64
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|16.64|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox copper",
+     "revision": 1379401703,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabe",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     9.219
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 9.218996060025667"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabe",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     151.4
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 151.394"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabe",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     49.8
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 49.843"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabe",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.577
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.577431"
+   }
+  ]
+ },
+ {
+  "id": "gold",
+  "name": "Gold",
+  "formula": "Au",
+  "family": "Metal",
+  "blurb": "Soft, dense and doesn't tarnish.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaadd",
+   "cell": [
+    [
+     4.0786,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.0786,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.0786
+    ]
+   ],
+   "atoms": [
+    [
+     "Au",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Au",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Au",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Au",
+     0.5,
+     0.5,
+     0.0
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     4.0786
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      407.86
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;407.86&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox gold",
+     "revision": 1384103886,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     77.2
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      77.2
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Gold]]\n| {{cvt|77.2|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Gold material property data, MatWeb",
+      "url": "http://www.matweb.com/search/DataSheet.aspx?MatGUID=d2a2119a08904a0fa706e9408cddb88e"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     315.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "near room temperature",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      315.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "[[Gold]]\n| {{Nts|315}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "List of thermal conductivities",
+     "revision": 1391462148,
+     "primary": {
+      "text": "Thermal Conductivity of common Materials and Gases, www.engineeringtoolbox.com",
+      "url": "http://www.engineeringtoolbox.com/thermal-conductivity-d_429.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     14.13
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      14.13
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|14.13|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox gold",
+     "revision": 1384103886,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaadd",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     18.026
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 18.02564920807207"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaadd",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     134.2
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 134.195"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaadd",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.171
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.171289"
+   }
+  ]
+ },
+ {
+  "id": "silver",
+  "name": "Silver",
+  "formula": "Ag",
+  "family": "Metal",
+  "blurb": "The best heat conductor among pure metals.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaaeu",
+   "cell": [
+    [
+     4.086,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.086,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.086
+    ]
+   ],
+   "atoms": [
+    [
+     "Ag",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Ag",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Ag",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Ag",
+     0.5,
+     0.5,
+     0.0
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     4.086
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      408.6
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;408.60&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox silver",
+     "revision": 1379452657,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     429.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "near room temperature",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      429.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "[[Silver]]\n| {{Nts|429}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "List of thermal conductivities",
+     "revision": 1391462148,
+     "primary": {
+      "text": "HyperPhysics, most from Young, Hugh D., University Physics, 7th Ed., Addison Wesley, 1992. Table 15-5. (most data should be at 293 K (20 °C; 68 °F))"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     18.92
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      18.92
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|18.92|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox silver",
+     "revision": 1379452657,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaeu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     10.363
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 10.362566650857447"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaeu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     87.7
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 87.692"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaeu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     13.2
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 13.21"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaeu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.104
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.104356"
+   }
+  ]
+ },
+ {
+  "id": "nickel",
+  "name": "Nickel",
+  "formula": "Ni",
+  "family": "Metal",
+  "blurb": "Tough, magnetic, and half of shape-memory metal.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaaax",
+   "cell": [
+    [
+     3.5241,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     3.5241,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.5241
+    ]
+   ],
+   "atoms": [
+    [
+     "Ni",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Ni",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Ni",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Ni",
+     0.5,
+     0.5,
+     0.0
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.5241
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      352.41
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;352.41&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox nickel",
+     "revision": 1282815304,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     200.0
+    ],
+    "unit": "GPa",
+    "conditions": "commercial grade",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      200.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Nickel]] (<sub>28</sub>Ni), commercial\n| {{cvt|200|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Lide, CRC Handbook of Chemistry and Physics, CRC Press, 1999"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     12.83
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      12.83
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|12.83|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox nickel",
+     "revision": 1282815304,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaax",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     9.289
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 9.289219866096774"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaax",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     173.8
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 173.808"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaax",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     91.6
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 91.592"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaax",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.475
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.475146"
+   }
+  ]
+ },
+ {
+  "id": "platinum",
+  "name": "Platinum",
+  "formula": "Pt",
+  "family": "Metal",
+  "blurb": "Dense and stubborn. Speeds up reactions without being used up.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaaew",
+   "cell": [
+    [
+     3.9236,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     3.9236,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.9236
+    ]
+   ],
+   "atoms": [
+    [
+     "Pt",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Pt",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Pt",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Pt",
+     0.5,
+     0.5,
+     0.0
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.9236
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      392.36
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;392.36&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox platinum",
+     "revision": 1380857723,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     8.93
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      8.93
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|8.93|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox platinum",
+     "revision": 1380857723,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaew",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     21.135
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 21.134925773252462"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaew",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     248.0
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 248.014"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaew",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     49.5
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 49.52"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaew",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.943
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.943150"
+   }
+  ]
+ },
+ {
+  "id": "iron",
+  "name": "Iron",
+  "formula": "Fe",
+  "family": "Metal",
+  "blurb": "The base of all steel. This is the room-temperature form.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 229,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaaan",
+   "cell": [
+    [
+     2.8665,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     2.8665,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     2.8665
+    ]
+   ],
+   "atoms": [
+    [
+     "Fe",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Fe",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     2.8665
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      286.65
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;286.65&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox iron",
+     "revision": 1385643747,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     12.07
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      12.07
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|12.07|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox iron",
+     "revision": 1385643747,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaan",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     7.903
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 7.902858241785766"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaan",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     207.1
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 207.093"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaan",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     67.6
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 67.563"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaaan",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     2.863
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 2.863035"
+   }
+  ]
+ },
+ {
+  "id": "tungsten",
+  "name": "Tungsten",
+  "formula": "W",
+  "family": "Metal",
+  "blurb": "The highest melting point of any metal.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 229,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaadn",
+   "cell": [
+    [
+     3.1652,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     3.1652,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.1652
+    ]
+   ],
+   "atoms": [
+    [
+     "W",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "W",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.1652
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      316.52
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constant=''a''&nbsp;=&nbsp;316.52&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox tungsten",
+     "revision": 1391548361,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "expansion",
+    "label": "Thermal expansion",
+    "value": [
+     4.42
+    ],
+    "unit": "10⁻⁶/K",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      4.42
+     ],
+     "unit": "10⁻⁶/K"
+    },
+    "quote": "{{val|4.42|e=−6}}/K (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox tungsten",
+     "revision": 1391548361,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaadn",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     19.161
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 19.160711346464403"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaadn",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     302.3
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 302.264"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaadn",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     148.2
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 148.152"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaadn",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.17
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.170316"
+   }
+  ]
+ },
+ {
+  "id": "titanium",
+  "name": "Titanium",
+  "formula": "Ti",
+  "family": "Metal",
+  "blurb": "Strong for its weight. Aircraft, implants, bike frames.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 194,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaabu",
+   "cell": [
+    [
+     2.9505,
+     0.0,
+     0.0
+    ],
+    [
+     -1.47525,
+     2.55521,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.6833
+    ]
+   ],
+   "atoms": [
+    [
+     "Ti",
+     0.33333,
+     0.66667,
+     0.25
+    ],
+    [
+     "Ti",
+     0.66667,
+     0.33333,
+     0.75
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     2.9505
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      295.05
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constants=''a''&nbsp;=&nbsp;295.05&nbsp;pm<br />''c''&nbsp;=&nbsp;468.33&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox titanium",
+     "revision": 1333869186,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "c",
+    "label": "Lattice constant c",
+    "value": [
+     4.6833
+    ],
+    "unit": "Å",
+    "conditions": "20 °C",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      468.33
+     ],
+     "unit": "pm"
+    },
+    "quote": "lattice constants=''a''&nbsp;=&nbsp;295.05&nbsp;pm<br />''c''&nbsp;=&nbsp;468.33&nbsp;pm (at&nbsp;20&nbsp;°C)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Template:Infobox titanium",
+     "revision": 1333869186,
+     "primary": {
+      "text": "Arblaster, Selected Values of the Crystallographic Properties of Elements, ASM International, 2018"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     116.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      116.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Titanium]] (<sub>22</sub>Ti)\n| {{cvt|116|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Titanium, Ti, MatWeb",
+      "url": "http://www.matweb.com/search/datasheet.aspx?MatGUID=66a15d609a3f4c829cb6ad08f0dafc01"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     4.589
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 4.589376699745234"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     112.9
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 112.944"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     48.3
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 48.257"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     2.936
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 2.935732"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaabu",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     4.641
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 4.640856"
+   }
+  ]
+ },
+ {
+  "id": "nitinol",
+  "name": "Nitinol (NiTi)",
+  "formula": "TiNi",
+  "family": "Metal",
+  "blurb": "Bends, then springs back to shape when warmed. Shown in its warm form.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 221,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaaavz",
+   "cell": [
+    [
+     2.98807,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     2.98807,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     2.98807
+    ]
+   ],
+   "atoms": [
+    [
+     "Ti",
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     "Ni",
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "note": "The temperature where Nitinol changes shape depends on tiny changes in the mix, so no single value is given.",
+  "props": [
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaavz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     6.632
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 6.632455209649653"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaavz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     154.9
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 154.95"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaavz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     2.988
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 2.988066"
+   }
+  ]
+ },
+ {
+  "id": "salt",
+  "name": "Table salt",
+  "formula": "NaCl",
+  "family": "Ceramic",
+  "blurb": "Sodium and chlorine taking turns on a grid.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaabhvi",
+   "cell": [
+    [
+     5.58813,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     5.58813,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     5.58813
+    ]
+   ],
+   "atoms": [
+    [
+     "Na",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Cl",
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "Na",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Cl",
+     0.0,
+     0.5,
+     0.0
+    ],
+    [
+     "Na",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Cl",
+     0.5,
+     0.0,
+     0.0
+    ],
+    [
+     "Na",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "Cl",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     2.17
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2.17
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "Density = 2.17 g/cm<sup>3</sup><ref name=crc/>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Sodium chloride",
+     "revision": 1386764108,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics (Haynes 4.89)"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "melt",
+    "label": "Melting point",
+    "value": [
+     800.7
+    ],
+    "unit": "°C",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      800.7
+     ],
+     "unit": "°C"
+    },
+    "quote": "MeltingPtC = 800.7",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Sodium chloride",
+     "revision": 1386764108,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics (Haynes 4.89)"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaabhvi",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     2.225
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 2.224545046937431"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaabhvi",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     23.8
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 23.77"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaabhvi",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     14.3
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 14.298"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaabhvi",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     5.588
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 5.588126"
+   }
+  ]
+ },
+ {
+  "id": "magnesia",
+  "name": "Magnesium oxide",
+  "formula": "MgO",
+  "family": "Ceramic",
+  "blurb": "A furnace-lining ceramic with the same layout as salt.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaabwr",
+   "cell": [
+    [
+     4.212,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.212,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.212
+    ]
+   ],
+   "atoms": [
+    [
+     "Mg",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "O",
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "Mg",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "O",
+     0.0,
+     0.5,
+     0.0
+    ],
+    [
+     "Mg",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "O",
+     0.5,
+     0.0,
+     0.0
+    ],
+    [
+     "Mg",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "O",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     4.212
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      4.212
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Magnesium oxide|MgO]] || 4.212",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Substrates, Spi Supplies",
+      "url": "http://www.2spi.com/category/substrates/"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     3.6
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3.6
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "Density = 3.6 g/cm<sup>3</sup><ref name=\"CRCPress-2011a\"/>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Magnesium oxide",
+     "revision": 1389725693,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics, edition 92, p. 4.74"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "melt",
+    "label": "Melting point",
+    "value": [
+     2852.0
+    ],
+    "unit": "°C",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2852.0
+     ],
+     "unit": "°C"
+    },
+    "quote": "MeltingPtC = 2852",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Magnesium oxide",
+     "revision": 1389725693,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics, edition 92, p. 4.74"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     45.0,
+     60.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      45.0,
+      60.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "ThermalConductivity = 45–60&nbsp;W·m<sup>−1</sup>·K<sup>−1</sup>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Magnesium oxide",
+     "revision": 1389725693,
+     "primary": {
+      "text": "Application of magnesium compounds to insulating heat-conductive fillers. konoshima.co.jp"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabwr",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     3.629
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 3.6289033870223943"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabwr",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     151.4
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 151.45"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabwr",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     118.8
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 118.82"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabwr",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.194
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.194003"
+   }
+  ]
+ },
+ {
+  "id": "sic",
+  "name": "Silicon carbide (3C)",
+  "formula": "SiC",
+  "family": "Ceramic",
+  "blurb": "Diamond's layout with silicon in half the seats. Used in brakes and power chips.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 216,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaalyc",
+   "cell": [
+    [
+     4.35399,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.35399,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.35399
+    ]
+   ],
+   "atoms": [
+    [
+     "Si",
+     0.75,
+     0.25,
+     0.75
+    ],
+    [
+     "C",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Si",
+     0.75,
+     0.75,
+     0.25
+    ],
+    [
+     "C",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "Si",
+     0.25,
+     0.25,
+     0.25
+    ],
+    [
+     "C",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "Si",
+     0.25,
+     0.75,
+     0.75
+    ],
+    [
+     "C",
+     0.5,
+     0.5,
+     0.0
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     320.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      320.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "</ref> for temp. dependence)\n| 320",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Silicon carbide",
+     "revision": 1390264184,
+     "primary": {
+      "text": "Silicon Carbide. Thermal properties, Ioffe Institute Semiconductors Database",
+      "url": "http://www.ioffe.rssi.ru/SVA/NSM/Semicond/SiC/thermal.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaalyc",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     3.227
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 3.2266291385651007"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaalyc",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     212.7
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 212.682"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaalyc",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     187.2
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 187.246"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaalyc",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.354
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.353993"
+   }
+  ]
+ },
+ {
+  "id": "hbn",
+  "name": "Boron nitride (hexagonal)",
+  "formula": "BN",
+  "family": "2D material",
+  "blurb": "White graphite: slippery layers of boron and nitrogen.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 194,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaablw",
+   "cell": [
+    [
+     2.51243,
+     0.0,
+     0.0
+    ],
+    [
+     -1.25621,
+     2.17583,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     7.70726
+    ]
+   ],
+   "atoms": [
+    [
+     "B",
+     0.33333,
+     0.66667,
+     0.25
+    ],
+    [
+     "B",
+     0.66667,
+     0.33333,
+     0.75
+    ],
+    [
+     "N",
+     0.33333,
+     0.66667,
+     0.75
+    ],
+    [
+     "N",
+     0.66667,
+     0.33333,
+     0.25
+    ]
+   ]
+  },
+  "note": "The gap between layers comes from a calculation. For graphite the same dataset gives 3.90 Å where the measured gap is 3.35 Å, so expect this one to be too wide as well.",
+  "props": [
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaablw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     1.956
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 1.9562409514879866"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaablw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     2.512
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 2.512428"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaablw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     7.707
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 7.707265"
+   }
+  ]
+ },
+ {
+  "id": "cbn",
+  "name": "Boron nitride (cubic)",
+  "formula": "BN",
+  "family": "Ceramic",
+  "blurb": "The runner-up to diamond, used to cut steel.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 216,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaclb",
+   "cell": [
+    [
+     3.615,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     3.615,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.615
+    ]
+   ],
+   "atoms": [
+    [
+     "B",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "N",
+     0.25,
+     0.25,
+     0.75
+    ],
+    [
+     "B",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "N",
+     0.25,
+     0.75,
+     0.25
+    ],
+    [
+     "B",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "N",
+     0.75,
+     0.25,
+     0.25
+    ],
+    [
+     "B",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "N",
+     0.75,
+     0.75,
+     0.75
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.615
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3.615
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Boron nitride|BN]]|| 3.6150",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Lattice Constants, Argon National Labs (Advanced Photon Source)",
+      "url": "http://7id.xray.aps.anl.gov/calculators/crystal_lattice_parameters.html"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     3.45
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3.45
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "! Density (g/cm<sup>3</sup>)\n| 2.28\n| ~2.1\n| 3.45",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Boron nitride",
+     "revision": 1392538781,
+     "primary": {
+      "text": "Leichtfried, G., Landolt-Börnstein – Group VIII Advanced Materials and Technologies: Powder Metallurgy Data. Refractory, Hard and Intermetallic Materials, Springer, 2002",
+      "doi": "10.1007/b83029"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "bulk",
+    "label": "Bulk modulus",
+    "value": [
+     400.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      400.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "! [[Bulk modulus]] (GPa)\n| 100\n| 36.5\n| 400",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Boron nitride",
+     "revision": 1392538781,
+     "primary": {
+      "text": "Leichtfried, G., Landolt-Börnstein – Group VIII Advanced Materials and Technologies: Powder Metallurgy Data. Refractory, Hard and Intermetallic Materials, Springer, 2002",
+      "doi": "10.1007/b83029"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     740.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      740.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "[[Boron nitride#Structure|Cubic boron nitride]]\n| {{nts|740}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "List of thermal conductivities",
+     "revision": 1391462148,
+     "primary": {
+      "text": "Leichtfried, G.; et al. (2002). \"13.5 Properties of diamond and cubic boron nitride\". In P. Beiss; et al. (eds.). Landolt-Börnstein – Group VIII Advanced Materials and Technologies: Powder Metallurgy Data. Refractory, Ha"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaclb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     3.458
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 3.457693566963468"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaclb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     373.6
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 373.617"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaclb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     379.4
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 379.418"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaclb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.626
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.626002"
+   }
+  ]
+ },
+ {
+  "id": "gaas",
+  "name": "Gallium arsenide",
+  "formula": "GaAs",
+  "family": "Semiconductor",
+  "blurb": "A fast semiconductor used in lasers and phone radios.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 216,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaadtm",
+   "cell": [
+    [
+     5.653,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     5.653,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     5.653
+    ]
+   ],
+   "atoms": [
+    [
+     "Ga",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "As",
+     0.25,
+     0.75,
+     0.75
+    ],
+    [
+     "Ga",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "As",
+     0.25,
+     0.25,
+     0.25
+    ],
+    [
+     "Ga",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "As",
+     0.75,
+     0.75,
+     0.25
+    ],
+    [
+     "Ga",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "As",
+     0.75,
+     0.25,
+     0.75
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     5.653
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      5.653
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Gallium arsenide|GaAs]] || 5.653",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Semiconductor NSM",
+      "url": "http://www.ioffe.rssi.ru/SVA/NSM/Semicond/"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     5.3176
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      5.3176
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "Density = 5.3176 g/cm<sup>3</sup><ref name=crc/>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Gallium arsenide",
+     "revision": 1392066399,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics (Haynes p. 4.64)"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "melt",
+    "label": "Melting point",
+    "value": [
+     1238.0
+    ],
+    "unit": "°C",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      1238.0
+     ],
+     "unit": "°C"
+    },
+    "quote": "MeltingPtC = 1238",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Gallium arsenide",
+     "revision": 1392066399,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics (Haynes p. 4.64)"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     56.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      0.56
+     ],
+     "unit": "W/(cm·K)"
+    },
+    "quote": "ThermalConductivity = 0.56 W/(cm·K) (at 300 K)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Gallium arsenide",
+     "revision": 1392066399,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics (Haynes p. 12.81)"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadtm",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     5.053
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 5.053200369484521"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadtm",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     60.7
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 60.742"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadtm",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     40.7
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 40.715"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadtm",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     5.75
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 5.750182"
+   }
+  ]
+ },
+ {
+  "id": "gan",
+  "name": "Gallium nitride",
+  "formula": "GaN",
+  "family": "Semiconductor",
+  "blurb": "The crystal behind blue LEDs and small phone chargers.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 186,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaabey",
+   "cell": [
+    [
+     3.189,
+     0.0,
+     0.0
+    ],
+    [
+     -1.5945,
+     2.76176,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     5.185
+    ]
+   ],
+   "atoms": [
+    [
+     "Ga",
+     0.66667,
+     0.33333,
+     0.49908
+    ],
+    [
+     "Ga",
+     0.33333,
+     0.66667,
+     0.99908
+    ],
+    [
+     "N",
+     0.66667,
+     0.33333,
+     0.87592
+    ],
+    [
+     "N",
+     0.33333,
+     0.66667,
+     0.37592
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.189
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3.189
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Gallium nitride|GaN]]|| ''a'' = 3.189<br />''c'' = 5.185",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Semiconductor NSM",
+      "url": "http://www.ioffe.rssi.ru/SVA/NSM/Semicond/"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "c",
+    "label": "Lattice constant c",
+    "value": [
+     5.185
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      5.185
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Gallium nitride|GaN]]|| ''a'' = 3.189<br />''c'' = 5.185",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Semiconductor NSM",
+      "url": "http://www.ioffe.rssi.ru/SVA/NSM/Semicond/"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     6.1
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      6.1
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "Density = 6.1&nbsp;g/cm<sup>3</sup><ref name=b92>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Gallium nitride",
+     "revision": 1393165106,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics, edition 92, p. 4.64"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     130.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      1.3
+     ],
+     "unit": "W/(cm·K)"
+    },
+    "quote": "ThermalConductivity = 1.3&nbsp;W/(cm·K) (300&nbsp;K)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Gallium nitride",
+     "revision": 1393165106,
+     "primary": {
+      "text": "Mion, Christian (2005).  \"Investigation of the Thermal Properties of Gallium Nitride Using the Three Omega Technique\", Thesis, North Carolina State University."
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabey",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     6.081
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 6.080976828616325"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabey",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     172.1
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 172.144"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabey",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     104.9
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 104.855"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabey",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.189
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.188930"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabey",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     5.192
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 5.192357"
+   }
+  ]
+ },
+ {
+  "id": "zno",
+  "name": "Zinc oxide",
+  "formula": "ZnO",
+  "family": "Semiconductor",
+  "blurb": "Sunscreen powder that is also a semiconductor.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 186,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaadeb",
+   "cell": [
+    [
+     3.25,
+     0.0,
+     0.0
+    ],
+    [
+     -1.625,
+     2.81458,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     5.2
+    ]
+   ],
+   "atoms": [
+    [
+     "Zn",
+     0.66667,
+     0.33333,
+     0.50059
+    ],
+    [
+     "Zn",
+     0.33333,
+     0.66667,
+     0.00059
+    ],
+    [
+     "O",
+     0.66667,
+     0.33333,
+     0.87972
+    ],
+    [
+     "O",
+     0.33333,
+     0.66667,
+     0.37972
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     3.25
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      3.25
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Zinc oxide|ZnO]]|| ''a'' = 3.25<br />''c'' = 5.2",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Hadis Morkoç and Ümit Özgur, Zinc Oxide: Fundamentals, Materials and Device Technology, WILEY-VCH Verlag GmbH & Co., 2009"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "c",
+    "label": "Lattice constant c",
+    "value": [
+     5.2
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      5.2
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Zinc oxide|ZnO]]|| ''a'' = 3.25<br />''c'' = 5.2",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Hadis Morkoç and Ümit Özgur, Zinc Oxide: Fundamentals, Materials and Device Technology, WILEY-VCH Verlag GmbH & Co., 2009"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     5.6
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      5.6
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "Density = 5.6 g/cm<sup>3</sup><ref name=h1/>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Zinc oxide",
+     "revision": 1393340241,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics (Haynes pp. 4.95, 12.80)"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "hardness",
+    "label": "Mohs hardness",
+    "value": [
+     4.5
+    ],
+    "unit": "",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      4.5
+     ],
+     "unit": ""
+    },
+    "quote": "hardness of 4.5 on the [[Mohs scale]]",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Zinc oxide",
+     "revision": 1393340241,
+     "primary": {
+      "text": "Battez AH, CuO, ZrO2 and ZnO nanoparticles as antiwear additive in oil lubricants, Wear, 2008",
+      "doi": "10.1016/j.wear.2007.11.013"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadeb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     5.704
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 5.7042178148357205"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadeb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     128.2
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 128.167"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadeb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     42.9
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 42.921"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadeb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.237
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.237351"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadeb",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     5.222
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 5.222061"
+   }
+  ]
+ },
+ {
+  "id": "alumina",
+  "name": "Alumina (corundum)",
+  "formula": "Al2O3",
+  "family": "Ceramic",
+  "blurb": "The ceramic in spark plugs. Add a trace of chromium and it's ruby.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 167,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaabrz",
+   "cell": [
+    [
+     4.80503,
+     0.0,
+     0.0
+    ],
+    [
+     -2.40251,
+     4.16128,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.11625
+    ]
+   ],
+   "atoms": [
+    [
+     "Al",
+     0.33333,
+     0.66667,
+     0.81457
+    ],
+    [
+     "Al",
+     0.66667,
+     0.33333,
+     0.68543
+    ],
+    [
+     "Al",
+     0.0,
+     0.0,
+     0.6479
+    ],
+    [
+     "Al",
+     0.33333,
+     0.66667,
+     0.51876
+    ],
+    [
+     "O",
+     0.36052,
+     0.33333,
+     0.58333
+    ],
+    [
+     "O",
+     0.69385,
+     0.69385,
+     0.75
+    ],
+    [
+     "O",
+     0.97281,
+     0.63948,
+     0.58333
+    ],
+    [
+     "O",
+     0.66667,
+     0.02719,
+     0.58333
+    ],
+    [
+     "O",
+     0.0,
+     0.30615,
+     0.75
+    ],
+    [
+     "O",
+     0.30615,
+     0.0,
+     0.75
+    ],
+    [
+     "Al",
+     0.0,
+     0.0,
+     0.1479
+    ],
+    [
+     "Al",
+     0.33333,
+     0.66667,
+     0.01876
+    ],
+    [
+     "Al",
+     0.66667,
+     0.33333,
+     0.98124
+    ],
+    [
+     "Al",
+     0.0,
+     0.0,
+     0.8521
+    ],
+    [
+     "O",
+     0.02719,
+     0.66667,
+     0.91667
+    ],
+    [
+     "O",
+     0.36052,
+     0.02719,
+     0.08333
+    ],
+    [
+     "O",
+     0.63948,
+     0.97281,
+     0.91667
+    ],
+    [
+     "O",
+     0.33333,
+     0.36052,
+     0.91667
+    ],
+    [
+     "O",
+     0.66667,
+     0.63948,
+     0.08333
+    ],
+    [
+     "O",
+     0.97281,
+     0.33333,
+     0.08333
+    ],
+    [
+     "Al",
+     0.66667,
+     0.33333,
+     0.48124
+    ],
+    [
+     "Al",
+     0.0,
+     0.0,
+     0.3521
+    ],
+    [
+     "Al",
+     0.33333,
+     0.66667,
+     0.31457
+    ],
+    [
+     "Al",
+     0.66667,
+     0.33333,
+     0.18543
+    ],
+    [
+     "O",
+     0.69385,
+     0.0,
+     0.25
+    ],
+    [
+     "O",
+     0.02719,
+     0.36052,
+     0.41667
+    ],
+    [
+     "O",
+     0.30615,
+     0.30615,
+     0.25
+    ],
+    [
+     "O",
+     0.0,
+     0.69385,
+     0.25
+    ],
+    [
+     "O",
+     0.33333,
+     0.97281,
+     0.41667
+    ],
+    [
+     "O",
+     0.63948,
+     0.66667,
+     0.41667
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "melt",
+    "label": "Melting point",
+    "value": [
+     2072.0
+    ],
+    "unit": "°C",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2072.0
+     ],
+     "unit": "°C"
+    },
+    "quote": "MeltingPtC = 2072",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Aluminium oxide",
+     "revision": 1386192856,
+     "primary": {
+      "text": "Patnaik, P., Handbook of Inorganic Chemicals, McGraw-Hill, 2002"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     30.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      30.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "[[Aluminium oxide]]\n| {{nts|30}}",
+    "source": {
+     "via": "Wikipedia",
+     "page": "List of thermal conductivities",
+     "revision": 1391462148,
+     "primary": {
+      "text": "Material Properties Data: Alumina (Aluminium Oxide). Makeitfrom.com. Retrieved on 2013-04-17."
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "hardness",
+    "label": "Mohs hardness",
+    "value": [
+     9.0
+    ],
+    "unit": "",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      9.0
+     ],
+     "unit": ""
+    },
+    "quote": "| mohs        = 9 (defining mineral)",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Corundum",
+     "revision": 1390264576,
+     "primary": {
+      "text": "Mohs' scale of hardness, Mineralogical Society of America",
+      "url": "http://www.minsocam.org/msa/collectors_corner/article/mohs.htm"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabrz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     3.873
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 3.8734991245808144"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabrz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     231.0
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 231.003"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabrz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     128.6
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 128.563"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabrz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.805
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.805027"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaabrz",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     13.116
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 13.116253"
+   }
+  ]
+ },
+ {
+  "id": "rutile",
+  "name": "Titanium dioxide (rutile)",
+  "formula": "TiO2",
+  "family": "Ceramic",
+  "blurb": "The white in white paint.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 136,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaadyf",
+   "cell": [
+    [
+     4.59984,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.59984,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     2.95921
+    ]
+   ],
+   "atoms": [
+    [
+     "Ti",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "Ti",
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "O",
+     0.69568,
+     0.69568,
+     0.5
+    ],
+    [
+     "O",
+     0.80432,
+     0.19568,
+     0.0
+    ],
+    [
+     "O",
+     0.19568,
+     0.80432,
+     0.0
+    ],
+    [
+     "O",
+     0.30432,
+     0.30432,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadyf",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     4.236
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 4.236221760308243"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadyf",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     208.5
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 208.538"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadyf",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     107.4
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 107.377"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadyf",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.6
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.599837"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaadyf",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     2.959
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 2.959214"
+   }
+  ]
+ },
+ {
+  "id": "tic",
+  "name": "Titanium carbide",
+  "formula": "TiC",
+  "family": "Ceramic",
+  "blurb": "A very hard coating for cutting tools.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaaayh",
+   "cell": [
+    [
+     4.328,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     4.328,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     4.328
+    ]
+   ],
+   "atoms": [
+    [
+     "Ti",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "C",
+     0.0,
+     0.0,
+     0.5
+    ],
+    [
+     "Ti",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "C",
+     0.0,
+     0.5,
+     0.0
+    ],
+    [
+     "Ti",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "C",
+     0.5,
+     0.0,
+     0.0
+    ],
+    [
+     "Ti",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "C",
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     4.328
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      4.328
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Titanium carbide|TiC]]||4.328",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Toth, Transition Metal Carbides and Nitrides, Academic Press, 1967"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     400.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      400.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "of approximately 400 GPa and a shear modulus of 188 GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Titanium carbide",
+     "revision": 1375347340,
+     "primary": {
+      "text": "Chang, Low-Temperature Elastic Properties of ZrC and TiC, Journal of Applied Physics, 1966",
+      "doi": "10.1063/1.1707923"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "shear",
+    "label": "Shear modulus",
+    "value": [
+     188.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      188.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "of approximately 400 GPa and a shear modulus of 188 GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Titanium carbide",
+     "revision": 1375347340,
+     "primary": {
+      "text": "Chang, Low-Temperature Elastic Properties of ZrC and TiC, Journal of Applied Physics, 1966",
+      "doi": "10.1063/1.1707923"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaayh",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     4.894
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 4.894158008766744"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaayh",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     251.5
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 251.478"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaayh",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     172.4
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 172.363"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaayh",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     4.331
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 4.331438"
+   }
+  ]
+ },
+ {
+  "id": "wc",
+  "name": "Tungsten carbide",
+  "formula": "WC",
+  "family": "Ceramic",
+  "blurb": "The grey tip on masonry drill bits.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 187,
+   "cellFrom": "measured",
+   "mp": "mp-aaaaacuw",
+   "cell": [
+    [
+     2.906,
+     0.0,
+     0.0
+    ],
+    [
+     -1.453,
+     2.51667,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     2.837
+    ]
+   ],
+   "atoms": [
+    [
+     "W",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "C",
+     0.66667,
+     0.33333,
+     0.5
+    ]
+   ]
+  },
+  "props": [
+   {
+    "key": "a",
+    "label": "Lattice constant a",
+    "value": [
+     2.906
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2.906
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Tungsten carbide|WC]]||''a'' = 2.906<br />''c'' = 2.837",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Toth, Transition Metal Carbides and Nitrides, Academic Press, 1967"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "c",
+    "label": "Lattice constant c",
+    "value": [
+     2.837
+    ],
+    "unit": "Å",
+    "conditions": "300 K",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2.837
+     ],
+     "unit": "Å"
+    },
+    "quote": "[[Tungsten carbide|WC]]||''a'' = 2.906<br />''c'' = 2.837",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Lattice constant",
+     "revision": 1379982180,
+     "primary": {
+      "text": "Toth, Transition Metal Carbides and Nitrides, Academic Press, 1967"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     15.6
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      15.6
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "Density = 15.6 g/cm<sup>3</sup>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Tungsten carbide",
+     "revision": 1390264434,
+     "primary": {
+      "text": "Tungsten carbide, Institut für Arbeitsschutz der Deutschen Gesetzlichen Unfallversicherung",
+      "url": "https://gestis-database.dguv.de/data?name=491085"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     600.0,
+     686.0
+    ],
+    "unit": "GPa",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      600.0,
+      686.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "|[[Tungsten carbide]] (WC)\n| {{cvt|600|-|686|GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Young's modulus",
+     "revision": 1388547044,
+     "primary": {
+      "text": "Tungsten Carbide - An Overview, AZO Materials, 2002",
+      "url": "https://www.azom.com/properties.aspx?ArticleID=1203"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "melt",
+    "label": "Melting point",
+    "value": [
+     2785.0,
+     2830.0
+    ],
+    "unit": "°C",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      2785.0,
+      2830.0
+     ],
+     "unit": "°C"
+    },
+    "quote": "MeltingPtC = 2785–2830",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Tungsten carbide",
+     "revision": 1390264434,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics, edition 92, p. 4.96"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "thermal",
+    "label": "Thermal conductivity",
+    "value": [
+     110.0
+    ],
+    "unit": "W/(m·K)",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      110.0
+     ],
+     "unit": "W/(m·K)"
+    },
+    "quote": "ThermalConductivity =110 W/(m·K)<ref name=\"Blau-2003\"/>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Tungsten carbide",
+     "revision": 1390264434,
+     "primary": {
+      "text": "Blau, Wear of Materials, Elsevier, 2003",
+      "url": "https://books.google.com/books?id=2FO5T8u0oQUC&pg=PA1345"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaacuw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     15.547
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 15.547461108133996"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaacuw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     380.2
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 380.208"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaacuw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     263.2
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 263.151"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaacuw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     2.917
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 2.916594"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaacuw",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     2.839
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 2.839436"
+   }
+  ]
+ },
+ {
+  "id": "mos2",
+  "name": "Molybdenum disulfide",
+  "formula": "MoS2",
+  "family": "2D material",
+  "blurb": "A dry lubricant that peels into three-atom-thick sheets.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 194,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaaeeh",
+   "cell": [
+    [
+     3.19224,
+     0.0,
+     0.0
+    ],
+    [
+     -1.59612,
+     2.76456,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     13.37829
+    ]
+   ],
+   "atoms": [
+    [
+     "Mo",
+     0.66667,
+     0.33333,
+     0.25
+    ],
+    [
+     "Mo",
+     0.33333,
+     0.66667,
+     0.75
+    ],
+    [
+     "S",
+     0.66667,
+     0.33333,
+     0.63308
+    ],
+    [
+     "S",
+     0.33333,
+     0.66667,
+     0.36692
+    ],
+    [
+     "S",
+     0.66667,
+     0.33333,
+     0.86692
+    ],
+    [
+     "S",
+     0.33333,
+     0.66667,
+     0.13308
+    ]
+   ]
+  },
+  "note": "The gap between layers comes from a calculation. For graphite the same dataset gives 3.90 Å where the measured gap is 3.35 Å, so expect this one to be too wide as well.",
+  "props": [
+   {
+    "key": "density",
+    "label": "Density",
+    "value": [
+     5.06
+    ],
+    "unit": "g/cm³",
+    "conditions": "",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      5.06
+     ],
+     "unit": "g/cm³"
+    },
+    "quote": "Density = 5.06 g/cm<sup>3</sup><ref name=b92>",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Molybdenum disulfide",
+     "revision": 1385911021,
+     "primary": {
+      "text": "CRC Handbook of Chemistry and Physics, edition 92, p. 4.76"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     270.0
+    ],
+    "unit": "GPa",
+    "conditions": "single layer",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      270.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "The Young's modulus of monolayer flakes was 270 GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Molybdenum disulfide",
+     "revision": 1385911021,
+     "primary": {
+      "text": "Bertolazzi, Stretching and Breaking of Ultrathin MoS2, ACS Nano, 2011",
+      "doi": "10.1021/nn203879f"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "key": "young",
+    "label": "Young's modulus (stiffness)",
+    "value": [
+     330.0
+    ],
+    "unit": "GPa",
+    "conditions": "thicker flakes",
+    "origin": "measured",
+    "printed": {
+     "value": [
+      330.0
+     ],
+     "unit": "GPa"
+    },
+    "quote": "with a Young's modulus of 330 GPa",
+    "source": {
+     "via": "Wikipedia",
+     "page": "Molybdenum disulfide",
+     "revision": 1385911021,
+     "primary": {
+      "text": "Castellanos-Gomez, Elastic Properties of Freely Suspended MoS2 Nanosheets, Advanced Materials, 2012",
+      "doi": "10.1002/adma.201103965"
+     }
+    },
+    "aiReview": null
+   },
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaeeh",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     4.503
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 4.502639500359555"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaeeh",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.192
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.192238"
+   },
+   {
+    "label": "Lattice constant c",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaeeh",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "c",
+    "value": [
+     13.378
+    ],
+    "unit": "Å",
+    "quote": "standard cell c = 13.378294"
+   }
+  ]
+ },
+ {
+  "id": "sto",
+  "name": "Strontium titanate",
+  "formula": "SrTiO3",
+  "family": "Ceramic",
+  "blurb": "A textbook perovskite, and a base for growing other crystals.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 221,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaahtd",
+   "cell": [
+    [
+     3.9127,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     3.9127,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     3.9127
+    ]
+   ],
+   "atoms": [
+    [
+     "Sr",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "Ti",
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     "O",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "O",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "O",
+     0.0,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "note": "Our sources disagree on the measured cell size: 3.988 Å in one table, 3.905 Å in another article that cites nothing. The calculation gives 3.913 Å, so the drawing uses that until it's settled.",
+  "props": [
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaahtd",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     5.087
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 5.08651173086108"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaahtd",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     170.9
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 170.929"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaahtd",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     108.5
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 108.497"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaahtd",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     3.913
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 3.912701"
+   }
+  ]
+ },
+ {
+  "id": "fluorite",
+  "name": "Calcium fluoride",
+  "formula": "CaF2",
+  "family": "Ceramic",
+  "blurb": "Fluorite: the mineral that gave fluorescence its name.",
+  "structure": {
+   "kind": "crystal",
+   "spacegroup": 225,
+   "cellFrom": "calculated",
+   "mp": "mp-aaaaaebl",
+   "cell": [
+    [
+     5.51605,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     5.51605,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     5.51605
+    ]
+   ],
+   "atoms": [
+    [
+     "Ca",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "F",
+     0.25,
+     0.75,
+     0.25
+    ],
+    [
+     "F",
+     0.25,
+     0.75,
+     0.75
+    ],
+    [
+     "Ca",
+     0.0,
+     0.5,
+     0.5
+    ],
+    [
+     "F",
+     0.25,
+     0.25,
+     0.75
+    ],
+    [
+     "F",
+     0.25,
+     0.25,
+     0.25
+    ],
+    [
+     "Ca",
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     "F",
+     0.75,
+     0.75,
+     0.75
+    ],
+    [
+     "F",
+     0.75,
+     0.75,
+     0.25
+    ],
+    [
+     "Ca",
+     0.5,
+     0.5,
+     0.0
+    ],
+    [
+     "F",
+     0.75,
+     0.25,
+     0.25
+    ],
+    [
+     "F",
+     0.75,
+     0.25,
+     0.75
+    ]
+   ]
+  },
+  "props": [
+   {
+    "label": "Density",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaebl",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "density",
+    "value": [
+     3.09
+    ],
+    "unit": "g/cm³",
+    "quote": "density = 3.0898327035512185"
+   },
+   {
+    "label": "Bulk modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaebl",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "bulk",
+    "value": [
+     80.2
+    ],
+    "unit": "GPa",
+    "quote": "bulk_modulus.vrh = 80.16"
+   },
+   {
+    "label": "Shear modulus",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaebl",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "shear",
+    "value": [
+     37.9
+    ],
+    "unit": "GPa",
+    "quote": "shear_modulus.vrh = 37.856"
+   },
+   {
+    "label": "Lattice constant a",
+    "conditions": "perfect crystal, 0 K",
+    "origin": "calculated",
+    "source": {
+     "via": "Materials Project",
+     "id": "mp-aaaaaebl",
+     "version": "2026-09-28",
+     "licence": "CC BY 4.0"
+    },
+    "aiReview": null,
+    "key": "a",
+    "value": [
+     5.516
+    ],
+    "unit": "Å",
+    "quote": "standard cell a = 5.516052"
+   }
+  ]
+ }
+]

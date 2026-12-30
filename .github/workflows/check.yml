@@ -1,0 +1,70 @@
+name: Check
+on:
+  push: { branches: [main], paths-ignore: ["**.md"] }
+  pull_request: { paths-ignore: ["**.md"] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  science:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci
+      - run: npx tsc
+      - run: npm test
+      - run: npm run check:licences -- --check
+      - run: pip install ase==3.30.0 spglib==2.8.0
+      - run: npm run test:ase
+      - name: Material cards can be rebuilt from their sources
+        run: |
+          python tools/fetch_sources.py /tmp/wiki
+          python tools/build_cards.py /tmp/wiki data-sources/materials-project.json
+          git diff --exit-code src/data/cards.json
+      - name: Phone layout
+        run: npm run preview && node tests/ui/app.mjs --phone
+        env: { CHROME: /usr/bin/google-chrome }
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, macos-latest, ubuntu-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run package
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      # Installs the real installer on a clean machine, then uses the app like a person would.
+      - name: Install and use it (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process (Get-Item release/*.exe).FullName -ArgumentList '/S' -Wait
+          node tests/ui/app.mjs "$env:LOCALAPPDATA/Programs/matterlab/MatterLab.exe"
+      - name: Install and use it (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach release/*.dmg -mountpoint /tmp/dmg && cp -R /tmp/dmg/MatterLab.app /Applications/
+          node tests/ui/app.mjs /Applications/MatterLab.app/Contents/MacOS/MatterLab
+      - name: Install and use it (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./release/*.deb
+          xvfb-run -a node tests/ui/app.mjs /opt/MatterLab/matterlab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MatterLab-${{ runner.os }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
