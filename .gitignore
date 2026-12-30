@@ -7,3 +7,4 @@ release/
 __pycache__/
 *.model
 .env*
+atomistica.log

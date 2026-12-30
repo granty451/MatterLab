@@ -37,11 +37,14 @@ Pass mark: a beginner builds graphene unaided and can say where each number came
 | Diamond, silicon and germanium cell size and energy | Match the values usually quoted for Tersoff's model |
 | Metal cell size, and energy holding each atom | Within 1% and 6% of textbook values |
 | Gap between two carbon layers | 3.4 Å, about right |
-| Graphene stiffness | 1,053 GPa. The library's calculated value is 1,050. |
+| Graphene stiffness | 1,179 GPa with the breaking formula that Stretch uses. The library's calculated value is 1,050. |
+| Breaking formula against its authors' own program (Atomistica) | Forces match to 0.0001 eV/Å on 4 structures with bonds on their way out |
+| Where perfect graphene gives way (Liu and others, 2007, quantum calculations: 110 GPa at 19%, 121 GPa at 27%) | 94 GPa at 18%, 113 GPa at 25% |
 
 What it can't do:
 
-- **It never shows something breaking.** Carbon models get bonds wrong past 1.8 Å, so MatterLab stops there.
+- **Only joined-up carbon can break.** Stretching and twisting a sheet, tube or diamond uses a formula made for snapping bonds. Nested tubes, layers and boron nitride still stop before that, because their formula can't be trusted there.
+- **Breaking is for perfect pieces near absolute zero.** Real carbon has flaws and heat, and fails sooner. How the pieces tear is one possibility, not a prediction. Twisting hasn't been checked against published results.
 - **Metals are rough.** They melt too cool, and stiffness can be well off.
 - **Sliding is too easy.** The simple formula between carbon layers has too little friction.
 - **Keeping a simulated shape doesn't raise its label.** It still says "Untested idea".

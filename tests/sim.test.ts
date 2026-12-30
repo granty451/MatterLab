@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import * as B from '../src/core/builders'
 import { CARDS, fromRecipe } from '../src/core/recipes'
 import { findBonds, make, type Structure, type V3 } from '../src/core/structure'
-import { METALS, pick, type Model } from '../src/sim/models'
+import { METALS, pick, strong, type Model } from '../src/sim/models'
 import { actions, Sim, start, between, type Frame, type Action, type Now } from '../src/sim/sim'
 
 vi.setConfig({ testTimeout: 40_000 })
@@ -22,6 +22,25 @@ describe('forces', () => {
     for (let k = 0; k < Math.min(3 * q.n, 45); k++) { const x = q.x[k]; q.x[k] = x + h; const a = q.forces(); q.x[k] = x - h; const b = q.forces(); q.x[k] = x; expect(f[k]).toBeCloseTo((b - a) / (2 * h), 4) }
     for (let k = 0; k < 3; k++) { const at = (e: number) => { const c = sim(s); c.strain(k, e); return c.forces() }; expect(w[k]).toBeCloseTo((at(h) - at(-h)) / (2 * h), 2) }
     for (let k = 0; k < 3; k++) { let t = 0; for (let i = 0; i < q.n; i++) t += f[3 * i + k]; expect(t).toBeCloseTo(0, 6) }
+  })
+})
+describe('breaking', () => {
+  const hard = (s: Structure) => new Sim(s, strong(s) as Model, dice())
+  it('uses the breaking formula for joined-up carbon only', () => { const name = (s: Structure) => (strong(s) as Model).snaps ?? false; expect([B.graphene(2, 2), B.tube(5, 5, 2), cr('diamond'), B.nested(5, 2, 2, 8), sheetBN(), cr('copper')].map(name)).toEqual([true, true, true, false, false, false]) })
+  for (const [name, s, pull] of [['a sheet', shake(B.graphene(3, 2), 0.3), 0.4], ['a tube', shake(B.tube(5, 2, 1), 0.3), 0.35], ['diamond', shake(cr('diamond'), 0.5), 0.2], ['a ragged ball', shake(B.particle(cr('diamond'), 'ball', 10), 0.9), 0]] as const) it(`forces match the slope of the energy when bonds are breaking: ${name}`, () => {
+    const q = hard(s); q.strain(s.pbc[0] || !s.cell ? 0 : 2, pull); q.forces(); const f = q.f.slice(), w = q.w.slice(), h = 1e-5, now = q.structure()
+    for (let k = 0; k < Math.min(3 * q.n, 45); k++) { const x = q.x[k]; q.x[k] = x + h; const a = q.forces(); q.x[k] = x - h; const b = q.forces(); q.x[k] = x; expect(f[k]).toBeCloseTo((b - a) / (2 * h), 4) }
+    for (let k = 0; k < 3; k++) { const at = (e: number) => { const c = new Sim(now, q.model); c.strain(k, e); return c.forces() }; expect(w[k]).toBeCloseTo((at(h) - at(-h)) / (2 * h), 3) }
+  })
+  // Liu, Ming and Li, Physical Review B 76, 064120 (2007): 110 GPa at 19.4% along the bonds, 121 GPa at 26.6% across them.
+  for (const [k, gpa, strain] of [[1, 110, 0.194], [0, 121, 0.266]] as const) it(`graphene gives way close to where quantum calculations say, direction ${k}`, () => {
+    const q = hard(B.graphene(2, 2)), side = 1 - k; all(q.settleBox([0, 1], 0.001)); const L = q.cell![k][k]; let top = 0, at = 0
+    for (let e = 0.01; e < 0.35; e += 0.01) { q.strain(k, L * (1 + e) / q.cell![k][k] - 1); all(q.settleBox([side], 0.001)); const p = q.w[k] / (q.cell![0][0] * q.cell![1][1] * 3.34) * 160.21766; if (p > top) { top = p; at = e } }
+    expect(top / gpa).toBeGreaterThan(0.83); expect(top / gpa).toBeLessThan(1.05); expect(Math.abs(at - strain)).toBeLessThan(0.025)
+  })
+  it('a stretched tube really snaps, and the snap can be watched', () => {
+    const r = start(B.tube(6, 0, 4), 'stretch', 300, dice()); if (typeof r === 'string') throw new Error(r); let snaps = 0, last: Now | null = null; for (let n = r.next(); n; n = r.next()) { if (n.snap) snaps++; last = n }
+    expect(last!.done).toMatch(/^It snapped/); expect(snaps).toBeGreaterThan(3); expect(snaps).toBeLessThan(200); expect(parseInt(last!.rows.find(x => x[0] === 'Bonds snapped')![1])).toBeGreaterThan(3)
   })
 })
 describe('motion', () => {

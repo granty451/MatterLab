@@ -1,10 +1,12 @@
 import { centre, ELEMENT, toCart, volume, type Cell, type Structure, type V3 } from '../core/structure'
-import { pick, type Model } from './models'
+import { pick, strong, type Model } from './models'
 import { findPairs, type Pairs } from './pairs'
 
 export const KB = 8.617333e-5, ACC = 9.648533e-3   // eV per kelvin; eV/Å per atomic mass unit, to Å per femtosecond squared
 export const GPA = 160.21766
 const SKIN = 0.6
+/** A carbon bond longer than this counts as snapped, Å. */
+const SNAP = 2.1
 
 /** Atoms with forces and speeds. Knows nothing about the screen. */
 export class Sim {
@@ -78,7 +80,7 @@ export class Sim {
 }
 
 export type Action = 'settle' | 'heat' | 'stretch' | 'twist' | 'slide'
-export interface Now { state: string; rows: [string, string, string][]; graph: { x: string; y: string; points: [number, number][] } | null; done?: string }
+export interface Now { state: string; rows: [string, string, string][]; graph: { x: string; y: string; points: [number, number][] } | null; done?: string; /** A moment of snapping, to keep and play quickly. */ snap?: boolean }
 /** One moment kept from a run, so it can be played at a pace people can follow and then dragged back and forth. */
 export interface Frame { x: Float32Array; cell: Cell | null; now: Now; glow: Float32Array | null }
 /** The shape `at` frames in, blending the two frames either side. */
@@ -113,17 +115,22 @@ const num = (v: number, d = 0) => v.toLocaleString('en', { minimumFractionDigits
 function longest(sim: Sim, pairs: [number, number, V3][]) { let q = 0; for (const [i, j, s] of pairs) { const t = sim.cell ? toCart(sim.cell, s) : [0, 0, 0]; q = Math.max(q, Math.hypot(sim.x[3 * j] + t[0] - sim.x[3 * i], sim.x[3 * j + 1] + t[1] - sim.x[3 * i + 1], sim.x[3 * j + 2] + t[2] - sim.x[3 * i + 2])) } return q }
 
 export function start(s0: Structure, act: Action, kelvin: number, random?: () => number): Run | string {
-  const picked = pick(s0); if (typeof picked === 'string') return picked
+  const picked = act === 'stretch' || act === 'twist' ? strong(s0) : pick(s0); if (typeof picked === 'string') return picked
   const model: Model = picked
   const no = actions(s0, model)[act]; if (no) return no
   const s: Structure = act === 'twist' ? { ...s0, cell: null, pbc: [false, false, false] } : s0
   const sim = new Sim(s, model, random), axes = [0, 1, 2].filter(k => s.pbc[k]), E0 = sim.e, tol = 0.02; let T = kelvin
-  const near = findPairs(sim.x, sim.cell, sim.pbc, model.tear ?? 0.1, true), bonds: [number, number, V3][] = []
+  const near = findPairs(sim.x, sim.cell, sim.pbc, model.tear ?? (model.snaps ? 1.8 : 0.1), true), bonds: [number, number, V3][] = []
   for (let i = 0; i < sim.n; i++) for (let q = near.at[i]; q < near.at[i + 1]; q++) if (model.group[i] === model.group[near.j[q]]) bonds.push([i, near.j[q], [near.s[3 * q], near.s[3 * q + 1], near.s[3 * q + 2]]])
   const torn = () => model.tear !== null && longest(sim, bonds) > model.tear, points: [number, number][] = []
   const STOP = 'A bond has stretched past the point where this model can be trusted, so MatterLab stops here. What it would show next is not real.'
 
-  const rnd = random ?? Math.random
+  const rnd = random ?? Math.random, jolt = () => { for (let i = 0; i < 3 * sim.n; i++) if (!sim.held[(i / 3) | 0]) sim.x[i] += 0.02 * (rnd() - 0.5) }
+  const long = (i: number, j: number, q: V3) => { const t = sim.cell ? toCart(sim.cell, q) : [0, 0, 0]; return Math.hypot(sim.x[3 * j] + t[0] - sim.x[3 * i], sim.x[3 * j + 1] + t[1] - sim.x[3 * i + 1], sim.x[3 * j + 2] + t[2] - sim.x[3 * i + 2]) }
+  const snapped = () => bonds.reduce((a, [i, j, q]) => a + (long(i, j, q) > SNAP ? 1 : 0), 0)
+  const count = (): Now['rows'] => model.snaps ? [['Bonds snapped', num(snapped()), '']] : []
+  /** Settles, and keeps moments along the way when a lot is moving, so a snap can be watched. */
+  function* ease(it: Generator<number, boolean>, out: () => Now): Generator<Now> { let c = 0, keep = 90; for (let r = it.next(); !r.done; r = it.next()) { const snap = model.snaps && ++c > keep && snapped() > 0; if (snap) keep = c * 1.15 + 6; yield snap ? { ...out(), snap } : out() } }
   function* go(): Generator<Now, Now> {
     const first = (big: number): Now => ({ state: 'Letting the atoms settle first', rows: [['Strongest push', num(big, 2), 'eV/Å']], graph: null })
     if (act === 'settle') {
@@ -147,37 +154,49 @@ export function start(s0: Structure, act: Action, kelvin: number, random?: () =>
     if (act === 'stretch') {
       const k = s.pbc[2] && !(s.pbc[0] || s.pbc[1]) ? 2 : axes[0], side = axes.filter(a => a !== k), pre = sim.settleBox(axes, tol)
       for (let r = pre.next(); !r.done; r = pre.next()) yield first(r.value)
-      const A = area(sim.structure(), sim.cell!, k), L = sim.cell![k][k], stress = () => sim.w[k] / (A * L) * GPA, zero = stress(); let top = 0, young = 0
-      points.push([0, 0]); const out = (strain: number): Now => ({ state: 'Pulling, then letting it settle, over and over', rows: [['Stretched by', num(strain * 100, 2), '%'], ['Pull needed', num(points.at(-1)![1], 1), 'GPa'], ...(young ? [['Stiffness', num(young), 'GPa'] as [string, string, string]] : [])], graph: { x: 'Stretch, %', y: 'Pull, GPa', points } })
+      const A = area(sim.structure(), sim.cell!, k), stress = () => sim.w[k] / (A * sim.cell![k][k]) * GPA, zero = stress(); let top = 0, young = 0
+      points.push([0, 0]); const out = (strain: number): Now => ({ state: 'Pulling, then letting it settle, over and over', rows: [['Stretched by', num(strain * 100, 2), '%'], ['Pull needed', num(points.at(-1)![1], 1), 'GPa'], ...(young ? [['Stiffness', num(young), 'GPa'] as [string, string, string]] : []), ...count()], graph: { x: 'Stretch, %', y: 'Pull, GPa', points } })
       yield out(0)
-      for (let e = 0; e < 0.3499;) {
+      const far = model.snaps ? 0.6 : 0.35; let peak = 0
+      for (let e = 0; e < far - 1e-4;) {
         const de = e < 0.0099 ? 0.0025 : 0.005; sim.strain(k, (1 + e + de) / (1 + e) - 1); e += de
-        const it = sim.settleBox(side, tol); for (let r = it.next(); !r.done; r = it.next()) yield out(e)
-        const now = stress() - zero; points.push([e * 100, now]); top = Math.max(top, now)
+        if (model.snaps) jolt()
+        yield* ease(sim.settleBox(side, tol), () => out(e))
+        const now = stress() - zero; points.push([e * 100, now]); if (now > top) { top = now; peak = e }
         if (points.length === 5) { let a = 0, b = 0; for (const [p, q] of points) { a += p / 100 * q; b += (p / 100) ** 2 } young = a / b }
         if (torn()) return { ...out(e), state: '', done: STOP }
-        if (now < top * 0.9) return { ...out(e), state: '', done: `This perfect crystal gives way at about ${num(top)} GPa in the model. A real piece fails far sooner, because flaws decide strength.` }
+        if (model.snaps && now < top * 0.05) return { ...out(e), state: '', done: `It snapped. The pull peaked at ${num(top)} GPa when stretched by ${num(peak * 100, 1)}%. A real piece fails sooner, because of heat and flaws.` }
+        if (!model.snaps && now < top * 0.9) return { ...out(e), state: '', done: `This perfect crystal gives way at about ${num(top)} GPa in the model. A real piece fails far sooner, because flaws decide strength.` }
         yield out(e)
       }
-      return { ...out(0.35), state: '', done: 'Stretched by 35%, which is as far as this test goes. A real piece usually breaks long before this, because of flaws.' }
+      return { ...out(far), state: '', done: `Stretched by ${far * 100}%, which is as far as this test goes. A real piece usually breaks long before this, because of flaws.` }
     }
     if (act === 'twist') {
       const z = s.atoms.map(a => a.p[2]), lo = Math.min(...z), hi = Math.max(...z), c = centre(s.atoms), end = z.map(q => q < lo + 2.6 ? 1 : q > hi - 2.6 ? 2 : 0)
       const pre = sim.settle(tol, 600); for (let r = pre.next(); !r.done; r = pre.next()) yield first(r.value)
       end.forEach((q, i) => { sim.held[i] = q ? 1 : 0 }); sim.forces(); const base = sim.e; points.push([0, 0]); const T1 = Math.PI / 180, cs = Math.cos(T1), sn = Math.sin(T1), mid = (hi - lo) / 2
       // A perfect tube can't choose which way to buckle, so give it a nudge too small to see.
-      for (let i = 0; i < 3 * sim.n; i++) if (!sim.held[(i / 3) | 0]) sim.x[i] += 0.02 * (rnd() - 0.5)
-      const out = (d: number): Now => ({ state: 'Turning one end and holding the other', rows: [['Turned by', num(d), '°'], ['Energy stored', num(sim.e - base, 1), 'eV'], ['Per length', num((sim.e - base) / (2 * mid / 10), 1), 'eV/nm']], graph: { x: 'Turn, °', y: 'Energy, eV', points } })
+      jolt()
+      /** True once no chain of bonds joins the two held ends. */
+      const apart = () => {
+        if (!snapped()) return false
+        const p = findPairs(sim.x, null, sim.pbc, SNAP, false), seen = new Uint8Array(sim.n), todo = end.flatMap((q, i) => q === 1 ? [i] : []); todo.forEach(i => { seen[i] = 1 })
+        for (let i = todo.pop(); i !== undefined; i = todo.pop()) { if (end[i] === 2) return false; for (let q = p.at[i]; q < p.at[i + 1]; q++) if (!seen[p.j[q]]) { seen[p.j[q]] = 1; todo.push(p.j[q]) } }
+        return true
+      }
+      const out = (d: number): Now => ({ state: 'Turning one end and holding the other', rows: [['Turned by', num(d), '°'], ['Energy stored', num(sim.e - base, 1), 'eV'], ['Per length', num((sim.e - base) / (2 * mid / 10), 1), 'eV/nm'], ...count()], graph: { x: 'Turn, °', y: 'Energy, eV', points } })
       yield out(0)
-      for (let d = 1; d <= 720; d++) {
+      const most = model.snaps ? 360 : 720
+      for (let d = 1; d <= most; d++) {
         for (let i = 0; i < sim.n; i++) { // Turn the far end by a degree, and everything between by its share, so it settles quickly.
           const h = end[i] === 2 ? 1 : end[i] === 1 ? 0 : (z[i] - lo - 2.6) / (hi - lo - 5.2), a = T1 * h, C = h === 1 ? cs : Math.cos(a), S = h === 1 ? sn : Math.sin(a), X = sim.x[3 * i] - c[0], Y = sim.x[3 * i + 1] - c[1]
           sim.x[3 * i] = c[0] + C * X - S * Y; sim.x[3 * i + 1] = c[1] + S * X + C * Y
         }
-        const it = sim.settle(0.05, 150); for (let r = it.next(); !r.done; r = it.next()) yield out(d)
+        yield* ease(sim.settle(0.05, model.snaps ? 400 : 150), () => out(d))
         points.push([d, sim.e - base]); if (torn()) return { ...out(d), state: '', done: STOP }
+        if (model.snaps && apart()) return { ...out(d), state: '', done: `It twisted right through after ${num(d)}°. A real tube lets go sooner, because of heat and flaws.` }
       }
-      return { ...out(720), state: '', done: 'Two full turns, which is as far as this test goes.' }
+      return { ...out(most), state: '', done: model.snaps ? `One full turn, which is as far as this test goes. ${snapped() ? `${num(snapped())} bonds have snapped, and some atoms have joined up again in new places.` : 'Nothing has snapped yet.'}` : 'Two full turns, which is as far as this test goes.' }
     }
     // slide
     const pre = sim.settle(tol, 1500); for (let r = pre.next(); !r.done; r = pre.next()) yield first(r.value)
