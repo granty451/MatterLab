@@ -6,7 +6,7 @@ Updated 30 December 2026.
 
 | Check | State |
 |---|---|
-| Physics engine runs | Yes, on a Linux processor. Not tried on a graphics card. |
+| Physics engine runs | Yes, on Windows and Linux processors, set up from inside the app. The engine alone has passed on an Apple chip Mac. Not tried on a graphics card. |
 | Runs on an RTX 4060 | **Open.** Run `uv run engine/check.py` on that PC. |
 | 50,000 atoms at 60 frames a second | **Open.** In the app, choose File, Test 3D speed. It uses 51,840 atoms and names the graphics card. |
 | Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. |
