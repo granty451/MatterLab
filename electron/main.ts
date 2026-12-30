@@ -4,6 +4,7 @@ import { basename, join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { cancelSetUp, engineState, onEngine, removeEngine, setUpEngine, stopEngine, toEngine } from './engine'
 import { cleanName, PROJECT_FILES } from './names'
+import { startUpdates, updateNow, updateReady } from './update'
 
 const HOME = 'app://matterlab/', DIST = join(__dirname, '..', 'dist')
 const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
@@ -52,6 +53,7 @@ handle('saveProject', async (name: string, files: Record<string, string>) => {
 })
 
 handle('engineState', engineState); handle('engineSetUp', setUpEngine); handle('engineCancel', cancelSetUp); handle('engineRemove', removeEngine); handle('engineSend', toEngine)
+handle('updateReady', updateReady); handle('updateNow', updateNow)
 onEngine(m => { if (win && !win.isDestroyed()) win.webContents.send('engine', m) })
 
 app.whenReady().then(() => {
@@ -64,6 +66,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_, __, ok) => ok(false))
   // The app has its own File menu and shortcuts. A Mac still needs the system one for quit, copy and paste.
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
+  startUpdates()
   open(); app.on('activate', () => { if (!win) open() })
 })
 app.on('window-all-closed', () => { void cancelSetUp(); void stopEngine(); if (process.platform !== 'darwin') app.quit() })

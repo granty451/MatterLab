@@ -32,7 +32,10 @@ npm run test:lattice     compares lattice stiffness with a slow sum on the solid
 npm run build && npm run test:app     uses the desktop app like a person would
 npm run preview && node tests/ui/app.mjs --phone     the same at phone size (set CHROME to your browser)
 npm run site && node tests/ui/site.mjs     the website: installing it, updating it and using it offline (set CHROME too)
+node tests/ui/update.mjs     an installed app turning itself into a newer one (the top of the file says how)
 npm run check:licences
 ```
 
 A Mac check uses GitHub minutes at ten times the normal rate on a private repository, so push finished work rather than every small change.
+
+Every push to main that passes on Windows and Linux becomes a new release, and installed copies update to it by themselves. So only merge what you'd be happy for people to get that day.
