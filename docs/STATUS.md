@@ -79,6 +79,22 @@ What it can't do:
 - **It's a costume.** It protects you from nothing, and the helmet blocks a lot of your view.
 - **The design is our own.** Please keep film models, logos and names out of it.
 
+## 3D design
+
+| Check | State |
+|---|---|
+| Every shape, cut and starter comes out as one or more closed solids | Yes, tested on every change |
+| Cuts remove the right amount, against sums done by hand | Yes, tested on every change |
+| Gears with 12 and 20 teeth turn a full tooth without overlapping | Yes, tested on every change |
+| The hinge stays in two separate parts as it folds to 180 degrees | Yes, tested on every change |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all five starters. |
+| Someone has printed one | **Open.** The gaps for moving parts, 0.4 mm in the hinge and 0.3 mm all round the lid and pegs, are our pick, not tested. |
+
+- **Curves are made of flat faces**, 64 to a circle. That's fine for printing. It isn't exact CAD, so there's no STEP file.
+- **Holes cut every solid they touch**, except ones marked to be left alone.
+- **It doesn't work out strength.**
+- **Not in it yet:** rounded edges other than a box's upright corners, screw threads, lining shapes up with each other, and moving hinges on screen.
+
 ## Known limits
 
 - **Presets are ideal shapes.** They haven't been allowed to settle until you press Settle.
