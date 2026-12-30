@@ -160,6 +160,19 @@ export class World {
     const dots = letters(text, this.wide, this.deep); if (!dots) return false
     this.command('draw'); const keep = new Set(dots.map(([i, j]) => i * this.deep + j)); this.clear([...this.sites.keys()].filter(s => !keep.has(s))); this.strokes = [[]]; for (const [i, j] of dots) this.ink(i, j); return true
   }
+  /** Every coated place, and every place still to be done, by metal. */
+  get drawing() {
+    const out: Record<string, number[]> = {}, put = (el: string, s: number) => (out[el] ??= []).push(s), done = new Set<number>()
+    this.sites.forEach(([x, y], s) => { const i = this.top(x, y); if (this.coat[i]) { put(this.el[i], s); done.add(s) } })
+    const air = [...this.rain, ...this.falling.filter(i => this.coat[i]).map(i => ({ el: this.el[i], p: this.spot(i) }))].map(({ el, p }) => ({ el, site: this.site(...this.cell(p[0], p[1])), take: false })) // Let go of, but not landed yet.
+    for (const { el, site, take } of [...air, ...this.jobs, ...this.bots.flatMap(b => b.job ?? [])]) if (!take && site !== null && !done.has(site)) { put(el, site); done.add(site) }
+    return out
+  }
+  /** Has the bots build a drawing somebody sent. */
+  lay(drawing: Record<string, number[]>) {
+    const all = Object.entries(drawing).flatMap(([el, l]) => l.map(site => ({ site, take: false, el }))).filter(j => this.sites[j.site]); if (!all.length) return
+    this.command('draw'); this.jobs.push(...new Map(all.map(j => [j.site, j])).values()); this.strokes = [all.map(j => j.site)]
+  }
   get busy() { return this.jobs.length + this.bots.filter(b => b.job).length }
 
   /** Moves the bots on by `t` seconds of real time. */

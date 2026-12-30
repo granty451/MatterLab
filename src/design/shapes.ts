@@ -83,6 +83,12 @@ export const STARTERS: Record<string, { about: string; file: string }> = {
   'Pair of gears': { about: 'Push them on the pegs and turn', file: 'gears' },
 }
 
+const spell = (file: string) => Array.from(file, c => c.charCodeAt(0).toString(16)).join('').padStart(18, '0')
+/** The builds in a ready-made design have keys that spell its file name, so a link can name them instead of carrying them. */
+export const starterKey = (file: string, i: number) => spell(file) + i.toString(16).padStart(2, '0')
+/** Which ready-made design a key belongs to, if any. */
+export const starterOf = (key: string) => Object.values(STARTERS).find(s => key.startsWith(spell(s.file)))?.file
+
 /** Reads a saved design and drops anything damaged, so a bad file can't break the app. */
 export function tidy(raw: unknown): Shape[] {
   const list = (raw as { shapes?: unknown } | null)?.shapes; if (!Array.isArray(list)) return []

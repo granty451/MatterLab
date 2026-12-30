@@ -6,6 +6,7 @@ import { Icon, Mark } from './icons'
 import { Left } from './Left'
 import { Right } from './Right'
 import { fromRecipe } from '../core/recipes'
+import { leave, Share } from './Share'
 import { Simulate } from './Simulate'
 import { useSuit } from '../suit/store'
 import { Suit } from '../suit/Suit'
@@ -58,7 +59,8 @@ export function App() {
       <h1>MatterLab</h1>
       <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => b.set({ level: i + 1 as Level })}>{n}</button>)}</div>
       <span className="gap" />
-      {suit || play || lattice || design ? <button className="back" onClick={() => { useSuit.setState({ open: false }); usePlay.setState({ open: false }); useLattice.setState({ open: false }); useDesign.setState({ open: false }) }}>Back to atoms</button> : <>
+      <Share />
+      {suit || play || lattice || design ? <button className="back" onClick={leave}>Back to atoms</button> : <>
       <button className="file wide" onClick={() => { setSide(null); openPlay() }}>Play</button>
       <button className="file wide" onClick={() => { setSide(null); useSuit.setState({ open: true }) }}>Suit</button>
       <button className="file wide" onClick={() => { setSide(null); openLattice() }}>Lattice</button>
@@ -85,7 +87,7 @@ export function App() {
       {b.tool === 'watch' && <Simulate />}
       {!b.welcome && b.guide === null && b.tool !== 'watch' && doc.s.atoms.length > 1 && <button className="run" onClick={() => { setSide(null); b.set({ tool: 'watch', selection: new Set(), measure: [], look: { ...b.look, spin: false } }) }}><Icon name="play" size={18} />Simulate</button>}
       {!b.welcome && b.guide === null && b.tool !== 'watch' && <p className="hint">{b.tool === 'add' ? `Adding ${ELEMENT[b.el].name.toLowerCase()}. ` : ''}{b.selection.size && b.tool === 'select' ? `${b.selection.size.toLocaleString()} chosen. ${coarse ? 'Drag to move.' : 'Press Delete to remove, or drag to move.'}` : coarse ? tool[3].replace(' Shift-drag to box several.', '') : tool[3]}</p>}
-      {b.welcome && <div className="welcome"><h2>Build something out of atoms.</h2><p>Start from a real material or make up your own. Every number shows where it came from.</p><div><button className="go" onClick={() => { b.set({ welcome: false, guide: 0 }); setTab('library'); setSide('left') }}>Make graphene, step by step</button><button onClick={openPlay}>Play with nanobots</button><button onClick={() => { b.set({ welcome: false }); setTab('nano'); setSide('left') }}>Make nanotech</button><button onClick={() => useSuit.setState({ open: true })}>Build a suit</button><button onClick={openLattice}>Squash a lattice</button><button onClick={openDesign}>Design a 3D part</button><button onClick={() => b.load(blank(), 'New bench')}>Empty bench</button></div></div>}
+      {b.welcome && <div className="welcome"><h2>Build something out of atoms.</h2><p>Start from a real material or make up your own. Every number shows where it came from.</p><div><button className="go" onClick={() => { b.set({ welcome: false, guide: 0 }); setTab('library'); setSide('left') }}>Make graphene, step by step</button><button onClick={() => openPlay()}>Play with nanobots</button><button onClick={() => { b.set({ welcome: false }); setTab('nano'); setSide('left') }}>Make nanotech</button><button onClick={() => useSuit.setState({ open: true })}>Build a suit</button><button onClick={openLattice}>Squash a lattice</button><button onClick={openDesign}>Design a 3D part</button><button onClick={() => b.load(blank(), 'New bench')}>Empty bench</button></div></div>}
       {b.guide !== null && <Guide openLeft={() => { setTab('library'); setSide('left') }} openRight={() => setSide('right')} />}
       {b.speed && <div className="guide" role="status"><h2>3D speed</h2><p>{b.speed}. Your screen's own refresh rate is the most this can show.</p><button className="go" onClick={() => { b.set({ speed: null }); cmd.undo() }}>Go back to my bench</button></div>}
       {b.toast && <p className={`toast ${b.toast.bad ? 'bad' : ''}`} role="status">{b.toast.text}</p>}

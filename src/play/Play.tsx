@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../ui/icons'
 import { useBench } from '../ui/store'
 import './play.css'
+import { usePlay } from './store'
 import { PAINT, PlayView, type Hand } from './view'
 import { METAL_NAMES, World, type Order, type Pen, type Texture } from './world'
 
@@ -13,15 +14,17 @@ const Metals = ({ name, value, pick }: { name: string; value: string; pick: (el:
 
 export function Play() {
   const el = useRef<HTMLDivElement>(null), view = useRef<PlayView>(null), [broken, setBroken] = useState(false), [, redraw] = useState(0)
-  const [hand, setHand] = useState<Hand>('bots'), [order, setOrder] = useState<Order>('follow'), [lift, setLift] = useState(false), [clump, setClump] = useState(false), [surface, setSurface] = useState('Ag'), [paint, setPaint] = useState('Au'), [texture, setTexture] = useState<Texture>('flat'), [kelvin, setKelvin] = useState(50), [crew, setCrew] = useState(12), [again, setAgain] = useState(0), [pen, setPen] = useState<Pen>(1), [words, setWords] = useState('')
+  const sent = usePlay.getState().begin, laid = useRef(false)
+  const [hand, setHand] = useState<Hand>('bots'), [order, setOrder] = useState<Order>(sent && Object.keys(sent.drawing).length ? 'draw' : 'follow'), [lift, setLift] = useState(false), [clump, setClump] = useState(false), [surface, setSurface] = useState(sent?.surface ?? 'Ag'), [paint, setPaint] = useState(sent?.paint ?? 'Au'), [texture, setTexture] = useState<Texture>(sent?.texture ?? 'flat'), [kelvin, setKelvin] = useState(sent?.kelvin ?? 50), [crew, setCrew] = useState(sent?.crew ?? 12), [again, setAgain] = useState(0), [pen, setPen] = useState<Pen>(1), [words, setWords] = useState('')
   useEffect(() => {
     let v: PlayView; try { v = view.current = new PlayView(el.current!) } catch { setBroken(true); return }
     let full = false; v.tick = () => { const w = v.now; if (w.full && !full) useBench.getState().say("That's as many atoms as this can move at once. Dig some out, or start again.", true); full = w.full; redraw(n => n + 1) }; v.trouble = () => useBench.getState().say("The bots didn't load. Check your connection, then open Play again.", true)
     ;(window as any).__play = v; return () => { v.dispose(); view.current = null }
   }, [])
-  useEffect(() => { const w = new World(surface, paint, texture); w.kelvin = kelvin; w.crew(crew); w.command(order); w.pen = pen; view.current?.use(w) }, [surface, texture, again])
+  useEffect(() => { const w = new World(surface, paint, texture); w.kelvin = kelvin; w.crew(crew); w.command(order); w.pen = pen; if (sent && !laid.current) w.lay(sent.drawing); laid.current = true; view.current?.use(w) }, [surface, texture, again])
   useEffect(() => { const v = view.current; if (v) { v.way = { hand, lift, clump }; v.now.rest = hand !== 'bots' } }, [hand, lift, clump, surface, texture, again])
   useEffect(() => { const w = view.current?.now; if (w) { w.paint = paint; w.kelvin = kelvin; w.pen = pen; w.crew(crew) } }, [paint, kelvin, crew, pen])
+  useEffect(() => { usePlay.setState({ now: () => ({ surface, paint, texture, kelvin, crew, drawing: view.current?.now.drawing ?? {} }) }) }, [surface, paint, texture, kelvin, crew])
   useLayoutEffect(() => { view.current?.home(hand === 'bots' && order === 'draw') }, [hand === 'bots' && order === 'draw'])
   const w = view.current?.now, pull = view.current?.held.length ? view.current.effort() : 0, give = (o: Order) => { setOrder(o); w?.command(o) }, drawing = hand === 'bots' && order === 'draw'
   const say = hand === 'bots' ? w?.all ? 'Covering the whole surface. Watch them go.' : drawing && w?.busy ? `${w.busy} atom${w.busy === 1 ? '' : 's'} to go.` : ORDERS.find(o => o[0] === order)![2] : hand === 'spray' ? 'Press and hold to rain atoms on that spot.' : hand === 'look' ? 'Drag to turn it round. Pinch or scroll to zoom.' : pull ? `Pulling with ${pull.toFixed(1)} billionths of a newton.` : lift ? 'Grab an atom and pull it up, off the surface.' : 'Grab any atom and push it along. Buried ones pop out on top.'

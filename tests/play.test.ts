@@ -5,6 +5,7 @@ import { findPairs } from '../src/sim/pairs'
 import { Sim } from '../src/sim/sim'
 import { alloy } from '../src/play/alloy'
 import { letters, stamp } from '../src/play/ink'
+import { tidyBegin } from '../src/play/store'
 import { STAND, World, type Texture } from '../src/play/world'
 
 vi.setConfig({ testTimeout: 60_000 })
@@ -65,5 +66,15 @@ describe('playing', () => {
   it('lays out letters and stamps', () => {
     expect(letters('', 20, 10)).toBeNull(); expect(letters('HI', 20, 4)).toBeNull(); expect(letters('i', 5, 5)).toEqual([[2, 4], [2, 3], [2, 2], [2, 1], [2, 0]]); const two = letters('AB CD', 8, 14)!; expect(Math.max(...two.map(d => d[1])) - Math.min(...two.map(d => d[1]))).toBe(10); for (const [x, y] of two) { expect(x >= 0 && x < 8 && y >= 0 && y < 14).toBe(true) }
     for (const n of ['heart', 'star', 'smile', 'bot'] as const) { const s = stamp(n), x = s.map(d => d[0]); expect(Math.abs(Math.max(...x) + Math.min(...x))).toBeLessThan(2) }
+  })
+})
+
+describe('sending a drawing', () => {
+  it('reads out what is drawn, half done or finished, and the bots build it again', () => {
+    const w = new World('Ag', 'Au', 'flat', dice()); w.crew(12); expect(w.write('Hi')).toBe(true); play(w, 4); w.paint = 'Cu'; w.pen = 'heart'; w.command('draw'); w.point(9, -6, true); const sent = tidyBegin(JSON.parse(JSON.stringify({ surface: 'Ag', drawing: w.drawing }))); expect(Object.keys(sent.drawing).sort()).toEqual(['Au', 'Cu'])
+    const v = new World(sent.surface, sent.paint, sent.texture, dice(3)), flat = (d: Record<string, number[]>) => Object.entries(d).flatMap(([el, l]) => l.map(s => el + s)).sort(); v.crew(sent.crew); v.lay(sent.drawing); expect(flat(v.drawing)).toEqual(flat(sent.drawing)); for (let i = 0; i < 25; i++) { play(v, 1); expect(flat(v.drawing).length, `after ${i} s`).toBeGreaterThan(0.95 * flat(sent.drawing).length) } sound(v); expect(v.coat.filter(Boolean).length).toBeGreaterThan(0.9 * flat(sent.drawing).length)
+  })
+  it('drops nonsense from a stranger', () => {
+    const b = tidyBegin({ surface: 'constructor', paint: 7, texture: 'x', kelvin: 1e9, crew: -4, drawing: { Au: ['length', 1.5, -1, 99999, null, 3], Xx: [1] } }); expect(b).toEqual({ surface: 'Ag', paint: 'Au', texture: 'flat', kelvin: 2000, crew: 1, drawing: { Au: [-1, 99999, 3] } }); const w = new World(b.surface, b.paint, b.texture, dice()); w.lay(b.drawing); expect(w.jobs.map(j => j.site)).toEqual([3])
   })
 })

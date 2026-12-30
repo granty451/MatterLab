@@ -27,6 +27,11 @@ await step('Chrome says it can be installed', async () => {
   assert.deepEqual((await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.map(e => e.errorId).filter(e => e !== 'in-incognito'), [])
   for (const s of [180, 192, 512]) assert.deepEqual(await page.evaluate(async s => { const i = new Image(); i.src = `icon-${s}.png`; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, s), [s, s])
 })
+await step('a link from someone opens their build straight away', async () => {
+  await page.locator('text="Share"').tap()
+  const end = new URL(await page.locator('.share input').inputValue()).hash, friend = await context.browser().newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), theirs = await friend.newPage(); theirs.on('pageerror', e => errors.push(e.message))
+  await theirs.goto(url + end); await theirs.waitForFunction(() => document.querySelector('#docname')?.value === '3-wall nanotube' && !document.querySelector('.welcome'), null, { timeout: 30_000 }); assert.equal(await theirs.locator('.stamp strong').textContent(), 'Plausible, not calculated'); assert.equal(theirs.url(), url); await friend.close(); await page.locator('.share [aria-label=Close]').tap()
+})
 await step('a new version shows on the next open', async () => { mark = '<i id="v2"></i>'; await page.reload(); await ready(); assert.equal(await page.locator('#v2').count(), 1) })
 // Times the copy arriving, not the page drawing, which alone can take 14 seconds on a busy test machine.
 await step('a stuck connection still opens the kept copy', async () => { stall = true; await page.reload(); await ready(); const wait = await page.evaluate(() => performance.getEntriesByType('navigation')[0].responseStart); assert.ok(wait > 2_500 && wait < 8_000, `the copy took ${Math.round(wait)} ms`); assert.equal(await page.locator('#v2').count(), 1) })
