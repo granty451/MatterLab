@@ -114,7 +114,7 @@ if (!phone) {
     await pick(join(tmp, 'pic.png')); await press('text="File"'); await press('text=Save a picture'); await page.waitForTimeout(600); assert.equal(readFileSync(join(tmp, 'pic.png')).subarray(1, 4).toString(), 'PNG')
     await page.waitForTimeout(800); await app.close(); await start(); assert.equal(await count(), n, 'bench came back by itself')
     await library('Copper'); await pick(join(tmp, dir, 'matterlab.json')); await page.keyboard.press('Control+o'); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await count(), n); assert.equal(await page.locator('#docname').inputValue(), name); assert.equal(await label(), 'Made and tested')
-    await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForTimeout(600); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
+    await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForFunction(() => document.querySelector('#docname').value === 'out'); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
   })
   await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'open,save,saveProject']))
 }
