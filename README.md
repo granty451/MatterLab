@@ -18,11 +18,12 @@ An open-source materials science and 3D design app. Build crystals, nanotubes an
 - **Suit up:** build an armoured suit piece by piece, paint it, size it to yourself, zoom from the metal down to real atoms, and save any piece as a 3MF file for a 3D printer. It's a costume, not protection.
 - **Squash a lattice:** pick a pattern, push down on it with your finger, and see how much it takes and where it snaps. Save it for a 3D printer, squash the real one, and see how far off the prediction was.
 - **Design:** make your own 3D parts from shapes, or draw one with your finger. Cut holes, hollow things out, mesh gears, and save it all as a 3MF file for a 3D printer.
-- **Bring in your own builds:** open a .glb, .stl, .obj or .3mf from Blender or anything else, then cut it, resize it, mix it with other shapes and print it. It never leaves your device.
+- **Bring in your own builds:** open a .glb, .stl, .obj or .3mf from Blender or anything else, then cut it, resize it, mix it with other shapes and print it. It stays on your device unless you share it.
 - **Simulate nearly anything else (desktop app):** the optional heavy engine settles, heats and stretches mixes of 89 elements, up to 1,000 atoms on an NVIDIA card or 200 without one.
 - **Edit:** add, move, delete, swap, copy and join atoms, with undo for everything.
 - **Measure:** distances, angles and twists.
 - **Open and save:** CIF, XYZ, POSCAR, pictures, and projects saved as plain folders.
+- **Share:** the Share button turns what you've made into a link that opens it in anyone's browser. The build is inside the link, so nothing is uploaded. Big ones are sent as a file instead.
 - **Three levels:** Beginner, Intermediate and Advanced show more or less of the same tools.
 
 ## Two labels you can trust
