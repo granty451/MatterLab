@@ -14,14 +14,14 @@ const NOISE = 'float grain(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72
 /** Darkens reflections and soft light in the gaps, from the shadows worked out in Blender. */
 const GAPS = '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vOpen;reflectedLight.indirectSpecular*=mix(.12,1.,vOpen);reflectedLight.directSpecular*=mix(.35,1.,vOpen);\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect*=mix(.12,1.,vOpen);\n#endif'
 /** Metal that can grow into place: small cells switch on one by one behind a glowing edge. Paint is thinner on the corners, and nothing is perfectly smooth. */
-function metal(o: THREE.MeshPhysicalMaterialParameters, grow: { value: number }, rub = 0) {
+function metal(o: THREE.MeshPhysicalMaterialParameters, grow: { value: number }, rub = 0, brushed = 0) {
   const m = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, ...o })
   m.onBeforeCompile = s => {
     s.uniforms.grow = grow
     s.vertexShader = 'attribute float wait,worn;attribute vec4 facing;varying float vWait,vOpen,vWorn;varying vec3 vSpot;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWait=wait;vSpot=position;vOpen=facing.w;vWorn=worn;')
     s.fragmentShader = 'uniform float grow;varying float vWait,vOpen,vWorn;varying vec3 vSpot;\n' + NOISE +
       s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nfloat late=grow*1.25-vWait-grain(floor(vSpot/7.))*.2;if(grow<1.&&late<0.)discard;')
-        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat patchy=cloud(vSpot*.035)*.6+cloud(vSpot*.16)*.4;float bare=smoothstep(.7,1.,vWorn)*smoothstep(.45,.8,cloud(vSpot*.6)*.6+patchy*.5)*${rub.toFixed(2)};diffuseColor.rgb=mix(diffuseColor.rgb*(.95+.1*patchy),vec3(.7,.69,.67),bare);roughnessFactor=clamp(roughnessFactor+(patchy-.5)*.07+bare*.1+(1.-vOpen)*.25,.06,1.);`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat patchy=cloud(vSpot*.035)*.6+cloud(vSpot*.16)*.4;float bare=smoothstep(.7,1.,vWorn)*smoothstep(.45,.8,cloud(vSpot*.6)*.6+patchy*.5)*${rub.toFixed(2)};diffuseColor.rgb=mix(diffuseColor.rgb*(.95+.1*patchy),vec3(.7,.69,.67),bare);roughnessFactor=clamp(roughnessFactor+(patchy-.5)*.07+(cloud(vSpot*vec3(1.6,.035,1.6))-.5)*${brushed.toFixed(2)}+bare*.1+(1.-vOpen)*.25,.06,1.);`)
         .replace('#include <aomap_fragment>', GAPS)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(grow<1.)totalEmissiveRadiance+=vec3(.35,.8,1.)*2.2*smoothstep(.05,0.,late);')
   }
@@ -39,24 +39,28 @@ function cloth(o: THREE.MeshPhysicalMaterialParameters) {
   return m
 }
 
+/** A round glow that fades out, for the lights. */
+function soft() { const c = document.createElement('canvas'), n = c.width = c.height = 128, g = c.getContext('2d')!, r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); for (const [at, a] of [[0, 1], [0.18, 0.75], [0.42, 0.22], [1, 0]]) r.addColorStop(at, `rgba(255,255,255,${a})`); g.fillStyle = r; g.fillRect(0, 0, n, n); return new THREE.CanvasTexture(c) }
+
 export class SuitView {
   private r: THREE.WebGLRenderer; private scene = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(28, 1, 10, 30000); private ctl: OrbitControls
   private parts = new THREE.Group(); private figure = new THREE.Group(); private floor: THREE.Mesh; private grow = { value: 1 }; private still = matchMedia('(prefers-reduced-motion: reduce)').matches
   private mats: Record<Metal, THREE.MeshPhysicalMaterial>; private lit: Record<Metal, THREE.MeshPhysicalMaterial>; private flesh: Record<Flesh['kind'], THREE.Material>; private sole = 0
+  private halo = new THREE.SpriteMaterial({ map: soft(), transparent: true, depthWrite: false, opacity: 0.8 })
   private raf = 0; private dirty = true; private born = 0; private turn = 0; private tall = 1780; private look!: Look; private watch: ResizeObserver; private stop = new AbortController(); private dive: { t: number; to: THREE.Vector3; done: () => void } | null = null
 
   constructor(private el: HTMLElement, tap: (p: PieceId | null) => void) {
-    this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = THREE.NeutralToneMapping
+    this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.toneMapping = THREE.ACESFilmicToneMapping
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.VSMShadowMap; this.r.shadowMap.autoUpdate = false; // Shadows only change when something moves, not when you look round.
     el.append(this.r.domElement)
     const pm = new THREE.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(studio(), 0.02).texture; pm.dispose()
     const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(-1100, 4200, 2000); key.target.position.set(0, 900, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 6
     Object.assign(key.shadow.camera, { left: -1700, right: 1700, top: 1700, bottom: -1700, near: 500, far: 8000 })
     const rim = new THREE.DirectionalLight(0xbcd8ff, 1.6); rim.position.set(2200, 1800, -2600)
-    const glow = (k: number) => ({ emissive: 0xffc400, emissiveIntensity: k }), make = (k: number) => ({ main: metal({ metalness: 0.88, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.1, ...glow(k) }, this.grow, 0.4), trim: metal({ metalness: 0.95, roughness: 0.3, clearcoat: 0.25, clearcoatRoughness: 0.2, ...glow(k) }, this.grow, 0.3), dark: metal({ color: 0x24272b, metalness: 0.9, roughness: 0.42, ...glow(k) }, this.grow, 0.25), light: metal({ color: 0xffffff, roughness: 0.4, emissive: 0xffffff, emissiveIntensity: 2.2 }, this.grow) })
+    const glow = (k: number) => ({ emissive: 0xffc400, emissiveIntensity: k }), make = (k: number) => ({ main: metal({ metalness: 0.88, roughness: 0.33, clearcoat: 0.55, clearcoatRoughness: 0.1, ...glow(k) }, this.grow, 0.05), trim: metal({ metalness: 1, roughness: 0.3, clearcoat: 0.15, clearcoatRoughness: 0.2, ...glow(k) }, this.grow, 0.05, 0.26), dark: metal({ color: 0x24272b, metalness: 0.9, roughness: 0.42, ...glow(k) }, this.grow), light: metal({ color: 0xffffff, roughness: 0.4, emissive: 0xffffff, emissiveIntensity: 1.15 }, this.grow) })
     this.mats = make(0); this.lit = make(0.28)
     const map = new THREE.TextureLoader().load(art, () => { this.dirty = true }); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
-    this.flesh = { cloth: cloth({ color: 0x24272c, roughness: 0.62, sheen: 0.5, sheenRoughness: 0.5, sheenColor: 0x4a5058 }), glove: cloth({ color: 0x17191c, roughness: 0.55 }), skin: new THREE.MeshPhysicalMaterial({ map, roughness: 0.56, sheen: 0.35, sheenRoughness: 0.6, sheenColor: 0xff9a80, envMapIntensity: 0.8 }), eye: new THREE.MeshPhysicalMaterial({ map, roughness: 0.08, alphaTest: 0.5 }), cut: new THREE.MeshPhysicalMaterial({ map, roughness: 0.75, transparent: true, alphaTest: 0.06, side: THREE.DoubleSide, envMapIntensity: 0.6 }) }
+    this.flesh = { cloth: cloth({ color: 0x24272c, roughness: 0.62, sheen: 0.5, sheenRoughness: 0.5, sheenColor: 0x4a5058 }), glove: cloth({ color: 0x2b2e32, roughness: 0.42, metalness: 0.7 }), skin: new THREE.MeshPhysicalMaterial({ map, roughness: 0.56, sheen: 0.35, sheenRoughness: 0.6, sheenColor: 0xff9a80, envMapIntensity: 0.8 }), eye: new THREE.MeshPhysicalMaterial({ map, roughness: 0.08, alphaTest: 0.5 }), cut: new THREE.MeshPhysicalMaterial({ map, roughness: 0.75, transparent: true, alphaTest: 0.06, side: THREE.DoubleSide, envMapIntensity: 0.6 }) }
     this.floor = new THREE.Mesh(new THREE.CircleGeometry(1500, 64), new THREE.ShadowMaterial({ opacity: 0.28 })); this.floor.rotation.x = -Math.PI / 2; this.floor.receiveShadow = true
     this.scene.add(key, key.target, rim, this.parts, this.figure, this.floor)
     this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.enableDamping = !this.still; this.ctl.minDistance = 350; this.ctl.maxDistance = 9000; this.ctl.maxPolarAngle = Math.PI * 0.56; this.ctl.addEventListener('change', () => { this.dirty = true })
@@ -94,6 +98,7 @@ export class SuitView {
       for (const side of p.pair ? [1, -1] : [1]) {
         const mesh = new THREE.Mesh(g, this.mats[p.role]), x = p.pair ? joint[0] : 0, away = new THREE.Vector3(mid.x - x, 0, mid.z - joint[2] * 0.4).normalize().multiplyScalar(150); away.x += p.pair ? leg ? 90 : 130 : 0; away.x *= side; away.y = (mid.y - H * 0.6) * 0.16
         mesh.scale.x = side; mesh.castShadow = mesh.receiveShadow = true; mesh.userData = { piece: p.piece, role: p.role, home: mesh.position.clone(), away, slide: 0 }; fresh.push(mesh)
+        if (p.role === 'light' && p.piece !== 'helmet') { const s = new THREE.Sprite(this.halo), b = g.boundingBox!, wide = p.piece === 'chest' ? 150 : 46; s.scale.set(wide, wide, 1); s.position.set(mid.x + (p.piece === 'hand' ? -8 : 0), mid.y, p.piece === 'hand' ? mid.z : b.max.z + 6); mesh.add(s) }
       }
     }
     this.clear(this.parts); this.clear(this.figure); this.parts.add(...fresh); this.figure.add(...people); this.sole = sole; if (this.look) this.show(this.look); this.dirty = true; return true
@@ -102,13 +107,14 @@ export class SuitView {
   private bare() { const hidden = this.look?.on.includes('helmet') && this.look.apart < 0.05 && this.grow.value > 0.85; for (const m of this.figure.children) if (m.userData.head) m.visible = !hidden; this.r.shadowMap.needsUpdate = true }
   show(l: Look) {
     this.look = l; for (const set of [this.mats, this.lit]) { set.main.color.set(l.colours.main); set.trim.color.set(l.colours.trim); set.light.emissive.set(l.colours.light) }
+    (this.flesh.glove as THREE.MeshPhysicalMaterial).color.set(l.colours.main); this.halo.color.set(l.colours.light)
     for (const m of this.parts.children as THREE.Mesh[]) { const d = m.userData; const on = l.on.includes(d.piece); if (on && !m.visible && !this.still && d.shown !== undefined) d.slide = 1; d.shown = m.visible = on; m.material = (d.piece === l.chosen ? this.lit : this.mats)[d.role as Metal]; this.put(m) }
     this.bare(); this.floor.position.y = l.on.includes('boot') ? this.sole : 0; this.scene.environmentIntensity = l.dark ? 0.8 : 1; this.dirty = true
   }
   private put(m: THREE.Object3D) { m.position.copy(m.userData.home).addScaledVector(m.userData.away, this.look.apart + m.userData.slide * 1.6); this.dirty = this.r.shadowMap.needsUpdate = true }
   /** Grows the armour over the body, starting at the chest light. */
   suitUp() { if (this.still) return; this.grow.value = 0; this.born = performance.now(); this.dirty = true }
-  home() { const h = this.tall * 1.12, half = this.cam.fov * Math.PI / 360, d = Math.max(h / 2 / Math.tan(half), this.tall * 0.36 / Math.tan(half) / this.cam.aspect); this.ctl.target.set(0, this.tall * 0.5, 0); this.cam.position.set(d * 0.42, this.tall * 0.62, d * 0.95); this.dirty = true }
+  home() { const h = this.tall * 1.12, half = this.cam.fov * Math.PI / 360, d = Math.max(h / 2 / Math.tan(half), this.tall * 0.36 / Math.tan(half) / this.cam.aspect); this.ctl.target.set(0, this.tall * 0.5, 0); this.cam.position.set(d * 0.42, this.tall * 0.46, d * 0.95); this.dirty = true }
   /** Flies the camera into a piece, then calls back. */
   zoomIn(piece: PieceId | null, done: () => void) {
     const m = (this.parts.children as THREE.Mesh[]).find(m => m.visible && m.userData.piece === (piece ?? 'chest')) ?? (this.parts.children as THREE.Mesh[]).find(m => m.visible)

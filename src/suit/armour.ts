@@ -4,7 +4,7 @@ import type { Mesh } from './shell'
 /** Your measurements. Height is in centimetres, and so are the distances round you. */
 export interface Body { height: number; head: number; chest: number; waist: number; arm: number; forearm: number; thigh: number; calf: number; foot: number }
 /** Starting guesses for a height. They're only somewhere to start: measure yourself before printing. */
-export const guess = (height: number): Body => { const k = height / 178, r = (v: number) => Math.round(v * k); return { height, head: 57, chest: r(100), waist: r(86), arm: r(32), forearm: r(28), thigh: r(56), calf: r(38), foot: r(27) } }
+export const guess = (height: number): Body => { const k = height / 178, r = (v: number) => Math.round(v * k); return { height, head: 57, chest: r(103), waist: r(80), arm: r(34), forearm: r(28), thigh: r(56), calf: r(38), foot: r(27) } }
 export const LIMITS: Record<keyof Body, [number, number]> = { height: [120, 210], head: [48, 66], chest: [60, 150], waist: [50, 150], arm: [18, 55], forearm: [16, 42], thigh: [32, 85], calf: [22, 58], foot: [18, 34] }
 
 export const PIECES = [

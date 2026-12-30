@@ -5,7 +5,7 @@ import { guess, LIMITS, PIECES, type Body, type PieceId, type Role } from './arm
 import { PRINTERS, type PrinterId } from './print'
 
 export const PAINTS: [string, Record<Role, string>][] = [
-  ['Red and gold', { main: '#a3121c', trim: '#d9a03a', light: '#bff0ff' }], ['Graphite', { main: '#3b4147', trim: '#b9bfc4', light: '#ffc400' }], ['Midnight', { main: '#16305c', trim: '#c9d2da', light: '#7fe0ff' }],
+  ['Teal and copper', { main: '#07434d', trim: '#c4794a', light: '#ffb84d' }], ['Graphite', { main: '#3b4147', trim: '#b9bfc4', light: '#ffc400' }], ['Midnight', { main: '#16305c', trim: '#c9d2da', light: '#7fe0ff' }],
   ['Jade', { main: '#0f5b49', trim: '#c98f4a', light: '#c9ffd8' }], ['Bare metal', { main: '#a9adb1', trim: '#74797e', light: '#e6f6ff' }],
 ]
 /** What you find when you zoom in. Each one is a normal MatterLab structure. */
