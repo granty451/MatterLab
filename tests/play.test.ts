@@ -4,7 +4,8 @@ import { METALS, metal, type Force } from '../src/sim/models'
 import { findPairs } from '../src/sim/pairs'
 import { Sim } from '../src/sim/sim'
 import { alloy } from '../src/play/alloy'
-import { World, type Texture } from '../src/play/world'
+import { letters, stamp } from '../src/play/ink'
+import { STAND, World, type Texture } from '../src/play/world'
 
 vi.setConfig({ testTimeout: 60_000 })
 const dice = (seed = 7) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32 }
@@ -32,15 +33,37 @@ describe('the pull between metals', () => {
 })
 describe('playing', () => {
   it('leaves an untouched surface alone, whatever its texture', () => { for (const t of ['flat', 'bumps', 'grooves', 'rough'] as Texture[]) { const w = new World('Ag', 'Au', t, dice()), n = w.id.length; play(w, 2); expect(w.id.length).toBe(n); expect(w.covered).toBe(0); sound(w) } })
-  it('sprayed atoms land and stick', () => { const w = new World('Ag', 'Au', 'flat', dice()); play(w, 4, t => { if (t < 3) w.spray(0, 0) }); const n = w.coat.filter(Boolean).length; expect(n).toBeGreaterThan(30); expect(w.covered).toBeGreaterThan(0.08); sound(w) })
-  it('a dragged atom follows the finger and stays where it is put', () => {
-    const w = new World('Ag', 'Au', 'flat', dice()); w.add(0, 0); play(w, 2); const id = w.id.at(-1)!, a = w.spot(w.index(id)); w.pulls = [{ id, to: [a[0], a[1], a[2]], flat: true }]
-    play(w, 3, t => { w.pulls[0].to[0] = a[0] + Math.min(9, 5 * t) }); w.release([id]); play(w, 1); const b = w.spot(w.index(id)); expect(b[0] - a[0]).toBeGreaterThan(6); expect(Math.abs(b[2] - a[2])).toBeLessThan(0.6)
+  it('sprayed atoms land and stick', () => { const w = new World('Ag', 'Au', 'flat', dice()); play(w, 4, t => { if (t < 3) w.spray(0, 0) }); const n = w.coat.filter(Boolean).length; expect(n).toBeGreaterThan(30); expect(w.covered).toBeGreaterThan(0.03); sound(w) })
+  it('a dragged atom keeps up with the finger and stays where it is put', () => {
+    const w = new World('Ag', 'Au', 'flat', dice()); w.add(0, 0); play(w, 2); const from = w.grab([w.id.at(-1)!]), [id, a] = [...from][0]
+    play(w, 1.5, t => w.haul(from, [Math.min(14, 14 * t), 0, 0], false)); expect(w.spot(w.index(id))[0] - a[0]).toBeGreaterThan(13); w.release([id]); play(w, 1); const b = w.spot(w.index(id)); expect(b[0] - a[0]).toBeGreaterThan(11.5); expect(Math.abs(b[2] - a[2])).toBeLessThan(0.6)
+  })
+  it('sliding digs a buried atom out and takes it along', () => { for (const s of ['Ag', 'Pt', 'Ni']) {
+    const w = new World(s, 'Au', 'flat', dice()), i = w.top(0, 0, w.d, true), from = w.grab([w.id[i]]), [id, a] = [...from][0]; play(w, 2, t => w.haul(from, [Math.min(12, 12 * t), 0, 0], false)); w.release([id]); play(w, 1); const b = w.spot(w.index(id)); expect(b[0] - a[0]).toBeGreaterThan(9.5); expect(b[2]).toBeGreaterThan(1); sound(w)
+  } })
+  it('nothing is left hanging in the air', () => {
+    const w = new World('Ag', 'Au', 'flat', dice()); w.crew(4); play(w, 5, t => { if (t < 3) w.spray(0, 0) }); const clump = w.id.filter((_, i) => w.coat[i]), from = w.grab(clump); expect(clump.length).toBeGreaterThan(20)
+    play(w, 2, t => w.haul(from, [0, 0, Math.min(18, 12 * t)], true)); expect(w.spot(w.index(clump[0]))[2]).toBeGreaterThan(12); const high = () => Math.max(...w.id.map((_, i) => w.spot(i)[2])), was = high(); w.release(clump); play(w, 3); expect(w.loose.every(q => q === 0)).toBe(true); expect(high()).toBeLessThan(was - 8); sound(w)
+  })
+  it('bots with nothing to do stand on the stage, and followers stand on the metal', () => {
+    const w = new World('Cu', 'Au', 'bumps', dice()); w.crew(30); const up = () => w.bots.map(b => b.p[2] - w.ground(b.p[0], b.p[1])); w.rest = true; play(w, 1); up().forEach(h => expect(Math.abs(h - STAND)).toBeLessThan(0.3)); expect(w.bots.every(b => w.ground(b.p[0], b.p[1]) === w.floor)).toBe(true)
+    w.rest = false; w.point(0, 0); play(w, 4); up().forEach(h => expect(Math.abs(h - STAND)).toBeLessThan(0.9)); expect(w.bots.every(b => w.ground(b.p[0], b.p[1]) > 0)).toBe(true)
   })
   it('bots cover the whole surface', () => { for (const [s, c, t] of [['Ag', 'Au', 'flat'], ['Cu', 'Pt', 'bumps'], ['Ag', 'Au', 'grooves']] as const) { const w = new World(s, c, t, dice()); w.crew(16); w.coverAll(); let sec = 0; while (w.all && sec < 90) { play(w, 2); sec += 2 } expect(w.covered).toBeGreaterThan(0.9); sound(w) } })
-  it('bots draw a line, then take it away again', () => {
-    const w = new World('Ag', 'Au', 'flat', dice()); w.crew(8); w.command('draw'); for (let x = -9; x <= 9; x += 0.5) w.point(x, 0, x === -9); const asked = w.busy; play(w, 12); const n = w.coat.filter(Boolean).length; expect(asked).toBeGreaterThan(5); expect(n).toBe(asked); expect(w.busy).toBe(0)
-    w.id.forEach((_, i) => { if (w.coat[i]) expect(Math.abs(w.spot(i)[1])).toBeLessThan(3) })
-    w.command('remove'); for (let x = -9; x <= 9; x += 0.5) w.point(x, 0); play(w, 20); expect(w.coat.filter(Boolean).length).toBeLessThan(n / 2); sound(w)
+  it('bots draw a line, undo it, and dig', () => {
+    const w = new World('Ag', 'Au', 'flat', dice()); w.crew(12); w.command('draw'); for (let x = -9; x <= 9; x += 0.5) w.point(x, 0, x === -9); const asked = w.busy; play(w, 9); expect(asked).toBeGreaterThan(5); expect(w.coat.filter(Boolean).length).toBe(asked); expect(w.busy).toBe(0)
+    w.id.forEach((_, i) => { if (w.coat[i]) expect(Math.abs(w.spot(i)[1])).toBeLessThan(3) }); w.undo(); expect(w.busy).toBe(asked); play(w, 12); expect(w.busy).toBe(0); expect(w.coat.filter(Boolean).length).toBe(0)
+    const n = w.id.length; w.command('remove'); for (let x = -9; x <= 9; x += 0.5) w.point(x, 0); play(w, 12); expect(w.id.length).toBeLessThan(n - 5); sound(w)
+  })
+  it('a shaky line has no gaps and no doubled corners', () => {
+    const w = new World('Ag', 'Au', 'flat', dice()), r = dice(9); w.command('draw'); for (let x = -24; x <= 24; x += 5) w.point(x, 0.4 * x + 2 * (r() - 0.5), x === -24); const l = w.strokes[0].map(s => [Math.floor(s / w.deep), s % w.deep])
+    for (let k = 1; k < l.length; k++) expect(Math.max(Math.abs(l[k][0] - l[k - 1][0]), Math.abs(l[k][1] - l[k - 1][1]))).toBe(1); for (let k = 2; k < l.length; k++) expect(l[k][0] !== l[k - 2][0] || Math.abs(l[k][1] - l[k - 2][1]) !== 1).toBe(true); expect(w.jobs.length).toBe(l.length)
+  })
+  it('bots write a word in the metal it was asked for in', () => {
+    const w = new World('Ag', 'Au', 'flat', dice()); w.crew(16); expect(w.write('Sé!')).toBe(true); const n = w.jobs.length; w.paint = 'Cu'; let sec = 0; while (w.busy && sec < 40) { play(w, 1); sec++ } play(w, 1); expect(sec).toBeLessThan(25); expect(w.id.filter((_, i) => w.coat[i] && w.el[i] === 'Au').length).toBe(n); expect(w.write('This is far too long to fit on here, sorry about that')).toBe(false)
+  })
+  it('lays out letters and stamps', () => {
+    expect(letters('', 20, 10)).toBeNull(); expect(letters('HI', 20, 4)).toBeNull(); expect(letters('i', 5, 5)).toEqual([[2, 4], [2, 3], [2, 2], [2, 1], [2, 0]]); const two = letters('AB CD', 8, 14)!; expect(Math.max(...two.map(d => d[1])) - Math.min(...two.map(d => d[1]))).toBe(10); for (const [x, y] of two) { expect(x >= 0 && x < 8 && y >= 0 && y < 14).toBe(true) }
+    for (const n of ['heart', 'star', 'smile', 'bot'] as const) { const s = stamp(n), x = s.map(d => d[0]); expect(Math.abs(Math.max(...x) + Math.min(...x))).toBeLessThan(2) }
   })
 })

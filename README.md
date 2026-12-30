@@ -4,7 +4,7 @@ An open-source materials science and 3D design app. Build crystals, nanotubes an
 
 ![A carbon nanotube being pulled until it snaps](docs/pictures/nanotube-snapping.webp)
 
-| ![Three nanotubes inside each other](docs/pictures/nested-tubes.webp) | ![A swarm of nanobots over a silver surface](docs/pictures/nanobots.webp) | ![A printable lattice being squashed](docs/pictures/lattice.webp) |
+| ![Three nanotubes inside each other](docs/pictures/nested-tubes.webp) | ![Nanobots writing in gold atoms on a silver surface](docs/pictures/nanobots.webp) | ![A printable lattice being squashed](docs/pictures/lattice.webp) |
 |---|---|---|
 | Build it from atoms | Play with nanobots | Squash a printable lattice |
 
@@ -14,7 +14,7 @@ An open-source materials science and 3D design app. Build crystals, nanotubes an
 
 - **Build:** 32 materials, 7 molecules, nanotubes, nested tubes, ribbons, twisted layers, nanoparticles, and your own crystals.
 - **Simulate:** settle, heat, stretch, twist and slide. Carbon sheets, tubes and diamond can be pulled until they snap. Works for carbon, silicon, germanium, silicon carbide, flat boron nitride, and pure copper, silver, gold, nickel or platinum, up to 3,000 atoms.
-- **Play:** steer a swarm of nanobots with your finger. Have them draw, coat a surface or dig it up, or drag, lift and spray the atoms yourself. The bots are made up. The atoms follow a published formula, for silver, gold, copper, nickel and platinum.
+- **Play:** steer a swarm of nanobots with your finger. Draw or type something and they build it from atoms, or have them coat a surface or dig it up, or drag, lift and spray the atoms yourself. The bots are made up. The atoms follow a published formula, for silver, gold, copper, nickel and platinum.
 - **Suit up:** build an armoured suit piece by piece, paint it, size it to yourself, zoom from the metal down to real atoms, and save any piece as a 3MF file for a 3D printer. It's a costume, not protection.
 - **Squash a lattice:** pick a pattern, push down on it with your finger, and see how much it takes and where it snaps. Save it for a 3D printer, squash the real one, and see how far off the prediction was.
 - **Design:** make your own 3D parts from shapes, or draw one with your finger. Cut holes, hollow things out, mesh gears, and save it all as a 3MF file for a 3D printer.

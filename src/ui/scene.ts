@@ -32,20 +32,22 @@ export class Scene {
     const pm = new THREE.PMREMGenerator(this.r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose()
     this.mat = new THREE.MeshPhysicalMaterial({ roughness: 0.34, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.25, envMapIntensity: 0.75 })
     this.cam.position.set(0, 0, 40); this.scene.add(this.cam); this.cam.add(this.key); this.key.position.set(-6, 9, 8); this.scene.fog = new THREE.Fog(0xe4e9e6, 1, 100)
-    this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.enableDamping = !this.still; this.ctl.dampingFactor = 0.12; this.ctl.zoomToCursor = true
+    this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.enableDamping = !this.still; this.ctl.rotateSpeed = 1.6; this.ctl.zoomSpeed = 1.8; this.ctl.zoomToCursor = true
     this.ctl.addEventListener('change', () => this.poke())
     this.ruler = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffc400, depthTest: false })); this.ruler.renderOrder = 5; this.ruler.visible = false
     const g = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.55, roughness: 0.5 })
     this.ghost = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 4), g); this.ghostStick = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 12), g); this.ghost.visible = this.ghostStick.visible = false
     this.scene.add(this.ruler, this.ghost, this.ghostStick)
     this.watch = new ResizeObserver(() => this.resize()); this.watch.observe(el); this.resize(); this.pointers()
+    let last = performance.now()
     const loop = () => {
       if (this.dead) return
       this.raf = requestAnimationFrame(loop)
       const spin = !!this.p?.look.spin && !this.still
       this.ctl.autoRotate = spin; this.ctl.autoRotateSpeed = 0.7
       if (this.glide) { const k = this.glide; k.t = Math.min(1, k.t + (this.still ? 1 : 0.06)); const e = 1 - (1 - k.t) ** 3; this.cam.position.lerpVectors(k.from, k.to, e); this.ctl.target.lerpVectors(k.a, k.b, e); if (k.t === 1) this.glide = null; this.poke() }
-      this.ctl.update()
+      // Set by the clock, so turning keeps up with your hand on a slow screen too.
+      const now = performance.now(); this.ctl.dampingFactor = 1 - Math.exp(-0.018 * (now - last)); last = now; this.ctl.update()
       if (this.dirty) { this.dirty = false; this.draw() }
     }
     loop()

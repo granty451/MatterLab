@@ -9,3 +9,7 @@
 .dock summary{cursor:pointer;color:var(--pen);font-size:14px;padding:4px 0}.dock details[open]{display:grid;gap:9px}.dock details>div{display:grid;gap:10px;padding-top:6px}.dock details p{font-size:13.5px;line-height:1.45;margin-bottom:6px}.dock .row{justify-content:space-between}
 @media(max-width:480px){.metals legend{width:100%;float:none;display:none}.dock{padding-inline:10px}.metals{gap:4px}.metals button{gap:3px;font-size:12px;padding:7px 2px}.metals i{width:13px;height:13px}}
 .dock .metals{margin-inline:auto}
+.play .pens{overflow:visible}.play .pens button{padding:6px 2px;font-size:19px;line-height:1.1;min-height:38px;display:grid;place-items:center}.play .pens i{display:block;width:20px;border-radius:9px;background:currentColor}
+.dock form input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:var(--sunk);color:var(--ink)}.dock form .go{padding:9px 14px;white-space:nowrap}.dock .toggle:disabled{opacity:.45}
+@media(max-width:480px){.dock .toggle{padding-inline:10px}}
+@media(min-width:900px){.play{flex-direction:row}.play .stage{min-width:0}.play .fit{right:auto;left:172px}.play .dock{order:1;width:372px;max-height:none;border-top:0;border-left:1px solid var(--line);align-content:start;padding:16px}.dock .metals{flex-wrap:wrap}.dock .metals legend{width:100%;float:none;margin-bottom:6px}.dock .metals button{flex:0 1 auto;padding:7px 11px}.dock .toggle{padding-inline:11px}}

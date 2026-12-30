@@ -58,10 +58,12 @@ What it can't do:
 | Forces with a mix of metals, against the slope of the energy | Match |
 | Energy of mixing silver with gold, and copper with nickel, half and half | -2,980 and -480 J/mol. [Published values](https://arxiv.org/abs/cond-mat/9709114) for this formula are -2,710 and -411 at 300 K. |
 | An untouched surface stays put, and a dragged atom goes where it's put | Yes, tested on every change |
+| Nothing hangs in the air: clumps let go of above the surface come back down, and idle bots stand on the stage | Yes, tested on every change |
 | It runs smoothly on a real phone | **Open.** Only tried at phone size on a computer. |
 
-- **The nanobots are made up.** They fly by animation. They only push and pull on the atoms, with a limit on how hard.
-- **It's a small patch.** The bottom layer and the outer edge never move.
+- **The nanobots are made up.** They walk and fly by animation. They only push and pull on the atoms, with a limit on how hard. The bot, its tray and the stage are modelled in Blender by `tools/blender/bot.py`, which says how to rebuild them.
+- **It's a small patch.** The bottom layer and the outer edge never move. The flat one, for drawing, is wide but only two layers deep, to keep it quick.
+- **Loose atoms are pushed back down.** Real ones would drift off.
 - **Coating is far quicker than in real life**, so it can come out rougher than a real one.
 - **The rule for two different metals** is the usual average of the two pure ones (Rafii-Tabar and Sutton, 1991). We checked it against published mixing energies, not against the original paper.
 
