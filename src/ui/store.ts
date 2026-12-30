@@ -11,7 +11,7 @@ const cache = new WeakMap<Structure, Bond[]>(), checkCache = new WeakMap<Structu
 export const bondsOf = (s: Structure) => { let b = cache.get(s); if (!b) cache.set(s, b = findBonds(s)); return b }
 export const checksOf = (s: Structure) => { let c = checkCache.get(s); if (!c) checkCache.set(s, c = geometryChecks(s, bondsOf(s))); return c }
 
-const KEEP = 100, SAVE = 'matterlab.bench', PREFS = 'matterlab.prefs'
+const KEEP = 100, SAVE = 'matterlab.bench', PREFS = 'matterlab.prefs', TOURED = 'matterlab.toured'
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* private window or full: the bench still works */ } }
 
@@ -19,7 +19,7 @@ interface State {
   steps: Step[]; at: number; preview: Structure | null
   selection: Set<number>; measure: number[]; tool: Tool; el: string; level: Level; look: Look
   theme: 'auto' | 'light' | 'dark'; toast: { text: string; bad?: boolean } | null; fit: number
-  guide: number | null; seenSource: boolean; seenLabel: boolean; welcome: boolean; speed: string | null
+  guide: number | null; tour: number | null; seenSource: boolean; seenLabel: boolean; welcome: boolean; speed: string | null
   set: (p: Partial<State>) => void
   load: (d: Doc, label?: string) => void
   make: (r: Recipe) => void
@@ -41,9 +41,9 @@ let timer: ReturnType<typeof setTimeout> | undefined, saver: ReturnType<typeof s
 export const useBench = create<State>((set, get) => ({
   steps: [{ label: 'Opened', doc: first.doc }], at: 0, preview: null,
   selection: new Set(), measure: [], tool: 'select', el: 'C', level: [1, 2, 3].includes(prefs.level) ? prefs.level : 1, look: { style: 'ball', cell: true, spin: first.welcome },
-  theme: ['light', 'dark'].includes(prefs.theme) ? prefs.theme : 'auto', toast: null, fit: 0, guide: null, seenSource: false, seenLabel: false, welcome: first.welcome, speed: null,
+  theme: ['light', 'dark'].includes(prefs.theme) ? prefs.theme : 'auto', toast: null, fit: 0, guide: null, tour: first.welcome && !read(TOURED) && !globalThis.location?.hash.startsWith('#b=') ? 0 : null, seenSource: false, seenLabel: false, welcome: first.welcome, speed: null,
   set: p => set(p),
-  load: (doc, label) => set(st => ({ steps: [...st.steps.slice(0, st.at + 1), { label: label ?? doc.name, doc }].slice(-KEEP), at: Math.min(st.at + 1, KEEP - 1), selection: new Set(), measure: [], preview: null, fit: st.fit + 1, welcome: false, look: { ...st.look, spin: false } })),
+  load: (doc, label) => set(st => ({ steps: [...st.steps.slice(0, st.at + 1), { label: label ?? doc.name, doc }].slice(-KEEP), at: Math.min(st.at + 1, KEEP - 1), selection: new Set(), measure: [], preview: null, fit: st.fit + 1, welcome: false, tour: null, look: { ...st.look, spin: false } })),
   make: r => { try { get().load(fromRecipe(r)) } catch (e) { get().say((e as Error).message, true) } },
   edit: (label, s, selection, how) => set(st => {
     const doc: Doc = { ...st.steps[st.at].doc, s, edited: true, recipe: undefined, ...(how && { how: how.slice(0, 400) }) }, ids = new Set(s.atoms.map(a => a.id))
@@ -60,6 +60,7 @@ export const useDoc = () => useBench(s => s.steps[s.at].doc)
 
 useBench.subscribe((s, p) => {
   if (s.level !== p.level || s.theme !== p.theme) write(PREFS, JSON.stringify({ level: s.level, theme: s.theme }))
+  if (p.tour !== null && s.tour === null) write(TOURED, '1')
   if (s.steps[s.at] === p.steps[p.at] || s.welcome) return
   clearTimeout(saver)
   saver = setTimeout(() => { const st = useBench.getState(), d = st.steps[st.at].doc; if (d.s.atoms.length < 20_000) write(SAVE, writeProject(d, []))
