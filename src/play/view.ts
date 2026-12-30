@@ -32,7 +32,7 @@ export class PlayView {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 48), new THREE.MeshBasicMaterial({ color: TOUCHING, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthTest: false })); this.ring.renderOrder = 3; this.ring.visible = false; this.scene.add(this.ring)
     this.scene.add(this.pad, this.base)
     this.ctl = new OrbitControls(this.cam, this.r.domElement); this.ctl.enableDamping = !matchMedia('(prefers-reduced-motion: reduce)').matches; this.ctl.rotateSpeed = 1.6; this.ctl.zoomSpeed = 1.8; this.ctl.maxPolarAngle = Math.PI * 0.49; this.ctl.minDistance = 18; this.ctl.maxDistance = 400; this.ctl.touches.TWO = THREE.TOUCH.DOLLY_ROTATE
-    this.watch = new ResizeObserver(() => { const { clientWidth: w, clientHeight: h } = el; if (!w || !h) return; const first = this.cam.aspect === 1; this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (first) this.home() }); this.watch.observe(el); this.pointers()
+    this.watch = new ResizeObserver(() => { if (this.cam.aspect === 1) this.home(); else this.fit() }); this.watch.observe(el); this.pointers()
     let last = performance.now(), n = 0, told = 0
     const loop = () => {
       this.raf = requestAnimationFrame(loop); const now = performance.now(), t = Math.min(0.1, (now - last) / 1000); last = now; if (!this.world) return
@@ -56,9 +56,10 @@ export class PlayView {
     if (this.kit) { for (const o of this.base.children) (o as THREE.Mesh).geometry.dispose(); this.base.clear(); const m = this.pad.children[0] as THREE.Mesh, stage = solid(stretch(this.kit.stage, wide, (back - front) / 2), m.material as THREE.Material), frame = solid(stretch(this.kit.frame, hx + d / 2, hy + d / 2), m.material as THREE.Material); stage.position.set(0, mid, floor); frame.position.z = floor; this.base.add(stage, frame) }
     this.sun.position.set(-45, mid - 25, 80); this.sun.target.position.set(0, mid, 0); const c = this.sun.shadow.camera, r = Math.hypot(wide, (back - front) / 2) + 4; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 220; c.updateProjectionMatrix()
   }
+  private fit() { const { clientWidth: w, clientHeight: h } = this.el; if (!w || !h) return; this.r.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix() }
   /** Fits it all in view. Looks almost straight down for drawing, so lines come out where your finger is. */
   home(high = this.high) {
-    this.high = high; if (!this.world) return
+    this.high = high; this.fit(); if (!this.world) return // The controls may have just changed how much room there is.
     const { half: [hx, hy], dock, floor } = this.world, back = dock[1] + Math.max(9, this.rows() * 5.6 - 7), pts = [[-hx - 3, -hy - 4, floor], [hx + 3, -hy - 4, floor], [-hx - 3, hy, 4], [hx + 3, hy, 4], [-17, back, floor + 6], [17, back, floor + 6]].map(p => new THREE.Vector3(...p as V3)), dir = (high ? new THREE.Vector3(0, -0.2, 1) : new THREE.Vector3(0.14, -0.72, 0.78)).normalize(), v = new THREE.Vector3(), at = new THREE.Vector3(0, 6, 0)
     // Centres it on screen first, then backs off until it fits.
     for (let go = 0; go < 4; go++) {

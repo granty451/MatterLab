@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../ui/icons'
 import { useBench } from '../ui/store'
 import './play.css'
@@ -22,7 +22,7 @@ export function Play() {
   useEffect(() => { const w = new World(surface, paint, texture); w.kelvin = kelvin; w.crew(crew); w.command(order); w.pen = pen; view.current?.use(w) }, [surface, texture, again])
   useEffect(() => { const v = view.current; if (v) { v.way = { hand, lift, clump }; v.now.rest = hand !== 'bots' } }, [hand, lift, clump, surface, texture, again])
   useEffect(() => { const w = view.current?.now; if (w) { w.paint = paint; w.kelvin = kelvin; w.pen = pen; w.crew(crew) } }, [paint, kelvin, crew, pen])
-  useEffect(() => { view.current?.home(hand === 'bots' && order === 'draw') }, [hand === 'bots' && order === 'draw'])
+  useLayoutEffect(() => { view.current?.home(hand === 'bots' && order === 'draw') }, [hand === 'bots' && order === 'draw'])
   const w = view.current?.now, pull = view.current?.held.length ? view.current.effort() : 0, give = (o: Order) => { setOrder(o); w?.command(o) }, drawing = hand === 'bots' && order === 'draw'
   const say = hand === 'bots' ? w?.all ? 'Covering the whole surface. Watch them go.' : drawing && w?.busy ? `${w.busy} atom${w.busy === 1 ? '' : 's'} to go.` : ORDERS.find(o => o[0] === order)![2] : hand === 'spray' ? 'Press and hold to rain atoms on that spot.' : hand === 'look' ? 'Drag to turn it round. Pinch or scroll to zoom.' : pull ? `Pulling with ${pull.toFixed(1)} billionths of a newton.` : lift ? 'Grab an atom and pull it up, off the surface.' : 'Grab any atom and push it along. Buried ones pop out on top.'
   return <section className="play" aria-label="Play with atoms">
