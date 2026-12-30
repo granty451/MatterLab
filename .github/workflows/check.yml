@@ -5,7 +5,8 @@ on:
   workflow_dispatch:
 permissions: { contents: read }
 # On main, let a release finish. The newest merge waits its turn and goes out next.
-concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
+# On main every run is on its own, or one still waiting for a Mac would hold up the next release.
+concurrency: { group: "${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}", cancel-in-progress: true }
 jobs:
   science:
     runs-on: ubuntu-latest
@@ -148,5 +149,6 @@ jobs:
         run: |
           ls files; test -f files/latest.yml && test -f files/latest-linux.yml && test -f files/latest-mac.yml
           v=$(sed -n 's/^version: //p' files/latest.yml)
-          gh release create "v$v" files/* --target "$GITHUB_SHA" --title "MatterLab $v" --latest --notes "**Windows:** win-x64.exe. **Mac with an Apple chip (M1 or newer):** mac-arm64.zip. **Mac with an Intel chip:** mac-x64.zip. **Linux:** the .AppImage or .deb. Ignore the other files, the app uses them to update itself. The Mac app is built without a Mac. The Apple chip one passed every test on a real Mac on 30 December 2026, but this version may not have been tried on one, and nobody has tried the Intel one. Please [say if it does not open](https://github.com/$GH_REPO/issues). [How to open it the first time](https://github.com/$GH_REPO#on-your-computer)."
+          # GitHub works out which is the latest from the version, so a slow older run can't take the spot.
+          gh release create "v$v" files/* --target "$GITHUB_SHA" --title "MatterLab $v" --notes "**Windows:** win-x64.exe. **Mac with an Apple chip (M1 or newer):** mac-arm64.zip. **Mac with an Intel chip:** mac-x64.zip. **Linux:** the .AppImage or .deb. Ignore the other files, the app uses them to update itself. The Mac app is built without a Mac. The Apple chip one passed every test on a real Mac on 30 December 2026, but this version may not have been tried on one, and nobody has tried the Intel one. Please [say if it does not open](https://github.com/$GH_REPO/issues). [How to open it the first time](https://github.com/$GH_REPO#on-your-computer)."
 
