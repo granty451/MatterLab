@@ -19,7 +19,7 @@ jobs:
       - run: npx tsc
       - run: npm test
       - run: npm run check:licences -- --check
-      - run: pip install ase==3.30.0
+      - run: pip install ase==3.30.0 spglib==2.8.0
       - run: npm run test:ase
       - name: Material cards can be rebuilt from their sources
         run: |

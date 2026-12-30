@@ -28,6 +28,7 @@ Strontium titanate has no measured cell size. Wikipedia gives 3.988 Å in one pl
 ## Rebuild the cards
 
 ```
+pip install ase==3.30.0 spglib==2.8.0
 python tools/fetch_sources.py wiki
 python tools/build_cards.py wiki data-sources/materials-project.json
 ```

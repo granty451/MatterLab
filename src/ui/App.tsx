@@ -22,7 +22,7 @@ export function App() {
 
   const speed = async () => {
     setMenu(false); b.load(fromRecipe({ t: 'card', id: 'silicon', repeat: [18, 18, 20] }), 'Speed test'); b.say('Testing for five seconds')
-    await new Promise(r => setTimeout(r, 1500)); const f = await live.scene!.benchmark(5000), t = `${Math.round(f)} frames a second with ${useBench.getState().steps.at(-1)!.doc.s.atoms.length.toLocaleString()} atoms on ${live.scene!.card()}`; b.set({ speed: t })
+    await new Promise(r => setTimeout(r, 1500)); const f = await live.scene!.benchmark(5000), t = `${f < 10 ? f.toFixed(1) : Math.round(f)} frames a second with ${useBench.getState().steps.at(-1)!.doc.s.atoms.length.toLocaleString()} atoms on ${live.scene!.card()}`; b.set({ speed: t })
   }
 
   useEffect(() => {

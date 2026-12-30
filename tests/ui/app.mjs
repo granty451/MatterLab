@@ -10,7 +10,8 @@ import { join, resolve } from 'node:path'
 import { _electron, chromium } from 'playwright-core'
 
 const arg = process.argv[2], phone = arg === '--phone', tmp = mkdtempSync(join(tmpdir(), 'matterlab-')), errors = []
-const soft = process.env.CI || process.env.SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])] : []
+// Test machines have no graphics card, so the processor draws instead. Macs manage without.
+const soft = process.platform !== 'darwin' && (process.env.CI || process.env.SOFT) ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])] : []
 let app, page
 const listen = p => { p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()) }) }
 async function start() {
@@ -22,7 +23,7 @@ async function start() {
     app = await _electron.launch({ ...(arg ? { executablePath: resolve(arg), args: soft } : { args: ['.', ...soft] }), env: { ...process.env, MATTERLAB_DATA: join(tmp, 'settings') } })
     page = await app.firstWindow(); listen(page)
   }
-  await page.waitForSelector('canvas'); await page.waitForTimeout(800)
+  await page.waitForSelector('canvas').catch(async e => { throw new Error(`No 3D view. The page says: ${await page.locator('body').innerText()}\n${errors.join('\n')}\n${e.message}`) }); await page.waitForTimeout(800)
 }
 const shot = n => process.env.SHOTS && page.screenshot({ path: join(process.env.SHOTS, `${phone ? 'phone' : 'desk'}-${n}.png`) })
 const press = async s => { const l = page.locator(s).first(); if (phone) await l.tap(); else await l.click() }
