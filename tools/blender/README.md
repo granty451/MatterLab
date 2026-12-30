@@ -20,6 +20,7 @@ Leave out `suit.blend` if you don't want a Blender file to look at. Changes made
 | `frame.py` | Measures the body and lets you draw on it as if it were flat |
 | `plates.py` | Turns a flat drawing into a closed plate with rims, grooves and bolts |
 | `armour.py` | Every plate of the suit |
+| `moves.py` | Turns a recorded walk into `src/suit/walk.json`. The note at the top says how to run it |
 | `studio.py` | Blender lights, paint and camera |
 | `build.py` | Works out the soft shadows and worn edges, then writes the app's files |
 

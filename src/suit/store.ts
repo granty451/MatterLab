@@ -1,3 +1,4 @@
+import type { Move } from './moves'
 import { create } from 'zustand'
 import type { Recipe } from '../core/recipes'
 import { useBench } from '../ui/store'
@@ -15,7 +16,7 @@ export const METALS: [string, string, Recipe][] = [
 ]
 const ALL = PIECES.map(p => p[0]), SAVE = 'matterlab.suit'
 interface Kept { body: Body; on: PieceId[]; colours: Record<Role, string>; printer: PrinterId; metal: number }
-interface State extends Kept { open: boolean; chosen: PieceId | null; apart: number; set: (p: Partial<State>) => void; toggle: (p: PieceId) => void }
+interface State extends Kept { open: boolean; chosen: PieceId | null; apart: number; move: Move; set: (p: Partial<State>) => void; toggle: (p: PieceId) => void }
 
 /** Reads the saved suit, and falls back to the usual one for anything missing or odd. */
 export function tidy(raw: unknown): Kept {
@@ -27,7 +28,7 @@ export function tidy(raw: unknown): Kept {
 const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE) ?? 'null') } catch { return null } })()
 
 export const useSuit = create<State>((set, get) => ({
-  ...tidy(saved), open: false, chosen: null, apart: 0, set: p => set(p),
+  ...tidy(saved), open: false, chosen: null, apart: 0, move: 'stand', set: p => set(p),
   toggle: p => { const on = get().on.includes(p); set({ on: on ? get().on.filter(x => x !== p) : ALL.filter(x => x === p || get().on.includes(x)), chosen: on ? null : p }) },
 }))
 useSuit.subscribe(({ body, on, colours, printer, metal }) => { try { localStorage.setItem(SAVE, JSON.stringify({ body, on, colours, printer, metal })) } catch { /* private window or full: the suit still works */ } })

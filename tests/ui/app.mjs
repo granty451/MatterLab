@@ -125,6 +125,11 @@ await step('build a suit, piece by piece', async () => {
   await press('text=Take it all off'); assert.equal(await on(), 0); await press('.bits button:has-text("Helmet")'); await press('.bits button:has-text("Chest")'); assert.equal(await on(), 2); await page.waitForTimeout(900); await shot('19-two-pieces')
   await press('.suit .go:text-is("Suit up")'); await press('[aria-label=Graphite]'); await page.locator('.suit input[type=range]').first().fill('0.6'); await page.waitForTimeout(4600); await shot('20-apart')
 })
+await step('walk, fly and fire', async () => {
+  await page.locator('.suit input[type=range]').first().fill('0'); const foot = () => page.evaluate(() => window.__suit.bones.foot.elements.slice(12, 15))
+  for (const m of ['Walk', 'Fly', 'Fire']) { await press(`.suit button:text-is("${m}")`); assert.equal(await page.locator(`.suit button:text-is("${m}")`).getAttribute('aria-pressed'), 'true'); const a = await foot(); await page.waitForFunction(a => Math.hypot(...window.__suit.bones.foot.elements.slice(12, 15).map((v, i) => v - a[i])) > 15, a, { timeout: 60_000 }); await page.evaluate(t => window.__suit.jump(t), { Walk: 0.4, Fly: 5.5, Fire: 1.1 }[m]); await shot(`20-${m}`) }
+  await press('.suit button:text-is("Stand")'); await page.waitForFunction(() => window.__suit.since === 1 && window.__suit.bones.hand2.elements.every((v, i) => Math.abs(v - (i % 5 ? 0 : 1)) < 0.01), null, { timeout: 60_000 })
+})
 await step('size it and get a piece ready to print', async () => {
   await press('.suit [role=tab]:has-text("Your size")'); await shot('21-size'); await page.locator('.suit input[type=range]').first().fill('160'); await page.waitForFunction(() => { const top = Math.max(...window.__suit.figure.children.map(m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.max.y })); return top > 1570 && top < 1640 }, null, { timeout: 60_000 }); await page.waitForSelector('.working', { state: 'detached' })
   await press('.suit [role=tab]:has-text("Make it real")'); await press('.suit .go'); await page.waitForSelector('.suit .fact', { timeout: 60_000 }); assert.match(await page.locator('.suit .fact').innerText(), /^14 parts to print, about \d+ g/); await shot('22-print')
