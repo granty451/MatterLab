@@ -48,7 +48,7 @@ npm start
 |---|---|---|
 | Windows | Yes | Yes, quickest with an NVIDIA card |
 | Linux | Yes | Yes, quickest with an NVIDIA card |
-| Mac with an Apple chip | Yes | Yes, on the processor |
+| Mac with an Apple chip | Yes | On the processor. The engine passed on a Mac, but not yet from inside the app. |
 | Mac with an Intel chip | Yes, with its own installer | No. The PyTorch software it needs has dropped Intel Macs. |
 
 ## The heavy physics engine
