@@ -40,11 +40,11 @@ export function Simulate() {
       const r = run.current; if (!r) return
       const t = performance.now(); let end = false
       // Half the time goes on physics and half on drawing, whatever the speed of the machine.
-      spare = Math.max(12, Math.min(60, t - before - spare)); before = t
+      spare = Math.max(12, Math.min(200, t - before - spare)); before = t
       while (performance.now() - t < spare) { const n = r.next(); if (!n) { end = true; break } last = n; const f = film.current; if (pace && (n.done || n.snap || (n.graph && n.graph.points.length > (f.at(-1)?.now.graph?.points.length ?? 0)))) f.push(r.frame(n)); if (n.done) { end = true; break } }
       if (!Number.isFinite(r.sim.e)) { reset(); return b.say('The atoms flew apart faster than the model can follow. Settle it first, or use less heat.', true) }
       if (pace && film.current.length) {
-        const f = film.current, finished = !!f.at(-1)!.now.done, passed = Math.min(0.1, (t - clock) / 1000); clock = t
+        const f = film.current, finished = !!f.at(-1)!.now.done, passed = Math.min(0.4, (t - clock) / 1000); clock = t
         const speed = f[Math.min(f.length - 1, Math.floor(at.current) + 1)].now.snap ? 20 : pace, where = Math.min(f.length - 1, at.current + passed * speed), n = showAt(where), stop = finished && where >= f.length - 1
         if (stop || t - told > 120) { told = t; setNow(n); setHead(where) }
         if (stop) setOn(false); else raf = requestAnimationFrame(loop)
