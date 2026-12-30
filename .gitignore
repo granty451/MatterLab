@@ -10,3 +10,4 @@ __pycache__/
 .env*
 atomistica.log
 release-next/
+release-mac/

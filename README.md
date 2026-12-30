@@ -14,7 +14,7 @@ An open-source materials science and 3D design app. Build crystals, nanotubes an
 
 - **Build:** 32 materials, 7 molecules, nanotubes, nested tubes, ribbons, twisted layers, nanoparticles, and your own crystals.
 - **Simulate:** settle, heat, stretch, twist and slide. Carbon sheets, tubes and diamond can be pulled until they snap. Works for carbon, silicon, germanium, silicon carbide, flat boron nitride, and pure copper, silver, gold, nickel or platinum, up to 3,000 atoms.
-- **Play:** steer a swarm of nanobots with your finger. Draw or type something and they build it from atoms, or have them coat a surface or dig it up, or drag, lift and spray the atoms yourself. The bots are made up. The atoms follow a published formula, for silver, gold, copper, nickel and platinum.
+- **Play:** steer a swarm of nanobots with your finger. Draw or type something and they build it from atoms, or have them coat a surface or dig it up. Give them orders, like "get gold from the tray and build a wall" or sorting two mixed metals into heaps, and they work through the list. Or drag, lift and spray the atoms yourself. The bots are made up. The atoms follow a published formula, for silver, gold, copper, nickel and platinum.
 - **Suit up:** build an armoured suit piece by piece, paint it, size it to yourself, zoom from the metal down to real atoms, and save any piece as a 3MF file for a 3D printer. It's a costume, not protection.
 - **Squash a lattice:** pick a pattern, push down on it with your finger, and see how much it takes and where it snaps. Save it for a 3D printer, squash the real one, and see how far off the prediction was.
 - **Design:** make your own 3D parts from shapes, or draw one with your finger. Cut holes, hollow things out, mesh gears, and save it all as a 3MF file for a 3D printer.
@@ -38,7 +38,14 @@ Open [the website](https://granty451.github.io/MatterLab/), then add it to your 
 
 ## On your computer
 
-Get it from the [latest release](https://github.com/granty451/MatterLab/releases/latest): the `.exe` for Windows, the `.dmg` for a Mac with an Apple chip, or the `.AppImage` or `.deb` for Linux. It isn't signed yet, so Windows and Mac will warn you.
+Get it from the [latest release](https://github.com/granty451/MatterLab/releases/latest): `win-x64.exe` for Windows, `mac-arm64.zip` for a Mac with an Apple chip (M1 or newer), `mac-x64.zip` for an Intel Mac, or the `.AppImage` or `.deb` for Linux.
+
+It isn't signed yet, so the first time you open it you'll get a warning:
+
+- **Windows:** click **More info**, then **Run anyway**.
+- **Mac:** unzip it, drag it into Applications and open it. When the Mac blocks it, go to **System Settings, Privacy & Security**, scroll down and click **Open Anyway**.
+
+**The Mac download itself hasn't been opened on a Mac yet.** The same code passed every test on an Apple chip Mac on 30 December 2026, but these files are put together without one, because GitHub hardly ever has one free. Nobody has tried it on an Intel Mac. If it doesn't open, please [tell us](https://github.com/granty451/MatterLab/issues).
 
 **It keeps itself up to date.** On Windows and with the AppImage, a new version downloads by itself and goes in when you close the app. On a Mac or with the `.deb`, the app tells you and gives you a download button. To find new versions, it asks GitHub when it opens and every four hours.
 
@@ -59,8 +66,8 @@ npm start
 |---|---|---|
 | Windows | Yes | Yes, quickest with an NVIDIA card |
 | Linux | Yes | Yes, quickest with an NVIDIA card |
-| Mac with an Apple chip | Yes | On the processor. The engine passed on a Mac, but not yet from inside the app. |
-| Mac with an Intel chip | Yes, with its own installer | No. The PyTorch software it needs has dropped Intel Macs. |
+| Mac with an Apple chip | Yes | Yes, on the processor |
+| Mac with an Intel chip | Yes | No. The PyTorch software it needs has dropped Intel Macs. |
 
 ## The heavy physics engine
 
