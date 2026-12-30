@@ -38,6 +38,11 @@ export async function offer(name: string, blob: Blob): Promise<string | null> {
     if (!api) throw new Error("This preview can't save files. The desktop app can.")
     await api.save({ filename: name, data: blob }); return name
   }
+  // An iPhone home-screen app can't download, so hand the file to the share sheet, which has "Save to Files".
+  const file = new File([blob], name, { type: blob.type || 'application/octet-stream' })
+  if (matchMedia('(display-mode: standalone)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return name } catch (e) { if ((e as Error).name === 'AbortError') return null }
+  }
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
   return name
 }

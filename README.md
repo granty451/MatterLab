@@ -22,6 +22,10 @@ An open-source materials science and 3D design app. Right now it's an atom bench
 
 Code sets both from where a thing came from. Nobody can switch them by hand, and neither can an AI. The limits of that are in [docs/STATUS.md](docs/STATUS.md).
 
+## On your phone
+
+Open [the website](https://granty451.github.io/MatterLab/), then add it to your home screen: **Share, Add to Home Screen** on iPhone, or the menu's **Install** or **Add to Home screen** on Android. It opens like an app and works with no internet after the first visit. It's the same code as the desktop app.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22 or newer.
