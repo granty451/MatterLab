@@ -7,6 +7,7 @@ import { Left } from './Left'
 import { Right } from './Right'
 import { fromRecipe } from '../core/recipes'
 import { Simulate } from './Simulate'
+import { backToAtoms, Tour } from './Tour'
 import { useSuit } from '../suit/store'
 import { Suit } from '../suit/Suit'
 import { openPlay, usePlay } from '../play/store'
@@ -58,7 +59,7 @@ export function App() {
       <h1>MatterLab</h1>
       <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => b.set({ level: i + 1 as Level })}>{n}</button>)}</div>
       <span className="gap" />
-      {suit || play || lattice || design ? <button className="back" onClick={() => { useSuit.setState({ open: false }); usePlay.setState({ open: false }); useLattice.setState({ open: false }); useDesign.setState({ open: false }) }}>Back to atoms</button> : <>
+      {suit || play || lattice || design ? <button className="back" onClick={backToAtoms}>Back to atoms</button> : <>
       <button className="file wide" onClick={() => { setSide(null); openPlay() }}>Play</button>
       <button className="file wide" onClick={() => { setSide(null); useSuit.setState({ open: true }) }}>Suit</button>
       <button className="file wide" onClick={() => { setSide(null); openLattice() }}>Lattice</button>
@@ -69,7 +70,7 @@ export function App() {
         <button role="menuitem" onClick={() => { setMenu(false); b.load(blank(), 'New bench') }}>New, empty bench</button><button role="menuitem" onClick={open}>Open a file</button><button role="menuitem" onClick={() => store('project')}>Save project</button><hr />
         <button role="menuitem" disabled={!doc.s.cell} onClick={() => store('cif')}>Export CIF</button><button role="menuitem" onClick={() => store('xyz')}>Export XYZ</button><button role="menuitem" disabled={!doc.s.cell} onClick={() => store('poscar')}>Export POSCAR</button><button role="menuitem" onClick={() => store('png')}>Save a picture</button><hr />
         <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => { setMenu(false); b.set({ level: i + 1 as Level }) }}>{n}</button>)}</div>
-        <button role="menuitem" onClick={() => { setMenu(false); b.set({ theme: dark ? 'light' : 'dark' }) }}>{dark ? 'Light' : 'Dark'} colours</button><button role="menuitem" onClick={() => { setMenu(false); b.set({ guide: 0, seenSource: false, seenLabel: false, tool: 'select' }) }}>Show me around</button><button role="menuitem" onClick={speed}>Test 3D speed</button></div></>}</div></>}
+        <button role="menuitem" onClick={() => { setMenu(false); b.set({ theme: dark ? 'light' : 'dark' }) }}>{dark ? 'Light' : 'Dark'} colours</button><button role="menuitem" onClick={() => { setMenu(false); setSide(null); b.set({ tour: 0, guide: null, tool: 'select' }) }}>Quick intro</button><button role="menuitem" onClick={() => { setMenu(false); b.set({ guide: 0, tour: null, seenSource: false, seenLabel: false, tool: 'select' }) }}>Make graphene, step by step</button><button role="menuitem" onClick={speed}>Test 3D speed</button></div></>}</div></>}
       <input ref={file} id="openfile" type="file" hidden onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await receive(f) }} />
     </header>
 
@@ -83,9 +84,9 @@ export function App() {
         {b.level > 1 && <div className="seg" role="group" aria-label="Look along">{(['x', 'y', 'z'] as const).map((n, i) => <button key={n} onClick={() => live.scene?.look([i === 0 ? 1 : 0, i === 1 ? 1 : 0.0001, i === 2 ? 1 : 0.0001])}>{n}</button>)}</div>}
         {doc.s.cell && b.level > 1 && <button className="seg solo" aria-pressed={b.look.cell} onClick={() => b.set({ look: { ...b.look, cell: !b.look.cell } })}>Box</button>}</div>
       {b.tool === 'watch' && <Simulate />}
-      {!b.welcome && b.guide === null && b.tool !== 'watch' && doc.s.atoms.length > 1 && <button className="run" onClick={() => { setSide(null); b.set({ tool: 'watch', selection: new Set(), measure: [], look: { ...b.look, spin: false } }) }}><Icon name="play" size={18} />Simulate</button>}
-      {!b.welcome && b.guide === null && b.tool !== 'watch' && <p className="hint">{b.tool === 'add' ? `Adding ${ELEMENT[b.el].name.toLowerCase()}. ` : ''}{b.selection.size && b.tool === 'select' ? `${b.selection.size.toLocaleString()} chosen. ${coarse ? 'Drag to move.' : 'Press Delete to remove, or drag to move.'}` : coarse ? tool[3].replace(' Shift-drag to box several.', '') : tool[3]}</p>}
-      {b.welcome && <div className="welcome"><h2>Build something out of atoms.</h2><p>Start from a real material or make up your own. Every number shows where it came from.</p><div><button className="go" onClick={() => { b.set({ welcome: false, guide: 0 }); setTab('library'); setSide('left') }}>Make graphene, step by step</button><button onClick={openPlay}>Play with nanobots</button><button onClick={() => { b.set({ welcome: false }); setTab('nano'); setSide('left') }}>Make nanotech</button><button onClick={() => useSuit.setState({ open: true })}>Build a suit</button><button onClick={openLattice}>Squash a lattice</button><button onClick={openDesign}>Design a 3D part</button><button onClick={() => b.load(blank(), 'New bench')}>Empty bench</button></div></div>}
+      {!b.welcome && b.guide === null && b.tour === null && b.tool !== 'watch' && doc.s.atoms.length > 1 && <button className="run" onClick={() => { setSide(null); b.set({ tool: 'watch', selection: new Set(), measure: [], look: { ...b.look, spin: false } }) }}><Icon name="play" size={18} />Simulate</button>}
+      {!b.welcome && b.guide === null && b.tour === null && b.tool !== 'watch' && <p className="hint">{b.tool === 'add' ? `Adding ${ELEMENT[b.el].name.toLowerCase()}. ` : ''}{b.selection.size && b.tool === 'select' ? `${b.selection.size.toLocaleString()} chosen. ${coarse ? 'Drag to move.' : 'Press Delete to remove, or drag to move.'}` : coarse ? tool[3].replace(' Shift-drag to box several.', '') : tool[3]}</p>}
+      {b.welcome && b.tour === null && <div className="welcome"><h2>Build something out of atoms.</h2><p>Start from a real material or make up your own. Every number shows where it came from.</p><div><button className="go" onClick={() => { b.set({ welcome: false, guide: 0 }); setTab('library'); setSide('left') }}>Make graphene, step by step</button><button onClick={openPlay}>Play with nanobots</button><button onClick={() => { b.set({ welcome: false }); setTab('nano'); setSide('left') }}>Make nanotech</button><button onClick={() => useSuit.setState({ open: true })}>Build a suit</button><button onClick={openLattice}>Squash a lattice</button><button onClick={openDesign}>Design a 3D part</button><button onClick={() => b.load(blank(), 'New bench')}>Empty bench</button></div></div>}
       {b.guide !== null && <Guide openLeft={() => { setTab('library'); setSide('left') }} openRight={() => setSide('right')} />}
       {b.speed && <div className="guide" role="status"><h2>3D speed</h2><p>{b.speed}. Your screen's own refresh rate is the most this can show.</p><button className="go" onClick={() => { b.set({ speed: null }); cmd.undo() }}>Go back to my bench</button></div>}
       {b.toast && <p className={`toast ${b.toast.bad ? 'bad' : ''}`} role="status">{b.toast.text}</p>}
@@ -96,6 +97,7 @@ export function App() {
     {play && <Play />}
     {lattice && <Lattice />}
     {design && <Design dark={dark} />}
+    {b.tour !== null && <Tour at={b.tour} screen={suit ? 'suit' : play ? 'play' : lattice ? 'lattice' : design ? 'design' : 'atoms'} />}
     <Update />
     {table && <Table swap={table === 'swap'} close={() => setTable(null)} />}
   </div>

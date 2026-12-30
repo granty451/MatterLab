@@ -51,6 +51,12 @@ const library = async name => { if (phone) await press('.foot button:has-text("L
 const details = async f => { if (phone) await press('.foot button:has-text("Details")'); await page.waitForTimeout(350); await f(); if (phone) { await press('.panel.right .shut'); await page.waitForTimeout(350) } }
 
 await start()
+await step('the quick intro shows every screen, then lets you choose', async () => {
+  for (const [title, screen] of [['atoms', '.bench'], ['nanobots', '.play'], ['suit', '.suit'], ['lattice', '.lattice'], ['Design', '.design']]) { await page.waitForSelector(`.tour h2:has-text("${title}")`); await page.waitForSelector(screen); await page.waitForTimeout(600); await shot(`0-${title}`); await press('.tour .go') }
+  assert.equal(await page.locator('.tour,.design').count(), 0)
+  await press('text="File"'); await press('text="Quick intro"'); await press('.tour .go'); await press('text="Stay here"'); assert.equal(await page.locator('.tour').count(), 0); assert.ok(await page.locator('.play').isVisible()); await press('text="Back to atoms"')
+  await press('text="File"'); await press('text="Quick intro"'); await press('.tour .go'); await press('text="Back to atoms"'); assert.equal(await page.locator('.tour').count(), 0, 'going elsewhere ends it')
+})
 await step('opens on the welcome screen', async () => { assert.match(await page.locator('.welcome h2').innerText(), /atoms/); await shot('1-welcome') })
 await step('the guided graphene tour can be finished', async () => {
   await press('text=Make graphene, step by step'); await page.waitForTimeout(400)
