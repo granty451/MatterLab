@@ -6,6 +6,7 @@ import { Icon, Mark } from './icons'
 import { Left } from './Left'
 import { Right } from './Right'
 import { fromRecipe } from '../core/recipes'
+import { Simulate } from './Simulate'
 import { blank, useBench, useDoc, type Level, type Tool } from './store'
 
 const TOOLS: [Tool, string, string, string][] = [['select', 'Choose and move', 'V', 'Tap an atom to choose it. Drag to move it. Shift-drag to box several.'], ['add', 'Add atoms', 'A', 'Tap an atom to attach a new one, or tap empty space.'], ['bond', 'Join or cut', 'B', 'Tap two atoms.'], ['measure', 'Measure', 'M', 'Tap two, three or four atoms.']]
@@ -39,7 +40,7 @@ export function App() {
     }
     addEventListener('keydown', key); return () => removeEventListener('keydown', key)
   }, [])
-  const tool = TOOLS.find(t => t[0] === b.tool)!, close = () => setSide(null)
+  const tool = TOOLS.find(t => t[0] === b.tool) ?? TOOLS[0], close = () => setSide(null)
 
   return <div className={`app ${side ?? ''}`} onDragOver={e => e.preventDefault()} onDrop={async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) take(f.name, await f.text()) }}>
     <header>
@@ -52,12 +53,12 @@ export function App() {
         <button role="menuitem" onClick={() => { setMenu(false); b.load(blank(), 'New bench') }}>New, empty bench</button><button role="menuitem" onClick={open}>Open a file</button><button role="menuitem" onClick={() => store('project')}>Save project</button><hr />
         <button role="menuitem" disabled={!doc.s.cell} onClick={() => store('cif')}>Export CIF</button><button role="menuitem" onClick={() => store('xyz')}>Export XYZ</button><button role="menuitem" disabled={!doc.s.cell} onClick={() => store('poscar')}>Export POSCAR</button><button role="menuitem" onClick={() => store('png')}>Save a picture</button><hr />
         <div className="levels" role="group" aria-label="How much to show">{LEVELS.map((n, i) => <button key={n} aria-pressed={b.level === i + 1} onClick={() => { setMenu(false); b.set({ level: i + 1 as Level }) }}>{n}</button>)}</div>
-        <button role="menuitem" onClick={() => { setMenu(false); b.set({ theme: dark ? 'light' : 'dark' }) }}>{dark ? 'Light' : 'Dark'} colours</button><button role="menuitem" onClick={() => { setMenu(false); b.set({ guide: 0, seenSource: false, seenLabel: false }) }}>Show me around</button><button role="menuitem" onClick={speed}>Test 3D speed</button></div></>}</div>
+        <button role="menuitem" onClick={() => { setMenu(false); b.set({ theme: dark ? 'light' : 'dark' }) }}>{dark ? 'Light' : 'Dark'} colours</button><button role="menuitem" onClick={() => { setMenu(false); b.set({ guide: 0, seenSource: false, seenLabel: false, tool: 'select' }) }}>Show me around</button><button role="menuitem" onClick={speed}>Test 3D speed</button></div></>}</div>
       <input ref={file} id="openfile" type="file" hidden accept=".cif,.xyz,.extxyz,.vasp,.poscar,.json,.matterlab" onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) take(f.name, await f.text()) }} />
     </header>
 
     <Left tab={tab} setTab={setTab} done={close} />
-    <main>
+    <main className={b.tool === 'watch' ? 'watching' : ''}>
       <Bench dark={dark} />
       <nav className="rail" aria-label="Tools">{TOOLS.map(([k, n, key]) => <button key={k} aria-pressed={b.tool === k} title={`${n} (${key})`} aria-label={n} onClick={() => b.set({ tool: k, measure: [] })}><Icon name={k} /></button>)}
         <button className="tile" title="Periodic table (P)" aria-label={`Element: ${ELEMENT[b.el].name}. Open the periodic table`} onClick={() => setTable('pick')}><small>{ELEMENT[b.el].z}</small>{b.el}</button></nav>
@@ -65,7 +66,9 @@ export function App() {
         <div className="seg" role="group" aria-label="Drawing style">{([['ball', 'Balls'], ['stick', 'Sticks'], ['fill', 'Full size']] as const).map(([k, n]) => <button key={k} aria-pressed={b.look.style === k} onClick={() => b.set({ look: { ...b.look, style: k } })}>{n}</button>)}</div>
         {b.level > 1 && <div className="seg" role="group" aria-label="Look along">{(['x', 'y', 'z'] as const).map((n, i) => <button key={n} onClick={() => live.scene?.look([i === 0 ? 1 : 0, i === 1 ? 1 : 0.0001, i === 2 ? 1 : 0.0001])}>{n}</button>)}</div>}
         {doc.s.cell && b.level > 1 && <button className="seg solo" aria-pressed={b.look.cell} onClick={() => b.set({ look: { ...b.look, cell: !b.look.cell } })}>Box</button>}</div>
-      {!b.welcome && b.guide === null && <p className="hint">{b.tool === 'add' ? `Adding ${ELEMENT[b.el].name.toLowerCase()}. ` : ''}{b.selection.size && b.tool === 'select' ? `${b.selection.size.toLocaleString()} chosen. ${coarse ? 'Drag to move.' : 'Press Delete to remove, or drag to move.'}` : coarse ? tool[3].replace(' Shift-drag to box several.', '') : tool[3]}</p>}
+      {b.tool === 'watch' && <Simulate />}
+      {!b.welcome && b.guide === null && b.tool !== 'watch' && doc.s.atoms.length > 1 && <button className="run" onClick={() => { setSide(null); b.set({ tool: 'watch', selection: new Set(), measure: [], look: { ...b.look, spin: false } }) }}><Icon name="play" size={18} />Simulate</button>}
+      {!b.welcome && b.guide === null && b.tool !== 'watch' && <p className="hint">{b.tool === 'add' ? `Adding ${ELEMENT[b.el].name.toLowerCase()}. ` : ''}{b.selection.size && b.tool === 'select' ? `${b.selection.size.toLocaleString()} chosen. ${coarse ? 'Drag to move.' : 'Press Delete to remove, or drag to move.'}` : coarse ? tool[3].replace(' Shift-drag to box several.', '') : tool[3]}</p>}
       {b.welcome && <div className="welcome"><h2>Build something out of atoms.</h2><p>Start from a real material or make up your own. Every number shows where it came from.</p><div><button className="go" onClick={() => { b.set({ welcome: false, guide: 0 }); setTab('library'); setSide('left') }}>Make graphene, step by step</button><button onClick={() => { b.set({ welcome: false }); setTab('nano'); setSide('left') }}>Play with nanotech</button><button onClick={() => b.load(blank(), 'New bench')}>Empty bench</button></div></div>}
       {b.guide !== null && <Guide openLeft={() => { setTab('library'); setSide('left') }} openRight={() => setSide('right')} />}
       {b.speed && <div className="guide" role="status"><h2>3D speed</h2><p>{b.speed}. Your screen's own refresh rate is the most this can show.</p><button className="go" onClick={() => { b.set({ speed: null }); cmd.undo() }}>Go back to my bench</button></div>}

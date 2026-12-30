@@ -83,6 +83,14 @@ await step('build every kind of nanotech', async () => {
     await details(async () => { assert.equal(await label(), 'Plausible, not calculated', k); assert.match(await right() + await page.locator('#docname').inputValue(), want) })
   }
 })
+const rows = () => page.locator('.sim .live').innerText()
+await step('simulate a nanotube: settle, stretch, heat', async () => {
+  await press('.run'); await press('.sim .go'); await page.waitForSelector('.sim .end', { timeout: 60_000 }); assert.match(await page.locator('.sim .end').innerText(), /not that it would in real life/); await shot('12-settled')
+  await press('.sim .kinds button:text-is("Stretch")'); await press('.sim .go'); await page.waitForSelector('.sim .end', { timeout: 90_000 }); const g = parseFloat((await rows()).match(/Stiffness\s*([\d,]+)/)[1].replace(/,/g, '')); assert.ok(g > 800 && g < 1300, `stiffness ${g}`); await shot('13-stretched')
+  await press('.sim .kinds button:text-is("Heat")'); await press('.sim .go'); await page.waitForSelector('.sim .live:has-text("wander")', { timeout: 60_000 }); await page.waitForTimeout(1500); await press('.sim .go'); await shot('14-hot')
+  const n = await count(); await press('text=Put it back'); await page.waitForTimeout(200); assert.equal(await label(), 'Plausible, not calculated'); await press('.sim summary'); await shot('15-trust'); await press('[aria-label="Close the simulator"]'); assert.equal(await count(), n)
+})
+await step('it says no when it has no model', async () => { await library('Table salt').catch(() => library('Titanium')); await press('.run'); assert.match(await page.locator('.sim').innerText(), /no quick model/); await shot('16-no'); await press('[aria-label="Close the simulator"]') })
 await step('no part of the page spills sideways', async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
 
 if (!phone) {

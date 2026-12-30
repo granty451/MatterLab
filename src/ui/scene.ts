@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { add, centre, directions, ELEMENT, mul, openDirection, sub, toCart, type Bond, type Structure, type V3 } from '../core/structure'
 import type { Look, Tool } from './store'
 
-export interface Props { s: Structure; bonds: Bond[]; selection: Set<number>; marks: number[]; tool: Tool; el: string; look: Look; dark: boolean }
+export interface Props { s: Structure; bonds: Bond[]; selection: Set<number>; marks: number[]; tool: Tool; el: string; look: Look; dark: boolean; glow?: Float32Array | null }
 export interface Events {
   tap(id: number | null, more: boolean): void
   place(p: V3, on: number | null): void
@@ -63,9 +63,12 @@ export class Scene {
   look(axis: V3) { const { c } = this.reach(), d = this.cam.position.distanceTo(this.ctl.target); this.glide = { from: this.cam.position.clone(), to: v(c).addScaledVector(v(axis).normalize(), d), a: this.ctl.target.clone(), b: v(c), t: 0 }; this.poke() }
 
   update(p: Props) { const old = this.p; this.p = p
-    this.r.domElement.style.cursor = p.tool === 'select' ? 'grab' : 'crosshair'
+    this.r.domElement.style.cursor = p.tool === 'select' || p.tool === 'watch' ? 'grab' : 'crosshair'
     if (p.tool !== 'add') this.ghost.visible = this.ghostStick.visible = false
     this.build(!old || old.s !== p.s || old.look !== p.look || old.dark !== p.dark); this.poke() }
+
+  /** Draws atoms in new places without going through the page. */
+  show(s: Structure, bonds: Bond[], glow: Float32Array | null = null) { if (this.p) this.update({ ...this.p, s, bonds, glow }) }
 
   private radius(el: string) { return p_r(el, this.p.look.style) }
   private colour(el: string) { return el === 'C' ? (this.p.dark ? '#8b979a' : '#3a4447') : el === 'H' && !this.p.dark ? '#f4f6f5' : ELEMENT[el].color }
@@ -75,20 +78,20 @@ export class Scene {
     const m = new THREE.InstancedMesh(geo(), mat, Math.max(16, Math.ceil(n * 1.3))); m.count = n; m.frustumCulled = false; m.userData.detail = detail; this.scene.add(m); return m
   }
   private build(shape: boolean) {
-    const { s, bonds, selection, marks, look } = this.p, n = s.atoms.length, M = new THREE.Matrix4(), C = new THREE.Color(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0)
+    const { s, bonds, selection, marks, look, glow } = this.p, tint = (i: number) => { C.set(this.colour(s.atoms[i].el)); return glow ? heat(C, glow[i]) : C }, n = s.atoms.length, M = new THREE.Matrix4(), C = new THREE.Color(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0)
     // Fewer triangles per atom when there are more atoms.
     const detail = n > 20000 ? 1 : n > 4000 ? 2 : n > 800 ? 3 : 5
     if (shape) {
       this.atoms = this.mesh(this.atoms, n, () => new THREE.IcosahedronGeometry(1, detail), this.mat, detail)
-      s.atoms.forEach((a, i) => { const r = this.radius(a.el); this.atoms!.setMatrixAt(i, M.makeScale(r, r, r).setPosition(...a.p)); this.atoms!.setColorAt(i, C.set(this.colour(a.el))) })
+      s.atoms.forEach((a, i) => { const r = this.radius(a.el); this.atoms!.setMatrixAt(i, M.makeScale(r, r, r).setPosition(...a.p)); this.atoms!.setColorAt(i, tint(i)) })
       const w = STICK[look.style], list = w ? bonds : [], sides = n > 8000 ? 6 : n > 2000 ? 10 : 20, A = new THREE.Vector3(), B = new THREE.Vector3(), S = new THREE.Vector3()
       this.sticks = this.mesh(this.sticks, list.length * 2, () => new THREE.CylinderGeometry(1, 1, 1, sides, 1, true), this.mat, sides)
       list.forEach((b, k) => {
         const a = s.atoms[b.i], c = s.atoms[b.j], t = s.cell ? toCart(s.cell, b.s) : [0, 0, 0] as V3, d = sub(add(c.p, t), a.p)
         A.set(...d); const L = A.length(); q.setFromUnitVectors(up, A.normalize()); S.set(w, L / 2, w)
         // Two halves, each in its own atom's colour. Across the edge of a box each half stays with its atom.
-        this.sticks!.setMatrixAt(2 * k, M.compose(B.set(...a.p).addScaledVector(A, L / 4), q, S)); this.sticks!.setColorAt(2 * k, C.set(this.colour(a.el)))
-        this.sticks!.setMatrixAt(2 * k + 1, M.compose(B.set(...c.p).addScaledVector(A, -L / 4), q, S)); this.sticks!.setColorAt(2 * k + 1, C.set(this.colour(c.el)))
+        this.sticks!.setMatrixAt(2 * k, M.compose(B.set(...a.p).addScaledVector(A, L / 4), q, S)); this.sticks!.setColorAt(2 * k, tint(b.i))
+        this.sticks!.setMatrixAt(2 * k + 1, M.compose(B.set(...c.p).addScaledVector(A, -L / 4), q, S)); this.sticks!.setColorAt(2 * k + 1, tint(b.j))
       })
       if (this.box) { this.scene.remove(this.box); this.box.geometry.dispose(); (this.box.material as THREE.Material).dispose(); this.box = undefined }
       if (s.cell && look.cell) {
@@ -207,4 +210,7 @@ export class Scene {
   card() { const gl = this.r.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) }
   dispose() { this.dead = true; cancelAnimationFrame(this.raf); this.stop.abort(); this.watch.disconnect(); this.ctl.dispose(); for (const m of [this.atoms, this.sticks, this.halo]) { m?.geometry.dispose(); m?.dispose() } this.r.dispose(); this.el.replaceChildren() }
 }
+const HOT = [[0.15, '#7a2f8f'], [0.35, '#d8374a'], [0.6, '#ff8a1f'], [0.95, '#ffc21a']].map(([t, c]) => [t, new THREE.Color(c as string)] as [number, THREE.Color])
+/** Blends an atom's own colour towards purple, red, orange and yellow. */
+function heat(c: THREE.Color, t: number) { let at = 0, from: THREE.Color | null = null; for (const [q, to] of HOT) { if (t < q) return from ? c.copy(from).lerp(to, (t - at) / (q - at)) : c.lerp(to, t / q); at = q; from = to } return c.copy(from!) }
 const p_r = (el: string, style: Look['style']) => style === 'stick' ? SIZE.stick : (style === 'fill' ? SIZE.fill : SIZE.ball) * Math.max(0.45, style === 'fill' ? ELEMENT[el].r : 0.35 + ELEMENT[el].r * 0.6)

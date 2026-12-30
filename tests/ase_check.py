@@ -18,3 +18,16 @@ import json
 from ase.build import molecule
 for m in json.load(open("src/data/molecules.json", encoding="utf8")):
     a = molecule(m["id"].upper()); same(m["name"], Atoms([x[0] for x in m["atoms"]], [x[1:] for x in m["atoms"]]), a, 1e-3)
+
+from ase.calculators.tersoff import Tersoff, TersoffParameters
+for m in json.load(open(d / "forces.json")):
+    a, t, P = Atoms([x[0] for x in m["atoms"]], [x[1:] for x in m["atoms"]], cell=m["cell"], pbc=m["pbc"]), m["table"], {}
+    els = sorted(set(a.get_chemical_symbols()))
+    for i in els:
+        for j in els:
+            for k in els:
+                c, dd, h, n, beta, l2, B, l1, A, R, D = t[f"{i} {j}"]; R, D = t[f"{i} {k}"][-2:]
+                P[i, j, k] = TersoffParameters.from_list([3, 1, 0, c, dd, h, n, beta, l2, B, R, D, l1, A])
+    a = a.repeat([2 if p and a.cell.lengths()[q] < 7 else 1 for q, p in enumerate(a.pbc)]); times = len(a) // len(m["atoms"]); a.calc = Tersoff(P)
+    e, f = a.get_potential_energy() / times, a.get_forces()[:len(m["atoms"])]; worst = np.abs(f.ravel() - m["f"]).max()
+    assert abs(e - m["e"]) < 1e-5 * abs(e) and worst < 1e-4, (m["name"], e, m["e"], worst); print("ok", f"forces in {m['name']}, {e:.3f} eV, worst difference {worst:.1e} eV/Å")

@@ -8,6 +8,18 @@
 
 Materials Project values were rounded and matched to cards. Nothing was invented to fill a gap: if there's no sourced number, the card has none.
 
+## Models in the simulator
+
+| Model | Used for | Paper |
+|---|---|---|
+| Tersoff, tuned for graphene | Sheets, tubes and buckyballs | Lindsay and Broido, Physical Review B 81, 205441 (2010) |
+| Tersoff | Diamond, silicon, germanium, silicon carbide | Tersoff, Physical Review B 39, 5566 (1989), with its correction |
+| Tersoff, for boron nitride | Flat boron nitride, with or without carbon | Kınacı and others, Physical Review B 86, 115410 (2012) |
+| Graphitic Lennard-Jones | The pull between separate carbon layers | Girifalco, Hodak and Lee, Physical Review B 62, 13104 (2000) |
+| Sutton-Chen | Copper, silver, gold, nickel, platinum | Sutton and Chen, Philosophical Magazine Letters 61, 139 (1990) |
+
+The Tersoff numbers were read from the parameter files that come with LAMMPS, which name these papers. The other two were read from later papers that reuse them (arXiv 0811.0221 and cond-mat/9709114). Nobody has opened the originals yet. The code is our own.
+
 ## Rules a value must pass
 
 `npm run check:cards` fails the build if a value:

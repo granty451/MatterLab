@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { fromRecipe, readProject, writeProject, type Doc, type Recipe } from '../core/recipes'
 import { empty, findBonds, geometryChecks, type Bond, type Check, type Structure } from '../core/structure'
 
-export type Tool = 'select' | 'add' | 'bond' | 'measure'
+export type Tool = 'select' | 'add' | 'bond' | 'measure' | 'watch'
 export type Level = 1 | 2 | 3
 export interface Look { style: 'ball' | 'stick' | 'fill'; cell: boolean; spin: boolean }
 interface Step { label: string; doc: Doc }
@@ -23,7 +23,7 @@ interface State {
   set: (p: Partial<State>) => void
   load: (d: Doc, label?: string) => void
   make: (r: Recipe) => void
-  edit: (label: string, s: Structure, selection?: Iterable<number>) => void
+  edit: (label: string, s: Structure, selection?: Iterable<number>, how?: string) => void
   rename: (name: string) => void
   jump: (to: number) => void
   say: (text: string, bad?: boolean) => void
@@ -45,8 +45,8 @@ export const useBench = create<State>((set, get) => ({
   set: p => set(p),
   load: (doc, label) => set(st => ({ steps: [...st.steps.slice(0, st.at + 1), { label: label ?? doc.name, doc }].slice(-KEEP), at: Math.min(st.at + 1, KEEP - 1), selection: new Set(), measure: [], preview: null, fit: st.fit + 1, welcome: false, look: { ...st.look, spin: false } })),
   make: r => { try { get().load(fromRecipe(r)) } catch (e) { get().say((e as Error).message, true) } },
-  edit: (label, s, selection) => set(st => {
-    const doc: Doc = { ...st.steps[st.at].doc, s, edited: true, recipe: undefined }, ids = new Set(s.atoms.map(a => a.id))
+  edit: (label, s, selection, how) => set(st => {
+    const doc: Doc = { ...st.steps[st.at].doc, s, edited: true, recipe: undefined, ...(how && { how: how.slice(0, 400) }) }, ids = new Set(s.atoms.map(a => a.id))
     return { steps: [...st.steps.slice(0, st.at + 1), { label, doc }].slice(-KEEP), at: Math.min(st.at + 1, KEEP - 1), preview: null, selection: new Set([...(selection ?? st.selection)].filter(i => ids.has(i))), measure: st.measure.filter(i => ids.has(i)), welcome: false, look: { ...st.look, spin: false } }
   }),
   rename: name => set(st => ({ steps: st.steps.map((x, i) => i === st.at ? { ...x, doc: { ...x.doc, name } } : x) })),

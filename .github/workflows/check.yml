@@ -32,7 +32,7 @@ jobs:
   desktop:
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest, macos-latest, ubuntu-latest] }
+      matrix: { os: [windows-latest, macos-latest, macos-15-intel, ubuntu-latest] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -49,7 +49,7 @@ jobs:
         run: |
           Start-Process (Get-Item release/*.exe).FullName -ArgumentList '/S' -Wait
           node tests/ui/app.mjs "$env:LOCALAPPDATA/Programs/matterlab/MatterLab.exe"
-      - name: Install and use it (Mac)
+      - name: Install and use it (Mac, Apple chip or Intel)
         if: runner.os == 'macOS'
         run: |
           hdiutil attach release/*.dmg -mountpoint /tmp/dmg && cp -R /tmp/dmg/MatterLab.app /Applications/
@@ -61,7 +61,7 @@ jobs:
           xvfb-run -a node tests/ui/app.mjs /opt/MatterLab/matterlab
       - uses: actions/upload-artifact@v4
         with:
-          name: MatterLab-${{ runner.os }}
+          name: MatterLab-${{ runner.os }}-${{ runner.arch }}
           path: |
             release/*.exe
             release/*.dmg

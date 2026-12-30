@@ -27,9 +27,28 @@ Engine results on a processor, with MACE-MPA-0. The 2% limit was picked after se
 
 Pass mark: a beginner builds graphene unaided and can say where each number came from. **Open.** A script can finish the guided tour, but no beginner has tried it.
 
+## The built-in simulator
+
+| Check | Result |
+|---|---|
+| Tersoff forces against ASE, a separate library | Match to 12 decimal places on 7 structures |
+| Metal and layer forces against the slope of the energy | Match |
+| Energy when left alone | Stays put to within 0.001 eV per atom |
+| Diamond, silicon and germanium cell size and energy | Match the values usually quoted for Tersoff's model |
+| Metal cell size, and energy holding each atom | Within 1% and 6% of textbook values |
+| Gap between two carbon layers | 3.4 Å, about right |
+| Graphene stiffness | 1,053 GPa. The library's calculated value is 1,050. |
+
+What it can't do:
+
+- **It never shows something breaking.** Carbon models get bonds wrong past 1.8 Å, so MatterLab stops there.
+- **Metals are rough.** They melt too cool, and stiffness can be well off.
+- **Sliding is too easy.** The simple formula between carbon layers has too little friction.
+- **Keeping a simulated shape doesn't raise its label.** It still says "Untested idea".
+
 ## Known limits
 
-- **Nothing is simulated.** Shapes are ideal and haven't been allowed to settle.
+- **Presets are ideal shapes.** They haven't been allowed to settle until you press Settle.
 - **Bonds are drawn by distance.** They aren't calculated, and there are no double bonds.
 - **Shape checks only look at distances and bond counts.** Passing them doesn't mean stable.
 - **No second reviewer has checked the material cards.** A script confirms each number is on the cited page. Nobody has opened the original papers.
