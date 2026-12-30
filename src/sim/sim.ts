@@ -102,7 +102,7 @@ export function actions(s: Structure, m: Model): Record<Action, string | null> {
 }
 const nested = (s: Structure, m: Model) => { const r = [...Array(m.groups)].map((_, g) => { const a = s.atoms.filter((_, i) => m.group[i] === g), c = centre(a); return a.reduce((q, b) => q + Math.hypot(b.p[0] - c[0], b.p[1] - c[1]), 0) / a.length }); const [x, , z] = span(s); return z > 8 && x > 8 && Math.max(...r) - Math.min(...r) > 2 }
 /** Area that carries the load. One layer of carbon counts as 3.35 Å thick, the usual convention. */
-function area(s: Structure, cell: Cell, k: number): number {
+export function area(s: Structure, cell: Cell, k: number): number {
   const on = s.pbc.filter(Boolean).length; if (on === 3) return volume(cell) / cell[k][k]
   const other = [0, 1, 2].filter(q => q !== k), side = on === 2 ? cell[other.find(q => s.pbc[q])!][other.find(q => s.pbc[q])!] : 0
   if (on === 2) return side * 3.35
@@ -152,7 +152,7 @@ export function start(s0: Structure, act: Action, kelvin: number, random?: () =>
       }
     }
     if (act === 'stretch') {
-      const k = s.pbc[2] && !(s.pbc[0] || s.pbc[1]) ? 2 : axes[0], side = axes.filter(a => a !== k), pre = sim.settleBox(axes, tol)
+      const k = axes[0], side = axes.filter(a => a !== k), pre = sim.settleBox(axes, tol)
       for (let r = pre.next(); !r.done; r = pre.next()) yield first(r.value)
       const A = area(sim.structure(), sim.cell!, k), stress = () => sim.w[k] / (A * sim.cell![k][k]) * GPA, zero = stress(); let top = 0, young = 0
       points.push([0, 0]); const out = (strain: number): Now => ({ state: 'Pulling, then letting it settle, over and over', rows: [['Stretched by', num(strain * 100, 2), '%'], ['Pull needed', num(points.at(-1)![1], 1), 'GPa'], ...(young ? [['Stiffness', num(young), 'GPa'] as [string, string, string]] : []), ...count()], graph: { x: 'Stretch, %', y: 'Pull, GPa', points } })

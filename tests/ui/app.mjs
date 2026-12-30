@@ -2,7 +2,7 @@
 //   node tests/ui/app.mjs                 the desktop app from this folder
 //   node tests/ui/app.mjs <path to app>   an installed or packaged copy
 //   node tests/ui/app.mjs --phone         the single-page preview, at phone size with touch
-// Set SHOTS=<folder> to keep screenshots.
+// Set SHOTS=<folder> to keep screenshots, and HEAVY=1 to download, set up and use the heavy engine too (a few GB).
 import assert from 'node:assert/strict'
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -179,6 +179,19 @@ if (!phone) {
     await press('.levels button:has-text("Intermediate")'); await library('Diamond'); const n = await count(); await press('.xyz button:has-text("Repeat")'); await page.waitForTimeout(700); assert.equal(await count(), n * 8); assert.equal(await label(), 'Made and tested'); await shot('8-diamond')
   })
   await step('invent a crystal', async () => { await press('[role=tab]:has-text("Crystal")'); await page.selectOption('#seatA', 'Au').catch(async () => page.locator('[id^=seat]').first().selectOption('Au')); await press('.maker .go'); await page.waitForTimeout(700); assert.match(await label(), /Untested idea|Conflicts/); await press('.levels button:has-text("Advanced")'); await shot('9-advanced') })
+  await step('the heavy engine explains itself first', async () => {
+    await library('Copper'); await press('.run'); await press('.which button:text-is("Heavy")'); await page.waitForSelector('.sim .setup, .sim p:has-text("Intel Macs")'); await shot('17-heavy'); if (!process.env.HEAVY) await press('[aria-label="Close the simulator"]')
+  })
+  if (process.env.HEAVY) await step('set up the heavy engine, stretch copper, heat salt', async () => {
+    const done = page.waitForSelector('.sim .kinds button:text-is("Stretch"):not([aria-disabled])', { timeout: 900_000 }), bad = page.waitForSelector('.toast:has-text("Setting up")', { timeout: 900_000 }); done.catch(() => {}); bad.catch(() => {})
+    await press('.setup .go'); let said = ''; const tell = setInterval(async () => { const t = await page.locator('.setup p').first().innerText({ timeout: 500 }).catch(() => ''); if (t && t !== said) console.log('  ', said = t) }, 1000)
+    await Promise.race([done, bad.then(async t => { throw new Error(await t.innerText()) })]).finally(() => clearInterval(tell)); await shot('18-heavy-ready')
+    await press('.sim .kinds button:text-is("Stretch")'); await press('.sim .go'); await page.waitForSelector('.sim .live:has-text("Stiffness")', { timeout: 400_000 }); await press('.sim .go'); await page.waitForSelector('.sim .drag'); await shot('19-heavy-stretched'); const text = await rows(), g = parseFloat(text.match(/Stiffness\s*([\d,]+)/)[1]); assert.ok(g > 50 && g < 72, text) // 56 to 61 when worked out separately, 67 measured.
+    await page.locator('.sim .drag input').fill('1'); await press('text=Put it back')
+    await library('Table salt'); await press('.which button:text-is("Heavy")').catch(() => {}); await press('.sim .kinds button:text-is("Heat")'); await press('.sim .go'); await page.waitForSelector('.sim .live:has-text("wander")', { timeout: 120_000 })
+    const time = async () => parseFloat((await rows()).match(/Time passed\s*([\d.]+)/)[1]); await page.waitForTimeout(3000); await press('.sim .go'); await page.waitForTimeout(400); const held = await time(); await page.waitForTimeout(1500); assert.equal(await time(), held); await press('.sim .go'); await page.waitForTimeout(3000); assert.ok(await time() > held, 'carries on after a pause'); await shot('20-heavy-hot'); await press('.sim .go')
+    await press('.sim summary'); assert.match(await page.locator('.sim details').innerText(), /running on/); await press('text=Remove the heavy engine'); await page.waitForSelector('.setup .go', { timeout: 60_000 }); assert.ok(!existsSync(join(tmp, 'settings', 'engine')), 'nothing left behind'); await press('[aria-label="Close the simulator"]')
+  })
   await step('dark colours', async () => { await press('text="File"'); await press('text=Dark colours'); await page.waitForTimeout(300); await shot('10-dark'); await press('.rail .tile'); await shot('11-table'); await page.keyboard.press('Escape'); await press('text="File"'); await press('text=Light colours') })
   await step('save a project folder, quit, reopen it', async () => {
     await library('Magnesium oxide').catch(() => library('Copper')); const n = await count(), name = await page.locator('#docname').inputValue()
@@ -191,6 +204,6 @@ if (!phone) {
     await library('Copper'); await pick(join(tmp, dir, 'matterlab.json')); await page.keyboard.press('Control+o'); await page.waitForSelector('.toast:has-text("Opened")'); assert.equal(await count(), n); assert.equal(await page.locator('#docname').inputValue(), name); assert.equal(await label(), 'Made and tested')
     await pick(join(tmp, 'out.cif')); await page.keyboard.press('Control+o'); await page.waitForFunction(() => document.querySelector('#docname').value === 'out'); assert.equal(await count(), n); assert.equal(await label(), 'Untested idea')
   })
-  await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'open,save,saveProject']))
+  await step('the page has no way into the computer', async () => assert.deepEqual(await page.evaluate(() => [typeof window.require, typeof window.process, Object.keys(window.matter).sort().join()]), ['undefined', 'undefined', 'engine,open,save,saveProject']))
 }
 assert.deepEqual(errors, []); await app.close(); console.log('All good')

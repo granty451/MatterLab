@@ -6,6 +6,13 @@ interface Desktop {
   open(): Promise<{ name: string; text: string } | null>
   save(name: string, data: string, kind: 'text' | 'binary'): Promise<string | null>
   saveProject(name: string, files: Record<string, string>): Promise<string | null>
+  engine: EngineLink
+}
+/** The heavy physics engine, a separate program that only the desktop app can set up and run. */
+export interface EngineLink {
+  state(): Promise<{ cannot: string | null; ready: boolean; busy: boolean }>
+  setUp(): Promise<void>; cancel(): Promise<void>; remove(): Promise<void>
+  send(m: object): Promise<void>; hear(f: (m: any) => void): () => void
 }
 declare global { interface Window { matter?: Desktop; claude?: { use(name: string): Promise<any> } } }
 export const desktop = typeof window === 'undefined' ? undefined : window.matter
