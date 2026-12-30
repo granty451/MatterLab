@@ -46,6 +46,6 @@ describe('suit', () => {
     expect(x).toContain('A &amp; &quot;B&quot;'); expect(x).toContain('unit="millimeter"'); expect(x.match(/<vertex /g)!.length).toBe(list.reduce((n, s) => n + s.mesh.points.length, 0)); expect(x.match(/<triangle /g)!.length).toBe(list.reduce((n, s) => n + s.mesh.faces.length, 0))
   })
   it('survives a damaged save', () => {
-    expect(tidy(null).on).toHaveLength(PIECES.length); expect(tidy({ body: { height: 9999, chest: 'x' }, on: ['belt', 'cape'], colours: { main: 'red' }, printer: 'toString', metal: 77 })).toMatchObject({ body: { height: LIMITS.height[1], chest: guess(178).chest }, on: ['belt'], colours: { main: '#a3121c' }, printer: 'common', metal: 0 })
+    expect(tidy(null).on).toHaveLength(PIECES.length); expect(tidy({ body: { height: 9999, chest: 'x' }, on: ['belt', 'cape'], colours: { main: 'red' }, printer: 'toString', metal: 77 })).toMatchObject({ body: { height: LIMITS.height[1], chest: guess(178).chest }, on: ['belt'], colours: { main: '#07434d' }, printer: 'common', metal: 0 })
   })
 })

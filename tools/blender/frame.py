@@ -90,6 +90,8 @@ class Dome:
     def any(self, q, r=3): return soft(Polygon(q), r)
     def half(self, q, r=3): return self.any([*q, *[(-x, y) for x, y in q[::-1]]], r)
     def both(self, q, r=3): return shapely.union_all([self.any(q, r), self.any([(-x, y) for x, y in q], r)])
+    def line(self, *q): return LineString(q)
+    def lines(self, *q): return shapely.union_all([self.line(*q), self.line(*[(-x, y) for x, y in q])])
     def slots(self, x, y, tall=26, wide=5): return [soft(shapely.box(s * x - wide / 2, y - tall / 2, s * x + wide / 2, y + tall / 2), 1) for s in (1, -1)]
 
 

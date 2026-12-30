@@ -41,62 +41,71 @@ def vents(w, x, y, n, step, wide, tall, tilt=0, both=True):
             cx, cy = w.dot(x, y); cx += tilt * i; cy += i * step; q = [(s * (cx + a), cy + b) for a, b in ((-wide / 2, -tall / 2), (wide / 2, -tall / 2 + 2), (wide / 2, tall / 2 + 2), (-wide / 2, tall / 2))]; out.append(raised(soft(Polygon(q), .8), -1.7, .5))
     return out
 
-# ---- Chest, back, stomach and belt ----
-def torso_bulk(a, t): f, b = np.abs(a), np.abs(np.abs(a) - 180); return 15 * bump(f, t, 0, 52, 67, 12) + 5 * bump(f, t, 34, 22, 65, 8) + 10 * bump(b, t, 30, 40, 70, 13) + 4 * bump(f, t, 90, 40, 60, 14) + 7 * bump(f, t, 0, 24, 14, 9) + 6 * bump(b, t, 30, 30, 10, 9)
-T = torso.form(bulk=torso_bulk, smooth=(4.5, 3)); front, rear = Wrap(torso, T), Wrap(torso, T, 180); front2, rear2 = (Wrap(upper, upper.form(9, smooth=(3, 1.6), wide=(5, 3)), a) for a in (0, 180)); seat = Wrap(lower, lower.form(bulk=torso_bulk, smooth=(3, 3)), 180); lamp = front.dot(0, 71.5)
-disc = lambda r, n=32: Point(lamp).buffer(r, quad_segs=n // 4)
-def lamp_hex(r): return Polygon([(lamp[0] + r * np.sin(np.radians(60 * i)), lamp[1] + r * np.cos(np.radians(60 * i))) for i in range(6)])
-s = front.half([(0, 51.5), (12, 50), (26, 50.5), (44, 53), (62, 58.5), (66, 64), (58, 69), (53, 75), (50, 82), (48, 87.6), (34, 91), (20, 88.6), (12, 85.4), (0, 84)], 4)
-pec = front.both([(8.5, 56), (22, 54), (40, 56.5), (54, 62), (50, 69), (45, 77), (40, 84), (24, 84), (18.5, 78), (15.5, 70), (10, 64)], 5)
-add('chest', 'plate', 'Chest plate', 'main', torso, front, s, 3.2, [raised(pec, 6.5, 7), raised(front.both([(15, 60), (36, 60.5), (46, 63.5), (42, 71), (35, 78), (26, 76), (21, 71)], 4), 2.6, 4), lip(s, 4.5), raised(disc(48), 4.5, 3), raised(disc(40), -2.6, 1.6), groove(front.lines((9, 84), (12, 78.5), (0, 78.5)), 1.3, 1), *vents(front, 37, 58, 3, 6.5, 30, 3.4), bolt(*front.dot(38, 87.2)), bolt(*front.dot(-38, 87.2)), bolt(*front.dot(59, 63.3)), bolt(*front.dot(-59, 63.3)), groove(front.lines((0, 57), (5, 58), (8.5, 64), (13, 70)), 1.3, 1)], [disc(34), *front.slots(61.5, 60.4, tall=22)], 9)
-add('chest', 'ring', 'Light ring', 'trim', torso, front, disc(33.2).difference(disc(25.2)), 5.4, [raised(disc(30.6).difference(disc(27.4)), 1.6, .8), *[raised(shapely.affinity.rotate(shapely.box(lamp[0] - 2, lamp[1] + 25, lamp[0] + 2, lamp[1] + 34), 45 * i + 22.5, origin=lamp), -1.8, .4) for i in range(8)]], (), 6)
-add('chest', 'lamp', 'Light cover', 'light', torso, front, disc(24.6), 3, [raised(disc(22), 1.4, 2), raised(disc(13), 1.2, 1.5), groove(disc(17.5).boundary, .8, .7)], (), 6)
-s = front2.half([(0, 85.6), (12, 87), (20, 90.2), (34, 92.8), (60, 94.6), (84, 95), (84, 99.6), (50, 99.6), (24, 98.4), (0, 96)], 2.5); add('chest', 'collar', 'Collar, front', 'trim', torso, front2, s, 2.8, [inner(s, 4, 2, 2), groove(front2.lines((0, 91.4), (24, 95.6), (84, 97)), 1.2, 1)], (), 6)
-s = rear2.half([(0, 95), (30, 94.8), (60, 94.6), (94, 95), (94, 99.6), (50, 100.4), (0, 100.4)], 2.5); add('back', 'collar', 'Collar, back', 'trim', torso, rear2, s, 2.8, [inner(s, 4, 2, 2), groove(rear2.lines((0, 97.8), (94, 97)), 1.2, 1)], (), 6)
-for z in (1, -1):
-    f = lambda q, r=3: front2.any([(z * a, b) for a, b in q], r); s = f([(51, 88.4), (62, 88), (78, 90.6), (86, 94), (62, 93.8), (37, 92), (47, 90)]); add('chest', 'yoke', 'Shoulder yokes, front', 'main', torso, front2, s, 3, [inner(s, 6, 2.6, 3), lip(s, 3.2)], (), 7)
-    f = lambda q, r=3: rear2.any([(z * a, b) for a, b in q], r); s = f([(46, 91.6), (52, 88), (64, 88), (78, 90.6), (86, 94), (62, 93.8), (30, 94.2)]); add('back', 'yoke', 'Shoulder yokes, back', 'main', torso, rear2, s, 3, [inner(s, 6, 2.6, 3), lip(s, 3.2)], (), 7)
-    f = lambda q, r=3: front.any([(z * a, b) for a, b in q], r); s = f([(68, 53.4), (88, 54), (104, 54.4), (102, 61), (88, 62.4), (72, 61), (70, 57)]); add('chest', 'ribs', 'Side ribs', 'trim', torso, front, s, 3, [raised(f([(75, y), (100, y + 1), (99, y + 3), (76, y + 2.4)], 1), 2.6, 1.6) for y in (55.4, 58.4)], (), 8)
-for i in range(2): y = 99.9 + i * 2.7; s = front2.half([(0, y), (178, y + .6), (178, y + 3), (0, y + 2.4)], 1); add('chest', 'neck', 'Neck rings', 'dark', torso, front2, s, 2.6, [raised(front2.half([(0, y + .7), (174, y + 1.2), (174, y + 2.4), (0, y + 1.7)], .6), 1.6, 1.2)], (), 8)
-for i, (lo, hi, role) in enumerate([(42.4, 49.6, 'trim'), (34.4, 41.8, 'main'), (26.4, 33.8, 'trim')]):
-    m = (hi - lo); s = front.half([(0, lo + .6), (4, lo), (24, lo + .4), (33, lo + 1.6), (36, hi + .4), (22, hi), (4, hi - .3), (0, hi + .3)], 2.5); pad = front.both([(3, lo + 1.3), (22, lo + 1.5), (28, lo + 2.6), (30, hi - 1.1), (21, hi - 1.4), (3, hi - 1.5)], 3)
-    add('belly', f'band{i + 1}', f'Stomach plate {i + 1}', role, torso, front, s, 3, [raised(pad, 3.6, 4), groove(front.line((0, lo - 1), (0, hi + 1)), 1.6, 1.2), groove(front.lines((9, (lo + hi) / 2), (21, (lo + hi) / 2 + .3)), 1.1, .9)], front.slots(32.6, (lo + hi) / 2 + 1, tall=22, wide=4), 9)
-    for z in (1, -1):
-        w = Wrap(torso, T, 0); q = [(z * a, b) for a, b in [(36.5, lo + 1.8), (56, lo + 4.4), (80, lo + 5.6), (82, hi + 4.8), (58, hi + 3.8), (39.5, hi + .8)]]; s = w.any(q, 2.5)
-        add('belly', f'side{i + 1}', f'Side plate {i + 1}', 'main' if role == 'trim' else 'trim', torso, w, s, 2.8, [inner(s, 6, 2.4, 3), raised(w.any([(z * 60, lo + 7), (z * 74, lo + 7.8), (z * 74, lo + 8.8), (z * 60, lo + 8)], .6), -1.6, .5)], w.slots(76.5, (lo + hi) / 2 + 5, tall=22, wide=4)[0 if z > 0 else 1:][:1], 9)
-s = front.half([(0, 1.5), (8, 3), (15, 8), (24, 12.8), (44, 16.2), (84, 17.6), (84, 25), (40, 25), (0, 25.6)], 3)
-add('belt', 'front', 'Belt front', 'main', torso, front, s, 3, [raised(front.half([(0, 5), (6.5, 6.5), (13, 12), (17, 17), (13, 22), (0, 22.6)], 3), 4.5, 4), raised(front.half([(0, 10), (6, 12), (9, 16.5), (6, 20), (0, 20.4)], 2), 1.8, 2), raised(front.both([(26, 16.4), (46, 18.4), (76, 19.4), (76, 23.4), (46, 23.2), (26, 23.2)], 2), 5, 3), *vents(front, 52, 21.3, 1, 0, 30, 5), lip(s, 4)], front.slots(80.5, 21.4, tall=26, wide=4), 9)
-s = rear.half([(0, 5), (14, 6.5), (34, 11), (60, 15), (84, 17.6), (84, 25), (40, 25), (0, 25.4)], 3)
-add('belt', 'back', 'Belt back', 'main', torso, rear, s, 3, [raised(rear.both([(9, 9), (22, 10.5), (44, 15.5), (44, 18), (9, 17.6)], 3), 3.5, 4), raised(rear.both([(9, 19.4), (44, 19.6), (76, 19.8), (76, 23.4), (9, 23.6)], 2), 5, 3), raised(rear.half([(0, 8), (5, 9), (5, 24), (0, 24)], 2), 3, 2), lip(s, 4)], rear.slots(80.5, 21.4, tall=26, wide=4), 9)
-s = rear.both([(8, 53), (30, 50.5), (52, 52.5), (72, 58.5), (72, 64), (62, 69), (55, 76), (49, 84), (43, 90), (24, 93.4), (8, 93.6)], 4)
-for z in (1, -1):
-    s = rear.any([(z * a, b) for a, b in [(7, 53), (30, 50.5), (52, 52.5), (72, 58.5), (72, 64), (62, 69), (55, 76), (49, 84), (43, 90), (24, 93.4), (7, 93.6)]], 4); f = lambda q, r=4: rear.any([(z * a, b) for a, b in q], r)
-    add('back', 'left' if z < 0 else 'right', f"Back, {'left' if z < 0 else 'right'} side", 'main', torso, rear, s, 3.2, [raised(f([(12, 58), (34, 56), (58, 61), (52, 70), (42, 80), (28, 88), (12, 88)]), 6, 7), raised(f([(17, 66), (34, 62), (46, 66), (36, 76), (24, 83), (17, 82)]), 2.6, 4), lip(s, 4.5), *[raised(f([(20 + i * 1.6, 68 + i * 3), (36 - i * 2.6, 66 + i * 3), (36 - i * 2.6, 67 + i * 3), (20 + i * 1.6, 69 + i * 3)], .5), -1.8, .5) for i in range(4)], bolt(*rear.dot(z * 36, 87)), bolt(*rear.dot(z * 65, 62.5))], [f([(66.4, 60.6), (68.2, 60.8), (68.2, 64), (66.4, 63.8)], .8)], 9)
-for i in range(11):
-    y = 26.6 + i * 6.05; w = 5.6 if y > 52 else 8; s = rear.half([(0, y + .9), (w * .6, y), (w, y + 1.6), (w * .92, y + 4.6), (w * .5, y + 5.4), (0, y + 6)], 1.6); add('back', 'spine', 'Spine', 'dark', torso, rear, s, 3.4, [raised(rear.half([(0, y + 1.9), (w * .5, y + 1.5), (w * .5, y + 4), (0, y + 4.8)], 1), 3.2, 2)], (), 8)
-for i, (lo, hi) in enumerate([(26.6, 38.4), (39.2, 50)]):
-    for z in (1, -1):
-        s = rear.any([(z * a, b) for a, b in [(10, lo), (40, lo + .4), (70, lo + 4), (74, hi + 2.4 + i * 1.6), (50, hi + (0 if i else 1.2)), (28, hi - .4), (10, hi)]], 3); add('back', f'lower{i + 1}', f'Lower back plates {i + 1}', 'trim' if i else 'main', torso, rear, s, 3, [raised(rear.any([(z * a, b) for a, b in [(14, lo + 2), (38, lo + 2.4), (60, lo + 5), (62, hi), (48, hi - 1.6), (14, hi - 2)]], 3), 3, 4), lip(s, 3.6)], rear.slots(68.5, (lo + hi) / 2 + 3.4, tall=22, wide=4)[0 if z > 0 else 1:][:1], 9)
+def seam(q, width=1.3, deep=1.5): return groove(q, width, deep)
 
+# ---- Chest, back, stomach and belt. Broad on top and narrow at the hips, with only thin gaps between plates. ----
+def torso_bulk(a, t):
+    f, b = np.abs(a), np.abs(np.abs(a) - 180)
+    return 9 * bump(f, t, 48, 20, 87, 9) + 9 * bump(f, t, 0, 26, 84, 12) + 15 * bump(f, t, 0, 52, 59, 7) + 15 * bump(f, t, 88, 34, 67, 13) + 13 * bump(b, t, 34, 28, 76, 12) + 4 * bump(f, t, 0, 20, 40, 14) + 8 * bump(f, t, 90, 40, 10, 9) + 7 * bump(b, t, 0, 40, 12, 9)
+T = torso.form(bulk=torso_bulk, smooth=(3.6, 2.6)); front, rear = Wrap(torso, T), Wrap(torso, T, 180)
+G = lower.form(bulk=torso_bulk, smooth=(3, 3)); U = upper.form(9, smooth=(3, 1.6), wide=(5, 3)); front2, rear2 = Wrap(upper, U), Wrap(upper, U, 180); seat, flank = Wrap(lower, G, 180), {z: Wrap(lower, G, 90 * z) for z in (1, -1)}
+lamp = front.dot(0, 71.5); disc = lambda r: soft(Polygon([(lamp[0] + r * a, lamp[1] + r * b) for a, b in [(0, 1.2), (.8, .5), (.8, -.5), (0, -1.2), (-.8, -.5), (-.8, .5)]]), 1.5)  # A tall six-sided cell, like one ring of graphene
+s = front.half([(0, 57.6), (7, 58.6), (15, 63.5), (20, 70), (18.5, 78), (12, 84), (10, 90.6), (0, 89)], 4)
+add('chest', 'plate', 'Breastbone', 'main', torso, front, s, 4.4, [raised(disc(46), 2.8, 3.2), raised(disc(38), -2.4, 1.6), inner(s, 5, 1.8, 3), seam(front.lines((0, 60.5), (5.5, 61.5), (8, 63.2)))], [disc(33.6)], 7)
+add('chest', 'ring', 'Light ring', 'trim', torso, front, disc(32.8).difference(disc(25.8)), 6.4, [raised(disc(30.8).difference(disc(27.8)), 1.4, .8)], (), 5)
+add('chest', 'lamp', 'Light cover', 'light', torso, front, disc(25.2), 4, [raised(disc(22.4), 1.6, 2), raised(disc(12), 1.4, 1.5), groove(disc(17).boundary, .8, .7)], (), 6)
 for z in (1, -1):
-    f = lambda q, r=3: seat.any([(z * a, b) for a, b in q], r); s = f([(5, -1), (22, 1), (50, 4), (76, 9), (82, 16.4), (60, 13.8), (34, 9.8), (16, 5.4), (5, 3.6)]); add('belt', 'seat', 'Seat plates', 'trim', torso, seat, s, 2.8, [inner(s, 6, 2.4, 3)], (), 8)
+    F = lambda w: (lambda q, r=4: w.any([(z * a, b) for a, b in q], r)); f = F(front)
+    s = f([(9, 57.2), (26, 55.6), (46, 56.6), (62, 60.2), (71.5, 64), (71, 70), (68, 76), (65, 83), (58, 89.6), (40, 93), (12, 92.4), (13.6, 84.6), (20.2, 78.4), (21.8, 70), (16.8, 62.8)])
+    add('chest', 'pecs', 'Chest plates', 'main', torso, front, s, 3.4, [raised(f([(26, 60), (45, 60.4), (59, 64), (63, 68), (60, 76), (54, 84), (38, 87.6), (24, 84), (26, 72)], 3), 3.4, 3.4), raised(f([(33, 64), (45, 64), (56, 67), (55, 73), (49, 78), (36, 79), (33, 72)], 3), 2, 3), seam(front.line((z * 17, 88), (z * 27, 80), (z * 29, 70), (z * 24, 61.5), (z * 21, 56))), seam(front.line((z * 29, 70), (z * 46, 66.4), (z * 72, 66.6)), 1.1, 1.2), lip(s, 4, 1, .7)], (), 9)
+    f = F(front); s = f([(73.4, 58.6), (92, 57), (107, 57.6), (107, 64.4), (92, 66.4), (76, 67.4), (73.6, 65)]); add('chest', 'ribs', 'Side ribs', 'main', torso, front, s, 3, [inner(s, 5, 2, 4), *[raised(f([(81, y), (101, y - .4), (101, y + 1), (82, y + 1.4)], .8), -1.6, .7) for y in (60.2, 62.6)]], (), 8)
+    f = F(front2); s = f([(5, 90.8), (22, 91.6), (40, 91.2), (54, 88), (70, 88.6), (88, 94.4), (89, 99.2), (60, 98.8), (28, 98), (12, 96.6)]); add('chest', 'yoke', 'Shoulder yokes, front', 'main', torso, front2, s, 3.4, [inner(s, 6, 2.6, 4), seam(front2.line((z * 6, 94.4), (z * 40, 95.4), (z * 90, 97.2)), 1.1, 1.1)], (), 7)
+    f = F(rear2); s = f([(4, 94), (30, 93.4), (52, 88.6), (68, 88.6), (90, 94.4), (89, 99.2), (60, 99), (28, 99), (4, 99)]); add('back', 'yoke', 'Shoulder yokes, back', 'main', torso, rear2, s, 3.4, [inner(s, 6, 2.6, 4), seam(rear2.line((z * 4, 97), (z * 90, 97.2)), 1.1, 1.1)], (), 7)
+s = front2.half([(0, 91), (5, 92), (10, 96), (24, 99), (60, 99.8), (178, 100), (178, 103), (60, 103), (20, 102), (8, 99.6), (0, 97)], 2); add('chest', 'collar', 'Collar', 'main', torso, front2, s, 5, [inner(s, 3.6, 1.6, 2)], (), 6)
+for i in range(4): y = 101.6 + i * 1.8; s = front2.half([(0, y - .6), (30, y), (178, y), (178, y + 1.66), (30, y + 1.66), (0, y + 1.06)], .5); add('chest', 'neck', 'Neck rings', 'dark', torso, front2, s, 3.6 - i * .4, [raised(front2.half([(0, y - .2), (30, y + .4), (174, y + .4), (174, y + 1), (30, y + 1), (0, y + .4)], .3), 1.6, 1)], (), 7)
+# Stomach: a tapering stack down the middle, with long side plates that sweep from the ribs to the hips.
+for i, (lo, hi, wl, wh) in enumerate([(49.4, 56.8, 17, 20), (41.4, 48.8, 15.5, 16.6), (33.4, 40.8, 15, 15.2)]):
+    s = front.half([(0, lo - 1.4), (wl * .55, lo - .6), (wl, lo + 1.6), (wh, hi + (1.2 if i else -1.8)), (wh * .55, hi - .6 - (0 if i else .6)), (0, hi - 1.4 + (0 if i else .8))], 2.4)
+    add('belly', f'band{i + 1}', f'Stomach plate {i + 1}', 'main', torso, front, s, 3.2, [raised(front.half([(0, lo + .6), (wl * .5, lo + 1.2), (wl - 4, lo + 2.8), (wh - 4, hi - 2), (wh * .5, hi - 2.4), (0, hi - 3)], 2), 3, 4), seam(front.line((0, lo - 3), (0, hi + 2)), 1.2, 1.2)], (), 8)
+for i, (role, q, up) in enumerate([
+    ('main', [(21.6, 55), (17.8, 49.8), (44, 47.4), (72, 49), (104, 50.6), (107, 56.4), (92, 55.8), (72, 57.4), (62, 58.6), (46, 55), (30, 54.2)], [(26, 53), (44, 50.6), (70, 52), (98, 53), (70, 54.8), (46, 52.8)]),
+    ('trim', [(17.4, 48.8), (16.8, 43.6), (42, 38.4), (72, 38.8), (100, 40), (103.6, 49.8), (72, 48.2), (44, 46.6)], [(23, 46.4), (43, 41.6), (70, 41.6), (94, 42.8), (96, 47), (70, 45.6), (44, 44.4)]),
+    ('main', [(16.6, 42.6), (16.2, 34.6), (38, 28.4), (70, 27.8), (96, 28.4), (99.4, 39.2), (72, 38), (42, 37.6)], [(22, 40), (22, 36.6), (40, 31.6), (68, 31), (90, 31.6), (92, 36.4), (70, 35.2), (42, 34.8)])]):
+    for z in (1, -1): s = front.any([(z * a, b) for a, b in q], 2.4); add('belly', f'side{i + 1}', f'Side plate {i + 1}', role, torso, front, s, 3, [raised(front.any([(z * a, b) for a, b in up], 2), 2.6, 4), lip(s, 3, .9, .6)], (), 9)
+s = front.half([(0, -1), (7, 1), (13, 6.4), (22, 12.6), (36, 17.4), (46, 19), (46, 27.4), (30, 28.8), (16, 32.8), (0, 31.4)], 4)
+add('belt', 'front', 'Belt front', 'main', torso, front, s, 3.4, [raised(front.half([(0, 4), (6, 6), (11, 11.6), (17, 17.4), (13, 27.4), (0, 26.6)], 4), 2.8, 3.2), seam(front.lines((13, 32), (17, 18), (10, 8), (5, 0)), 1.2, 1.3), raised(front.both([(21, 19), (41, 21.4), (41, 25.6), (21, 27.6)], 2), 2.2, 3), lip(s, 3.4, 1, .7)], (), 8)
+for z in (1, -1):  # Hip guards cover the gap between belt and thigh.
+    w = flank[z]; s = w.any([(z * a, b) for a, b in [(-43, 20), (-38, 14), (-24, 7.4), (-8, 2), (14, 1), (34, 8), (44, 18), (44, 27.6), (0, 27.4), (-43, 27.4)]], 5); o = w.dot(0, 16.6)
+    add('belt', 'hips', 'Hip guards', 'main', torso, w, s, 5, [raised(w.any([(z * a, b) for a, b in [(-33, 20), (-26, 14), (-10, 7.6), (10, 6.6), (26, 12), (34, 19), (34, 24.4), (0, 24.2), (-33, 24.2)]], 5), 2.8, 3.2), seam(w.line((z * -46, 23), (z * -8, 21), (z * 46, 23)), 1.1, 1.2)], (), 8)
+s = rear.half([(0, 9), (14, 9.6), (30, 12.4), (45, 17), (45, 27.6), (22, 28), (0, 28.4)], 4)
+add('belt', 'back', 'Belt back', 'main', torso, rear, s, 3.4, [raised(rear.both([(8, 13), (24, 15), (38, 20.4), (38, 24.4), (8, 25)], 3), 3, 4), seam(rear.lines((5, 8), (5, 29)), 1.2, 1.2), lip(s, 3.4, 1, .7)], (), 9)
+for z in (1, -1):
+    f = lambda q, r=4: rear.any([(z * a, b) for a, b in q], r)
+    s = f([(6.6, 56), (28, 54.4), (50, 56.4), (70.6, 58.6), (72, 67.6), (70, 75), (66, 82), (58, 89), (30, 93), (6.6, 93)])
+    add('back', 'left' if z < 0 else 'right', f"Back, {'left' if z < 0 else 'right'} side", 'main', torso, rear, s, 3.4, [raised(f([(14, 64), (32, 61), (56, 64), (61, 68), (52, 78), (40, 85), (16, 87)], 6), 2.8, 3.2), raised(f([(20, 69), (36, 67), (48, 70), (38, 78), (20, 81)], 4), -2.2, 2), *[raised(f([(24, y), (40 - i * 2, y - .3), (40 - i * 2, y + 1), (24, y + 1.3)], .6), 2.2, .8) for i, y in enumerate((70.4, 73.2, 76))], seam(rear.line((z * 6, 60), (z * 34, 57.8), (z * 72, 62.4)), 1.1, 1.2), lip(s, 4, 1, .7)], (), 9)
+    for i, (role, lo, hi) in enumerate([('main', 29.4, 41.4), ('main', 42.4, 54.4)]):
+        s = f([(6.6, lo), (40, lo - .4), (74, lo - .8), (76, hi - 1.6 + i * 2), (50, hi + .6 + i * .6), (28, hi - .8 - i * .6), (6.6, hi + i * .6)]); add('back', f'lower{i + 1}', f'Lower back plates {i + 1}', role, torso, rear, s, 3, [raised(f([(12, lo + 2.6), (38, lo + 2), (64, lo + 2), (66, hi - 3.6), (46, hi - 2), (12, hi - 2.6)]), 2.8, 5), lip(s, 3.4, 1, .7)], (), 9)
+for i in range(13): y = 29.4 + i * 4.95; w = 5.4; s = rear.half([(0, y + .7), (w * .6, y), (w, y + 1.2), (w * .92, y + 3.8), (w * .5, y + 4.3), (0, y + 4.8)], 1.4); add('back', 'spine', 'Spine', 'dark', torso, rear, s, 3.4, [raised(rear.half([(0, y + 1.6), (w * .5, y + 1.2), (w * .5, y + 3.2), (0, y + 3.8)], 1), 3, 2)], (), 8)
+for z in (1, -1):
+    f = lambda q, r=4: seat.any([(z * a, b) for a, b in q], r); s = f([(2, 1), (20, -4), (52, -4), (76, 4), (60, 7), (44, 12), (30, 11.2), (14, 8.4), (2, 7.8)]); add('belt', 'seat', 'Seat plates', 'main', torso, seat, s, 3, [seam(seat.line((z * 0, 4), (z * 26, 5), (z * 50, 3), (z * 80, 6))), lip(s, 3.4, 1, .7)], (), 9)
 
 # ---- Shoulders and arms, drawn on the wearer's left ----
-Af = arm.form(smooth=(5, 4), bulk=lambda a, t: 5 * bump(np.abs(a - 90), t, 0, 60, 52, 26)); out, ins, tri = Wrap(arm, Af, 90), Wrap(arm, Af, -90), Wrap(arm, Af, 180)
-s = out.half([(0, 13), (30, 15), (66, 21), (84, 24), (84, 62), (50, 74), (0, 78)], 4); add('arm', 'outer', 'Upper arm, outside', 'trim', arm, out, s, 3, [raised(out.half([(0, 20), (28, 22), (58, 30), (62, 52), (34, 64), (0, 67)], 4), 3.4, 5), raised(out.half([(0, 27), (16, 29), (26, 38), (18, 54), (0, 57)], 3), 2, 3), lip(s, 4), *vents(out, 43, 36, 3, 7, 16, 3)], out.slots(77.5, 44), 8)
-s = ins.half([(0, 22), (50, 21), (84, 22), (84, 60), (50, 52), (0, 44)], 4); add('arm', 'inner', 'Upper arm, inside', 'main', arm, ins, s, 2.8, [inner(s, 8, 2, 4)], ins.slots(77.5, 41), 8)
-s = out.half([(0, 1), (40, 2), (78, 4), (78, 17), (60, 15), (30, 11), (0, 9.5)], 2.5); add('arm', 'band', 'Elbow band', 'main', arm, out, s, 2.6, [inner(s, 3.6, 1.6, 2)], out.slots(73, 10.6, tall=20, wide=4), 8)
-eb = arm.o + np.array([0, 4, -1.]); add('arm', 'elbow', 'Elbow cap', 'main', arm, Dome(eb, lump(52, 58, 60), (.25, 0, -1), 52), soft(Polygon([(-24, 44), (24, 44), (43, 12), (36, -22), (0, -44), (-36, -22), (-43, 12)]), 5), 2.8, [raised(soft(Polygon([(-14, 28), (14, 28), (25, 8), (18, -14), (0, -26), (-18, -14), (-25, 8)]), 3), 4, 4)], [soft(shapely.box(z * 35 - 2, -4, z * 35 + 2, 18), 1) for z in (1, -1)], 7)
-top = arm.o + arm.y * (arm.length - 14) + np.array([-12, 6, -3.]); cap = Dome(top, lump(100, 96, 98, 2.5), (1, .95, 0), 96)
-s = cap.half([(0, 92), (50, 88), (100, 62), (122, 14), (116, -30), (72, -62), (0, -74)], 7); add('shoulder', 'cap', 'Shoulder cap', 'main', arm, cap, s, 3.2, [raised(cap.half([(0, 70), (38, 66), (74, 42), (88, 8), (80, -24), (48, -46), (0, -54)], 6), 6, 8), raised(cap.half([(0, 44), (22, 40), (44, 16), (40, -10), (0, -30)], 4), 2.4, 3), lip(s, 5), groove(shapely.union_all([LineString([(z * a, b) for a, b in [(48, 72), (64, 24), (60, -8), (82, -40)]]) for z in (1, -1)]), 1.3, 1), bolt(97, 30), bolt(-97, 30)], cap.slots(106, 0, tall=26, wide=5), 9)
-Of = arm.form(bulk=lambda a, t: 9 + 5 * np.clip((t - 70) / 30, 0, 1), smooth=(6, 4)); of = Wrap(arm, Of, 90)
-for i, role in enumerate(('trim', 'main')): y = 87 - i * 11; s = of.half([(0, y - 2), (30, y - 1), (62, y + 3), (76, y + 6), (76, y + 13), (40, y + 12), (0, y + 11)], 3); add('shoulder', f'fold{i + 1}', f'Shoulder fold {i + 1}', role, arm, of, s, 2.8, [inner(s, 6, 2, 3), lip(s, 3.2)], (), 8)
-def fore_bulk(a, t): return 8 * bump(np.abs(a - 90), t, 0, 70, 62, 30) + 5 * bump(np.abs(a + 90), t, 0, 70, 70, 26) + 5 * np.clip((t - 60) / 40, 0, 1) + 3
-Ff = fore.form(bulk=fore_bulk, smooth=(5, 4)); fo, fi = Wrap(fore, Ff, 90), Wrap(fore, Ff, -90)
-s = fo.half([(0, 13), (30, 14), (84, 18), (84, 74), (62, 82), (36, 96), (16, 102), (0, 103)], 4)
-add('forearm', 'outer', 'Forearm, outside', 'main', fore, fo, s, 3.2, [raised(fo.half([(0, 20), (22, 22), (44, 44), (46, 68), (28, 88), (0, 95)], 4), 6, 6), raised(fo.half([(0, 30), (12, 32), (26, 50), (26, 66), (14, 78), (0, 81)], 3), 2.6, 3), lip(s, 4), raised(fo.half([(0, 38), (6, 39), (9, 50), (6, 62), (0, 63)], 2), -2.2, 1), *vents(fo, 60, 40, 4, 8, 14, 3.4), groove(fo.lines((44, 44), (72, 36), (84, 36)), 1.2, 1), bolt(*fo.dot(66, 72)), bolt(*fo.dot(-66, 72))], fo.slots(78, 28, 58), 8)
-s = fi.half([(0, 15), (40, 15), (84, 18), (84, 74), (50, 80), (0, 72)], 4); add('forearm', 'inner', 'Forearm, inside', 'trim', fore, fi, s, 3, [raised(fi.half([(0, 22), (30, 23), (48, 40), (48, 62), (28, 70), (0, 64)], 4), 3, 4), raised(fi.half([(0, 32), (14, 34), (20, 46), (12, 56), (0, 56)], 2), -1.8, 1), lip(s, 4)], fi.slots(78, 28, 58), 8)
-for f, n in ((fo, 'outer'), (fi, 'inner')): s = f.half([(0, -2), (40, -1), (84, 0), (84, 13), (40, 11.4), (0, 10.4)], 2.5); add('forearm', 'cuff', 'Wrist cuffs', 'trim' if n == 'outer' else 'trim', fore, f, s, 3, [raised(f.half([(0, 2.4), (76, 3.4), (76, 9), (0, 7.4)], 1.5), 2.4, 1.6)], (), 7)
+Af = arm.form(smooth=(7, 5), bulk=lambda a, t: 4 * bump(np.abs(a), t, 10, 50, 46, 24) + 4 * bump(np.abs(np.abs(a) - 180), t, 0, 50, 56, 24)); out, ins = Wrap(arm, Af, 80), Wrap(arm, Af, -100)
+s = out.half([(0, 17), (40, 16), (87, 19), (87, 70), (50, 78), (0, 80)], 4); add('arm', 'outer', 'Upper arm, outside', 'main', arm, out, s, 3.2, [raised(out.half([(0, 26), (26, 26), (40, 34), (42, 58), (26, 68), (0, 70)], 6), 2.8, 3.2), seam(out.lines((60, 14), (54, 40), (60, 80)), 1.2, 1.3), lip(s, 3.6, 1, .7)], (), 8)
+s = ins.half([(0, 23), (50, 19), (87, 19), (87, 66), (50, 57), (0, 50)], 4); add('arm', 'inner', 'Upper arm, inside', 'main', arm, ins, s, 2.8, [inner(s, 7, 2, 5)], (), 8)
+s = out.half([(0, 1), (40, 1.6), (84, 4), (84, 16.6), (60, 14.6), (30, 13.8), (0, 14.4)], 2.5); add('arm', 'band', 'Elbow band', 'dark', arm, out, s, 2.6, [raised(out.half([(0, y), (80, y + 1.6), (80, y + 4), (0, y + 2.4)], .8), 1.8, 1.2) for y in (3, 7.4, 11.4)], (), 7)
+eb = arm.o + np.array([0, 4, -1.]); add('arm', 'elbow', 'Elbow cap', 'trim', arm, Dome(eb, lump(53, 62, 62), (.3, 0, -1), 54), soft(Polygon([(-26, 46), (26, 46), (45, 14), (38, -26), (0, -50), (-38, -26), (-45, 14)]), 7), 3, [raised(soft(Polygon([(-15, 30), (15, 30), (27, 8), (20, -16), (0, -30), (-20, -16), (-27, 8)]), 4), 2.8, 3.2)], (), 7)
+top = arm.o + arm.y * (arm.length - 12) + np.array([-6, 4, -3.]); cap = Dome(top, lump(110, 106, 104, 2.3), (1, .8, .05), 100)
+s = cap.half([(0, 116), (52, 110), (98, 82), (128, 30), (130, -26), (96, -66), (48, -82), (0, -86)], 10)
+add('shoulder', 'cap', 'Shoulder cap', 'trim', arm, cap, s, 3.6, [raised(cap.half([(0, 76), (40, 70), (78, 40), (92, 0), (76, -36), (40, -52), (0, -56)], 10), 2.8, 3.2), seam(cap.lines((0, 34), (34, 26), (62, -4), (74, -40), (92, -72)), 1.4, 1.5), lip(s, 5, 1.1, .8)], (), 9)
+Of = arm.form(bulk=lambda a, t: 8 + 7 * np.clip((t - 66) / 30, 0, 1), smooth=(5, 3.4)); of = Wrap(arm, Of, 80)
+for i, role in enumerate(('dark', 'main')): y = 86 - i * 11; s = of.half([(0, y - 3), (40, y - 2), (76, y + 2), (90, y + 6), (90, y + 14), (40, y + 12), (0, y + 11)], 3); add('shoulder', f'fold{i + 1}', f'Shoulder fold {i + 1}', role, arm, of, s, 3, [inner(s, 5, 2.2, 4)], (), 8)
+def fore_bulk(a, t): return 5 + 9 * bump(np.abs(a - 90), t, 0, 80, 66, 26) + 8 * bump(np.abs(a + 90), t, 0, 80, 70, 24) + 3 * np.clip((24 - t) / 24, 0, 1)
+Ff = fore.form(bulk=fore_bulk, smooth=(6, 4.5)); fo, fi = Wrap(fore, Ff, 90), Wrap(fore, Ff, -90)
+s = fo.half([(0, 10), (40, 10), (87.6, 13), (87.6, 78), (66, 86), (40, 98), (18, 104), (0, 105)], 5)
+add('forearm', 'outer', 'Forearm, outside', 'main', fore, fo, s, 3.4, [raised(fo.half([(0, 20), (18, 21), (34, 40), (40, 66), (28, 88), (0, 95)], 6), 2.8, 3.2), seam(fo.lines((88, 30), (58, 34), (50, 52), (56, 72), (44, 96)), 1.2, 1.4), raised(fo.half([(0, 32), (7, 33), (12, 50), (8, 66), (0, 67)], 3), -2.2, 1.6), raised(fo.half([(0, 36), (4, 37), (7, 50), (4, 62), (0, 63)], 2), 2.4, 1.4), lip(s, 4, 1, .7)], (), 8)
+s = fi.half([(0, 11), (40, 11), (87.6, 13), (87.6, 78), (50, 82), (0, 74)], 5); add('forearm', 'inner', 'Forearm, inside', 'main', fore, fi, s, 3.2, [raised(fi.half([(0, 20), (34, 22), (52, 40), (52, 62), (28, 70), (0, 64)], 6), 2.8, 3.2), seam(fi.lines((0, 34), (34, 38), (88, 30)), 1.2, 1.3), lip(s, 4, 1, .7)], (), 8)
+for f in (fo, fi): s = f.half([(0, -3), (40, -2.6), (87, -2), (87, 11.4), (40, 8.8), (0, 8.8)], 2.5); add('forearm', 'cuff', 'Wrist cuffs', 'trim', fore, f, s, 3.2, [raised(f.half([(0, .6), (82, 1.6), (82, 7), (0, 5.4)], 1.5), 2, 2)], (), 7)
 
 # ---- Hands ----
 hand_faces = B.faces[(B.faces.max(1) < 13380) & (B.weights[B.faces].mean(1)[:, [i for i, n in enumerate(B.names) if n.endswith('.L') and n.startswith(('wrist', 'metacarpal', 'finger', 'lowerarm02'))]].sum(1) > .5)]
@@ -105,7 +114,7 @@ palm_faces = hand_faces[B.weights[hand_faces].mean(1)[:, [i for i, n in enumerat
 hand = Limb('hand', knuckle - (wrist - knuckle) * .12, wrist, B.points, palm_faces, front=np.cross(outside, unit(wrist - knuckle)), above=0)
 if hand.x @ outside < 0: raise SystemExit('the hand is inside out')
 Hf = hand.form(3.5, smooth=(2, 2), wide=(3, 3)); ho, hp = Wrap(hand, Hf, 90), Wrap(hand, Hf, -90)
-s = ho.half([(0, 20), (30, 21), (46, 26), (44, 60), (34, 86), (0, 92)], 3); add('hand', 'back', 'Back of hand', 'main', hand, ho, s, 2.8, [raised(ho.half([(0, 30), (20, 32), (30, 42), (24, 68), (0, 76)], 3), 3.2, 3), raised(ho.half([(0, 38), (9, 40), (14, 50), (8, 62), (0, 63)], 2), 1.4, 1.6), lip(s, 3, .9, .7)], ho.slots(39.5, 52, tall=20, wide=3.4), 6)
+s = ho.half([(0, 20), (30, 21), (46, 26), (44, 60), (34, 86), (0, 92)], 3); add('hand', 'back', 'Back of hand', 'main', hand, ho, s, 2.8, [raised(ho.half([(0, 30), (20, 32), (30, 42), (24, 68), (0, 76)], 3), 3.2, 3), raised(ho.half([(0, 38), (9, 40), (14, 50), (8, 62), (0, 63)], 2), 1.4, 1.6), lip(s, 3, .9, .7)], (), 6)
 s = ho.half([(0, 4), (30, 4.5), (50, 8), (50, 19), (30, 18.4), (0, 18)], 2); add('hand', 'knuckle', 'Knuckle guard', 'trim', hand, ho, s, 2.8, [raised(shapely.union_all([soft(ho.any([(x - 8, 7), (x + 8, 7), (x + 7, 16), (x - 7, 16)]), 2) for x in (-37, -12.5, 12.5, 37)]), 3, 2.4)], (), 5)
 pc = hp.dot(0, 47); ring = lambda r: Point(pc).buffer(r, quad_segs=6)
 add('hand', 'palm', 'Palm light ring', 'trim', hand, hp, ring(21).difference(ring(14.2)), 2.6, [raised(ring(19).difference(ring(16)), 1.4, .8)], (), 5); add('hand', 'glow', 'Palm light', 'light', hand, hp, ring(13.7), 2, [raised(ring(11), 1.2, 1.4)], (), 5)
@@ -115,59 +124,68 @@ for n in range(1, 6):
         lo, hi = A[f'finger{n}-{k}.L.tail'], A[f'finger{n}-{k}.L.head']; side = outside if n > 1 else unit(np.cross(hi - lo, A['wrist.L.head'] - A['finger5-1.L.head'])); side = side * np.sign(side @ outside) if abs(side @ outside) > .15 else side
         only = B.faces[(B.faces.max(1) < 13380) & (B.weights[B.faces].mean(1)[:, [i for i, m in enumerate(B.names) if m.startswith(f'finger{n}-') and m.endswith('.L')]].sum(1) > .5)]
         seg = Limb('hand', lo, hi, B.points, only, front=side); tip = k == 3; w = Wrap(seg, seg.form(1.6, smooth=(3, 1.5), wide=(3, 3)), 0)
-        s = w.half([(0, -4 if tip else 6), (50, -2 if tip else 8), (82, 14), (82, 80), (50, 90), (0, 94)], 1.6); add('hand', 'fingers', 'Finger plates', 'trim' if k == 2 else 'main', hand, w, s, 1.7, [raised(w.half([(0, 18), (38, 22), (46, 50), (34, 78), (0, 82)], 1.6), 1.3, 1.6)], (), 4.5)
+        s = w.half([(0, -4 if tip else 6), (50, -2 if tip else 8), (100, 14), (100, 80), (50, 90), (0, 94)], 1.6); add('hand', 'fingers', 'Finger plates', 'main', hand, w, s, 1.7, [raised(w.half([(0, 18), (38, 22), (46, 50), (34, 78), (0, 82)], 1.6), 1.3, 1.6)], (), 4.5)
 
 # ---- Legs ----
-def thigh_bulk(a, t): return 7 * bump(a, t, 15, 60, 56, 26) + 5 * bump(a, t, 95, 40, 62, 24)
-Lf = thigh.form(bulk=thigh_bulk, smooth=(5, 4.5)); tf, tb, to = Wrap(thigh, Lf, 14), Wrap(thigh, Lf, 194), Wrap(thigh, Lf, 95)
-s = tf.any([(0, 14), (28, 16), (54, 20), (60, 30), (60, 82), (52, 97), (26, 91), (-14, 74), (-62, 58), (-82, 52), (-82, 20), (-40, 17)], 5)
-add('thigh', 'front', 'Thigh, front', 'trim', thigh, tf, s, 3.2, [raised(tf.any([(0, 21), (24, 23), (42, 32), (46, 72), (36, 84), (6, 72), (-30, 58), (-44, 46), (-40, 30), (-22, 23)], 5), 5.5, 7), raised(tf.any([(2, 30), (18, 32), (28, 44), (22, 60), (4, 58), (-18, 50), (-22, 40), (-12, 32)], 4), 2.4, 4), groove(tf.line((6, 26), (8, 44), (12, 70)), 1.3, 1), lip(s, 4.5), *vents(tf, -52, 36, 3, 9, 14, 3.4, both=False)], [tf.slots(76, 37)[1]], 10)
-s = to.any([(-20, 22), (0, 16), (34, 16), (50, 24), (50, 74), (30, 92), (4, 101), (-18, 95), (-20, 40)], 5)
-add('thigh', 'side', 'Thigh, outside', 'main', thigh, to, s, 3.2, [raised(to.any([(-10, 28), (6, 23), (28, 24), (38, 34), (38, 68), (20, 84), (-8, 86)], 4), 5, 5), raised(to.any([(0, 36), (14, 33), (24, 40), (22, 54), (8, 62), (0, 58)], 3), -2.4, 1.4), *[raised(to.any([(3, y), (20, y + .4), (20, y + 2.2), (3, y + 1.8)], .8), 2, .8) for y in (39, 44, 49, 54)], lip(s, 4)], (), 10)
-s = tb.any([(-46, 24), (-20, 18), (40, 17), (84, 20), (84, 52), (50, 62), (0, 72), (-46, 80)], 5); add('thigh', 'back', 'Thigh, back', 'main', thigh, tb, s, 3, [raised(tb.any([(-34, 30), (-14, 25), (34, 25), (54, 32), (50, 50), (0, 62), (-34, 68)], 4), 3.4, 5), lip(s, 4.5), groove(tb.line((10, 26), (6, 52)), 1.3, 1)], [tb.slots(76, 36)[0]], 10)
-kn = thigh.o + np.array([0, 2, 16.]); ky = lump(76, 112, 84)
-d = Dome(kn, ky, (.06, 0, 1), 72); s = d.half([(0, 70), (36, 66), (68, 34), (76, -4), (52, -44), (0, -60)], 6); add('knee', 'cap', 'Knee cap', 'main', thigh, d, s, 3.2, [raised(d.half([(0, 50), (24, 46), (48, 22), (50, -4), (32, -32), (0, -46)], 5), 6, 6), raised(d.half([(0, 28), (14, 24), (27, 4), (0, -24)], 3), 2.4, 3), lip(s, 4.5), bolt(60, 18), bolt(-60, 18)], d.slots(66, -6, tall=20, wide=4), 8)
-def shin_bulk(a, t): return 5 + 8 * bump(a, t, 0, 45, 66, 34) + 5 * bump(np.abs(np.abs(a) - 180), t, 0, 60, 66, 22) + 4 * np.clip((22 - t) / 22, 0, 1)
-Sf = shin.form(bulk=shin_bulk, smooth=(5, 4)); sf, sb = Wrap(shin, Sf, 4), Wrap(shin, Sf, 184)
-s = Wrap(thigh, Lf, 4).half([(0, 6), (30, 5), (56, 2), (66, 4), (66, 13), (40, 12.6), (0, 12)], 3); add('knee', 'above', 'Knee fold, above', 'main', thigh, Wrap(thigh, Lf, 4), s, 2.8, [inner(s, 5, 2, 3)], (), 8)
-s = sf.half([(0, 87), (32, 89.6), (60, 82), (72, 82), (72, 89), (54, 94), (32, 97), (0, 95)], 3); add('knee', 'below', 'Knee fold, below', 'trim', shin, sf, s, 2.8, [inner(s, 5, 2, 3)], (), 8)
-s = sf.half([(0, 14), (26, 16), (66, 20), (84, 26), (84, 72), (60, 80), (36, 88), (0, 82)], 5)
-add('shin', 'front', 'Shin, front', 'main', shin, sf, s, 3.2, [raised(sf.half([(0, 20), (16, 22), (32, 40), (38, 66), (26, 78), (0, 74)], 5), 6, 7), ridge(sf.line((0, 21), (0, 73)), 2.6, 9), groove(sf.lines((9, 27), (17, 44), (19, 64), (12, 71)), 1.3, 1), lip(s, 4.5), raised(sf.both([(44, 34), (62, 34), (62, 62), (50, 66)], 3), 3.4, 3), *vents(sf, 54, 42, 4, 11, 16, 3.4), bolt(*sf.dot(54, 73)), bolt(*sf.dot(-54, 73))], sf.slots(78.5, 34, 66), 10)
+def thigh_bulk(a, t): f = np.abs(a); return 9 * bump(a, t, 12, 52, 60, 26) + 9 * bump(a, t, 92, 42, 66, 26) + 6 * bump(np.abs(np.abs(a) - 180), t, 0, 60, 62, 24)
+Lf = thigh.form(bulk=thigh_bulk, smooth=(7, 5.5)); tf, tb, to = Wrap(thigh, Lf, 8), Wrap(thigh, Lf, 196), Wrap(thigh, Lf, 96)
+s = tf.any([(-6, 15), (30, 17), (50, 24), (56, 40), (54, 70), (50, 95), (30, 99), (0, 93), (-34, 82), (-62, 73), (-84, 66), (-84, 22), (-46, 17)], 6)
+add('thigh', 'front', 'Thigh, front', 'main', thigh, tf, s, 3.4, [raised(tf.any([(-4, 24), (22, 27), (38, 40), (40, 66), (34, 80), (4, 72), (-26, 62), (-44, 54), (-42, 34), (-24, 25)], 8), 2.8, 3.2), seam(tf.line((-60, 14), (-54, 40), (-62, 66))), seam(tf.line((2, 13), (6, 34), (14, 56), (34, 92))), lip(s, 4.4, 1, .7)], (), 10)
+s = to.any([(-31, 25), (-20, 18), (14, 15), (46, 17), (50, 30), (50, 76), (34, 90), (6, 95), (-36, 92), (-30, 70), (-29, 42)], 6)
+add('thigh', 'side', 'Thigh, outside', 'main', thigh, to, s, 3.4, [raised(to.any([(-18, 28), (6, 24), (32, 26), (38, 40), (36, 68), (16, 82), (-18, 82), (-15, 56)], 7), 2.8, 3.2), seam(to.line((-32, 34), (0, 38), (30, 34), (54, 24))), raised(to.any([(4, 46), (14, 44), (18, 60), (8, 72), (0, 62)], 4), -2.2, 2), lip(s, 4.4, 1, .7)], (), 10)
+s = tb.any([(-48, 17), (0, 15), (50, 18), (84, 22), (84, 58), (50, 68), (0, 76), (-48, 78)], 6); add('thigh', 'back', 'Thigh, back', 'main', thigh, tb, s, 3.2, [raised(tb.any([(-34, 26), (0, 23), (42, 26), (60, 34), (54, 52), (4, 64), (-34, 66)], 7), 2.8, 3.2), seam(tb.line((-50, 40), (0, 46), (86, 38))), lip(s, 4.4, 1, .7)], (), 10)
+kn = thigh.o + np.array([0, 4, 16.]); ky = lump(77, 122, 84, 2.2)
+d = Dome(kn, ky, (.06, 0, 1), 74); s = d.half([(0, 78), (34, 74), (66, 44), (76, 6), (64, -34), (30, -62), (0, -72)], 10); add('knee', 'cap', 'Knee cap', 'trim', thigh, d, s, 3.4, [raised(d.half([(0, 54), (24, 50), (44, 26), (48, -2), (32, -34), (0, -48)], 9), 2.8, 3.2), seam(d.lines((0, 22), (20, 14), (40, -12), (54, -46))), lip(s, 4.4, 1, .7)], (), 8)
+def shin_bulk(a, t): f, b = np.abs(a), np.abs(np.abs(a) - 180); return 8 + 7 * bump(f, t, 0, 45, 70, 34) + 13 * bump(b, t, 0, 66, 72, 20) + 6 * bump(f, t, 90, 50, 74, 20) + 9 * np.clip((24 - t) / 24, 0, 1)
+Sf = shin.form(bulk=shin_bulk, smooth=(6, 5)); sf, sb = Wrap(shin, Sf, 4), Wrap(shin, Sf, 184)
+back_knee = Wrap(thigh, thigh.form(6, smooth=(4, 3)), 184)
+for y in (-7, -1.4, 4.2, 9.8): add('knee', 'back', 'Knee folds, behind', 'dark', thigh, back_knee, back_knee.half([(0, y), (88, y + 1), (88, y + 5.4), (0, y + 4.6)], 1.4), 3, [raised(back_knee.half([(0, y + 1.4), (84, y + 2.2), (84, y + 4.2), (0, y + 3.4)], .8), 2, 1.4)], (), 9)
+w = Wrap(thigh, Lf, 4); s = w.half([(0, 6), (40, 4.6), (62, 3), (62, 13), (40, 13.4), (0, 14)], 3); add('knee', 'above', 'Knee fold, above', 'dark', thigh, w, s, 3, [raised(w.half([(0, y), (56, y - 1), (56, y + 1.6), (0, y + 2.6)], 1), 1.8, 1.4) for y in (7, 10.6)], (), 8)
+s = sf.half([(0, 86), (36, 90), (62, 84), (80, 84), (80, 92), (54, 96), (32, 99), (0, 96)], 3); add('knee', 'below', 'Knee fold, below', 'dark', shin, sf, s, 3, [inner(s, 4, 2.2, 3)], (), 8)
+s = sf.half([(0, 10), (30, 11), (87.6, 14), (87.6, 80), (62, 82.6), (36, 87.6), (16, 84.6), (0, 83.6)], 6)
+add('shin', 'front', 'Shin, front', 'main', shin, sf, s, 3.6, [raised(sf.half([(0, 17), (14, 19), (30, 40), (38, 68), (28, 79), (0, 76)], 8), 2.8, 3.2), ridge(sf.line((0, 19), (0, 74)), 2.4, 12), seam(sf.lines((22, 8), (34, 26), (50, 52), (52, 70), (44, 88))), seam(sf.lines((50, 52), (70, 46), (90, 46)), 1.1, 1.2), raised(sf.both([(62, 54), (79, 53), (79, 72), (63, 72)], 4), 2.4, 4), lip(s, 4.4, 1, .7)], (), 10)
 for z in (1, -1):
-    f = lambda q, r=4: sb.any([(z * a, b) for a, b in q], r); s = f([(1.2, 24), (40, 21), (92, 26), (92, 72), (60, 80), (24, 85), (1.2, 82)]); add('shin', 'calf', 'Calf plates', 'trim', shin, sb, s, 3, [raised(f([(10, 34), (36, 32), (62, 42), (66, 62), (44, 74), (10, 76)]), 4.5, 5), *[raised(f([(18, y), (46, y + 2), (46, y + 3.4), (18, y + 1.4)], .8), -2, .6) for y in (46, 51, 56, 61)], lip(s, 4)], [f([(83, 32), (86, 32), (86, 39), (83, 39)], .8), f([(83, 60), (86, 60), (86, 67), (83, 67)], .8)], 10)
+    f = lambda q, r=5: sb.any([(z * a, b) for a, b in q], r); s = f([(.8, 16), (40, 14), (90.6, 14), (90.6, 80), (62, 83), (24, 86), (.8, 85)]); add('shin', 'calf', 'Calf plates', 'main', shin, sb, s, 3.4, [raised(f([(12, 30), (36, 26), (62, 34), (70, 60), (48, 75), (12, 77)], 8), 2.8, 3.2), seam(f([(26, 42), (48, 46), (52, 62), (30, 68)], 5).boundary, 1.2, 1.4), *[raised(f([(32, y), (45, y + 1), (45, y + 2.2), (32, y + 1.2)], .7), -1.8, .7) for y in (50, 54.4, 58.8)], lip(s, 4.4, 1, .7)], (), 10)
 
-# ---- Boots. They fit over a thin shoe, and are drawn round the foot from the top. ----
-floor = -24; hull = shapely.convex_hull(shapely.multipoints(low[:, [2, 0]])); sole = soft(hull.buffer(15), 8); zlo, _, zhi, _ = sole.bounds; ball = zhi - 74; sx = mid[0]
-ground = lambda p, h: np.c_[p[:, 1], floor + 18 - h, p[:, 0]]
-add('boot', 'sole', 'Sole', 'dark', foot, ground, sole, 12, [raised(sole.buffer(-7), 2, 1.5), *[raised(shapely.box(z, -200, z + 11, 400).intersection(sole.buffer(-12)), 4, 1.5) for z in np.arange(zlo + 18, zhi - 20, 24)]], (), 12)
-over = Dome((sx, 12, ball), lump(56, 47, 90, 2.9, front=zhi - ball - 2), (0, .45, 1), 74); s = soft(region(over, lambda p: np.maximum(-18 - p[:, 1], 8 - p[:, 2] - .25 * p[:, 1])), 3)
-add('boot', 'toe', 'Toe cap', 'main', foot, over, s, 3, [raised(over.half([(0, 60), (30, 56), (40, 30), (26, -8), (0, -14)], 5).intersection(s.buffer(-7)), 4, 4), lip(s, 4)], (), 8)
-Bf = foot.form(6, bulk=lambda a, t: 8 + 4 * bump(np.abs(a), t, 80, 40, 60, 40), smooth=(5, 4)); bt = Wrap(foot, Bf, 0)
-s = bt.half([(0, 50), (40, 44), (84, 36), (104, 38), (104, 70), (60, 69), (0, 72)], 3); add('boot', 'middle', 'Boot top', 'trim', foot, bt, s, 3, [raised(bt.half([(0, 55), (40, 50), (62, 48), (62, 62), (0, 66)], 3), 3.4, 3), lip(s, 3.6), *vents(bt, 82, 46, 3, 9, 16, 3.4)], bt.slots(98, 54, tall=22, wide=4), 8)
-Uf = shin.form(GAP, bulk=lambda a, t: 5 + 5 * np.clip((12 - t) / 20, 0, 1), smooth=(5, 3)); uw = Wrap(shin, Uf, 180); uf = Wrap(shin, Uf, 0)
-s = uf.half([(0, 3), (30, 0), (64, 2), (76, 8), (76, 12), (40, 13), (0, 13.5)], 3); add('boot', 'cuff', 'Ankle, front', 'main', shin, uf, s, 3, [inner(s, 7, 2.6, 3), lip(s, 3.4)], (), 8)
-s = uw.half([(0, -20), (60, -20), (74, -12), (46, 0), (24, 14), (0, 18)], 4); add('boot', 'heel', 'Heel', 'trim', shin, uw, s, 3, [raised(uw.half([(0, -14), (40, -13), (46, -8), (22, 2), (10, 11), (0, 12)], 3), 4, 4), lip(s, 3.6)], (), 8)
+# ---- Boots. They fit over a thin shoe, and are drawn round the foot from the top. The thick sole adds height. ----
+RISE = 44; floor = -12 - RISE; hull = shapely.convex_hull(shapely.multipoints(low[:, [2, 0]])); sole = soft(hull.buffer(17), 12); zlo, _, zhi, _ = sole.bounds; ball = zhi - 76; sx = mid[0]
+ground = lambda p, h: np.c_[p[:, 1], floor + RISE + 6 - h, p[:, 0]]
+add('boot', 'sole', 'Sole', 'dark', foot, ground, sole, RISE - 4, [raised(sole.buffer(-5), 3, 6), *[raised(shapely.box(z, -200, z + 13, 400).intersection(sole.buffer(-14)), 4, 1.5) for z in np.arange(zlo + 18, zhi - 20, 26)]], (), 12)
+band = sole.buffer(3.4).exterior; skirt = lambda p, h: np.c_[(q := np.array([[g.x, g.y] for g in band.interpolate(p[:, 0] % band.length)]) + np.array([[-(b.y - a.y), b.x - a.x] for a, b in zip(band.interpolate((p[:, 0] - .5) % band.length), band.interpolate((p[:, 0] + .5) % band.length))]) * (h * band_side)[:, None])[:, 1], floor + p[:, 1], q[:, 0]]
+band_side = -1 if band.is_ccw else 1; heel_at = band.project(Point(zlo - 4, sx)); toe_at = band.project(Point(zhi + 4, sx)); L = band.length; half_way = (toe_at - heel_at) % L
+for i, (a0, a1) in enumerate(((heel_at + 2, heel_at + half_way - 2), (heel_at + half_way + 2, heel_at + L - 2))):
+    long = a1 - a0; up = (lambda x: x) if i == 0 else (lambda x: long - x); g = lambda q, r: soft(Polygon([(a0 + up(x * long), y) for x, y in q]), r); s = g([(0, 12), (.3, 9), (.62, 9), (1, 13), (1, 33), (.62, 36), (.3, 38), (0, 42)], 3)
+    add('boot', 'skirt', 'Sole guard', 'main', foot, skirt, s, 3.4, [raised(g([(.05, 18), (.3, 16), (.6, 16), (.8, 19), (.8, 28), (.6, 30), (.3, 31), (.05, 34)], 3), 2.6, 3)], (), 8)
+over = Dome((sx, 12, ball), lump(60, 44, 92, 2.2, front=zhi - ball + 6), (0, .6, 1), 74); s = soft(region(over, lambda p: np.maximum(-26 - p[:, 1], -12 - p[:, 2] - .1 * p[:, 1])), 4)
+add('boot', 'toe', 'Toe cap', 'trim', foot, over, s, 3.4, [ridge(over.line((0, -40), (0, 70)), 2.6, 16), seam(over.lines((0, -6), (22, -2), (48, 14), (70, 44))), lip(s, 4, 1, .7)], (), 8)
+Bf = foot.form(7, bulk=lambda a, t: 9 - 5 * np.clip((t - 62) / 14, 0, 1) + 5 * bump(np.abs(a), t, 80, 40, 60, 40), smooth=(4, 3)); bt = Wrap(foot, Bf, 0)
+s = bt.half([(0, 43), (40, 41), (76, 38), (106, 37), (108, 78), (60, 77), (0, 77)], 4); add('boot', 'middle', 'Boot top', 'main', foot, bt, s, 3.4, [raised(bt.half([(0, 50), (34, 46), (52, 46), (52, 63), (0, 67)], 5), 2.8, 3.2), seam(bt.lines((64, 22), (70, 50), (64, 74))), lip(s, 4, 1, .7)], (), 8)
+Uf = shin.form(GAP, bulk=lambda a, t: 12 + 9 * np.clip((10 - t) / 24, 0, 1), smooth=(4, 2.6)); uw = Wrap(shin, Uf, 180); uf = Wrap(shin, Uf, 0)
+s = uf.half([(0, 4), (30, 1), (60, 2), (78, 6), (78, 13), (40, 16), (0, 19)], 4); add('boot', 'cuff', 'Ankle, front', 'main', shin, uf, s, 3.4, [inner(s, 7, 3, 5), lip(s, 3.4, 1, .7)], (), 8)
+s = uw.half([(0, -24), (56, -24), (70, -14), (60, 2), (50, 14), (24, 20), (0, 21)], 5); add('boot', 'heel', 'Heel', 'main', shin, uw, s, 3.4, [raised(uw.half([(0, -15), (36, -14), (44, -7), (34, 7), (16, 14), (0, 15)], 5), 2.8, 3.2), lip(s, 3.6, 1, .7)], (), 8)
 for z, n in ((1, 'outside'), (-1, 'inside')):
-    w = Wrap(shin, Uf, 180 - z * 84); s = w.any([(z * a, b) for a, b in [(-56, 16), (-36, 2), (-8, -11), (22, -9), (48, 3), (84, 10), (84, 18), (0, 19), (-56, 20)]], 3); add('boot', n, f'Ankle, {n}', 'main', shin, w, s, 3, [raised(w.any([(z * a, b) for a, b in [(-40, 13), (-26, 4), (-4, -5), (16, -4), (40, 7), (66, 13), (0, 15)]], 3), 3.4, 3), lip(s, 3.6), bolt(*w.dot(0, 5), 5)], (), 7)
+    w = Wrap(shin, Uf, 180 - z * 90); s = w.any([(z * a, b) for a, b in [(-38, 14), (-28, 1), (-18, -14), (10, -14), (32, -2), (62, 4), (78, 4.6), (12, 6.4), (10, 14), (-20, 16)]], 3); add('boot', n, f'Ankle, {n}', 'main', shin, w, s, 3, [inner(s, 5, 2.4, 3), *([raised(w.disc(z * -8, 2, 12), 3, 2), raised(w.disc(z * -8, 2, 7), -2, 1.4)])], (), 7)
 
 # ---- Helmet. The middle of the drawing is the middle of the head. ----
 skull = B.points[np.unique(B.faces[(B.faces.max(1) < 13380) & (B.weights[B.faces].mean(1)[:, B.names.index('head')] > .3)])]; top_y = skull[:, 1].max(); C = np.array([0, top_y - 108, (skull[:, 2].max() + skull[:, 2].min()) / 2 - 2]); HEAD = 1
 def helm(p):
-    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; top, W, F, K = 122, 95, 123, 120; up = np.clip(y / top, 0, 1); v = np.maximum(-y, 0) / 130
-    cap = np.clip(1 - up ** 2.3, 1e-9, 1) ** (1 / 2.3); w = W * cap * (1 - .4 * v ** 1.7); d = np.where(z > 0, F * cap * (1 - .1 * v ** 2), K * cap * (1 - .3 * v ** 1.6)); f = (x / w) ** 2.4 + (np.abs(z) / d) ** 2.4 - 1
-    # Flat planes over the cheeks and temples give the face hard edges.
-    planes = np.maximum.reduce([(x * .8 + z * .62 + y * .10) / 113 - 1, (x * .93 + y * .37) / 104 - 1, (z * .86 - y * .50) / 128 - 1])
+    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; top, W, F, K = 116, 94, 123, 114; up = np.clip(y / top, 0, 1); v = np.maximum(-y, 0) / 130
+    cap = np.clip(1 - up ** 2.5, 1e-9, 1) ** (1 / 2.5); w = W * cap * (1 - .26 * v ** 1.9); d = np.where(z > 0, F * cap * (1 - .05 * v ** 2), K * cap * (1 - .26 * v ** 1.6)); f = (x / w) ** 2.5 + (np.abs(z) / d) ** 2.5 - 1
+    # Flat planes over the brow, cheeks and temples give the face hard edges.
+    planes = np.maximum.reduce([(x * .74 + z * .67 + y * .05) / 115 - 1, (x * .82 + z * .57 - y * .27) / 121 - 1, (x * .96 + y * .27) / 100 - 1, (z * .93 - y * .36) / 129 - 1, (z * .95 + y * .3) / 129.5 - 1])
     return np.where(y >= top, 1, np.maximum(f, planes * 2.2))
 face, rear_h = Dome(C, helm, (0, -.08, 1), 112), Dome(C, helm, (0, 0, -1), 112)
 seen = lambda q, r=2.5: soft(Polygon(face.seen(q)), r); mirror = lambda q: [*q, *[(-x, y) for x, y in q[::-1]]]; both = lambda q, r=2: shapely.union_all([seen(q, r), seen([(-x, y) for x, y in q], r)])
-edge = [(0, 58), (14, 70), (44, 76), (58, 60), (64, 26), (69, -4), (64, -40), (50, -76), (35, -104), (22, -113), (0, -114)]; plate_shape = seen(mirror(edge), 3); eye = both([(16, 4), (54, 17), (57, 27), (40, 23), (18, 14)], 1.2)
-add('helmet', 'face', 'Face plate', 'trim', Head, face, plate_shape, 3.2, [
-    raised(seen(mirror([(0, 25), (12, 26), (40, 34), (59, 38), (54, 62), (24, 60), (10, 50), (0, 47)]), 2), 4.6, 5),  # Brow
-    raised(both([(15, -4), (42, 2), (64, 8), (63, -30), (52, -66), (38, -88), (30, -60), (19, -34)], 2.5), 4.4, 6),  # Cheeks run down to the jaw
-    raised(both([(40, -8), (55, -4), (54, -28), (46, -44)], 2), -1.8, 2.4),
-    groove(LineString(face.seen([(-30, -78), (-25, -68), (25, -68), (30, -78), (25, -68), (-25, -68)])[:25]), 1.5, 1.7),  # Mouth
-    lip(plate_shape, 3.4, 1, .7)], [eye], 5)
-add('helmet', 'eyes', 'Eye covers', 'light', Head, face, max(eye.buffer(-.6).geoms, key=lambda g: g.centroid.x), 1.8, (), (), 4); add('helmet', 'eyes', 'Eye covers', 'light', Head, face, min(eye.buffer(-.6).geoms, key=lambda g: g.centroid.x), 1.8, (), (), 4)
+trail = lambda *q, d=face: shapely.union_all([LineString(d.seen([(s * x, y) for x, y in (*q, *q[-2:0:-1])])[:8 * (len(q) - 1) + 1]) for s in (1, -1)])
+# One wide visor, a mask in two halves split by a blade, and slanted vents. There is no mouth and no separate eyes.
+edge = [(0, 58), (20, 54), (48, 44), (72, 40), (80, 24), (78, -4), (68, -26), (62, -58), (44, -84), (20, -78), (0, -70)]; plate_shape = seen(mirror(edge), 3)
+visor = seen(mirror([(0, -14), (12, -11), (40, 1), (70, 8), (73, 27), (40, 21), (12, 10), (0, 5)]), 2.5); jaw_shape = seen(mirror([(0, -73), (20, -81), (45, -87.4), (38, -102), (22, -113), (0, -117)]), 2)
+vents = [both([(24 + 3 * i, -31 - 13 * i), (56 - 2 * i, -20 - 13 * i), (56 - 2 * i, -25 - 13 * i), (24 + 3 * i, -36.5 - 13 * i)], 1) for i in range(3)]
+add('helmet', 'face', 'Mask', 'main', Head, face, plate_shape, 3.6, [
+    raised(seen(mirror([(0, 14), (12, 18), (40, 29), (73, 34), (66, 38), (46, 40), (19, 49), (0, 53)]), 3), 4.2, 3.4),
+    raised(seen(mirror([(0, -20), (6, -20), (4.5, -66), (0, -66)]), 1.5), 5, 2.6), *[raised(v, -2, 1.4) for v in vents], lip(plate_shape, 3.6, .9, .7)], [visor], 5)
+add('helmet', 'jaw', 'Chin guard', 'main', Head, face, jaw_shape, 4.6, [*[raised(both([(9, y), (27, y - 6), (26, y - 10), (9, y - 4.5)], 1), -1.8, 1.2) for y in (-84, -93)]], (), 5)
+add('helmet', 'eyes', 'Visor', 'light', Head, face, visor.buffer(-.4), 1.8, (), (), 4)
 def side(d, q, r=3):
     """Both sides of the helmet, drawn as seen from the left: forwards, up."""
     out = []
@@ -176,19 +194,18 @@ def side(d, q, r=3):
         for _ in range(30): m = (lo + hi) / 2; k = helm(np.c_[m, g[:, 1], g[:, 0]]) < 0; lo, hi = np.where(k, m, lo), np.where(k, hi, m)
         out.append(soft(Polygon(d.flat(np.c_[z * hi, g[:, 1], g[:, 0]])), r))
     return out
-# The frame runs from the face plate's edge back over the head to a seam behind the ears.
-bottom = lambda p: -122 + .16 * p[:, 2] - p[:, 1]; seam = lambda p: -(p[:, 2] + 16 - .16 * p[:, 1])
-hole = plate_shape.buffer(1.4); whole = region(face, lambda p: np.maximum(bottom(p), seam(p) + .8)); frame = soft(whole.difference(hole), 1.2)
+# The frame runs from the face plate's edge back over the head to a join behind the ears.
+bottom = lambda p: -121 + .2 * p[:, 2] - p[:, 1]; join = lambda p: -(p[:, 2] + 20 - .2 * p[:, 1])
+hole = shapely.union_all([plate_shape, jaw_shape]).buffer(1.2).buffer(3).buffer(-3); whole = region(face, lambda p: np.maximum(bottom(p), join(p) + .6)); frame = soft(whole.difference(hole), 1.2)
 if frame.geom_type != 'Polygon': frame = max(frame.geoms, key=lambda g: g.area)
-ear = lambda d, r: shapely.union_all([Polygon(d.flat(np.c_[np.full(20, z * 90.0), -2 + r * np.sin(np.arange(20) * np.pi / 10), -2 + r * np.cos(np.arange(20) * np.pi / 10)])) for z in (1, -1)])
-crest = lambda d: region(d, lambda p: np.where(p[:, 1] > 10, np.abs(p[:, 0]) - 15, 9)) 
-jaw = side(face, [(12, -44), (46, -56), (56, -88), (40, -108), (4, -98)], 3); temple = side(face, [(8, 34), (52, 46), (50, 72), (20, 82), (0, 66)], 4)
-add('helmet', 'frame', 'Helmet frame', 'main', Head, face, frame, 3.2, [raised(crest(face), 3.4, 4), *[raised(j, 3, 4) for j in jaw], *[raised(j, 2.6, 4) for j in temple], lip(frame, 3.6, 1, .8)], (), 7)
-shell = soft(region(rear_h, lambda p: np.maximum(bottom(p), -seam(p) + .8)), 1.2)
-add('helmet', 'back', 'Helmet back', 'main', Head, rear_h, shell, 3.2, [raised(crest(rear_h), 3.4, 4), *[raised(j, 3, 4) for j in side(rear_h, [(-30, 40), (-60, 50), (-84, 20), (-80, -30), (-40, -30)], 5)], groove(LineString(rear_h.seen([(-70, -60), (0, -64), (70, -60), (0, -64)])[:16]), 1.3, 1), groove(LineString(rear_h.seen([(-66, -80), (0, -84), (66, -80), (0, -84)])[:16]), 1.3, 1), lip(shell, 3.6, 1, .8)], (), 7)
+crest = lambda d: region(d, lambda p: np.where(p[:, 1] > 10, np.minimum(np.abs(p[:, 0]) - 7, np.abs(np.abs(p[:, 0]) - 30) - 6), 9))
+cheek = side(face, [(-4, -8), (30, -20), (54, -40), (58, -62), (46, -108), (30, -116), (8, -112), (-8, -60)], 7); brow_line = side(face, [(-10, 8), (30, 8), (58, 24), (56, 44), (34, 62), (0, 66), (-14, 44)], 9)
+add('helmet', 'frame', 'Helmet frame', 'main', Head, face, frame, 3.4, [raised(crest(face), 2.6, 5), *[raised(j, 3.6, 9) for j in cheek], *[seam(j.boundary, 1.2, 1.3) for j in brow_line], lip(frame, 3.4, .9, .7)], (), 7)
+shell = soft(region(rear_h, lambda p: np.maximum(bottom(p), -join(p) + .6)), 1.2)
+add('helmet', 'back', 'Helmet back', 'main', Head, rear_h, shell, 3.4, [raised(crest(rear_h), 2.6, 5), *[seam(j.boundary, 1.2, 1.3) for j in side(rear_h, [(-34, 40), (-66, 48), (-94, 14), (-88, -30), (-36, -26)], 12)], *[seam(trail((0, y), (60, y + 5), d=rear_h), 1.3, 1.4) for y in (-58, -76, -94)], lip(shell, 3.4, .9, .7)], (), 7)
 for z in (1, -1):
-    d = Dome(C, helm, (z, 0, 0), 100); c = d.flat(np.array([[z * 90.0, -4, -6]]))[0]; r = lambda k: Point(c).buffer(k, quad_segs=8)
-    add('helmet', 'ears', 'Side discs', 'trim', Head, lambda p, h, d=d: d(p, h + 5.2), r(25), 3, [raised(r(21), 2.4, 2), raised(r(13), -2, 1.2), raised(r(7), 2.6, 1.6)], (), 5)
+    d = Dome(C, helm, (z, 0, 0), 100); fin = lambda k: soft(Polygon(d.flat(np.array([[z * 90.0, y, x] for x, y in [(22, -22), (4, -34), (-22, -20), (-62, 34), (-58, 44), (-14, 16)]]))), 3).buffer(-k)
+    add('helmet', 'ears', 'Side fins', 'trim', Head, lambda p, h, d=d: d(p, h + 4), fin(0), 3.4, [raised(fin(4), 3, 3), raised(fin(9), -1.6, 1.2)], (), 5)
 
 if __name__ == '__main__':
     for p in sorted(parts, key=lambda p: -len(p['faces']))[:14]: print(p['id'], len(p['faces']), end='; ')

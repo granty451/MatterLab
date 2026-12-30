@@ -97,7 +97,7 @@ function Print() {
       <li>Open the file in your slicer, such as PrusaSlicer, Bambu Studio or Cura. Each part is its own object, in millimetres. If it asks, keep them as separate objects.</li>
       <li>Use the slicer's arrange button, then turn on supports and a brim.</li>
       <li>Glue any cut parts edge to edge, and back the join with tape or fabric on the inside.</li>
-      <li>Thread 25 mm elastic through the slots on the body, arm and leg pieces.</li>
+      <li>Stick strong hook-and-loop tape or small magnets inside the plates, and the other half on a tight base layer.</li>
       <li>The helmet comes in a face, a frame and a back, so you can close it round your head. Join them with magnets or velcro. Print the eye covers and chest light in clear plastic.</li></ol></details>
     <p className="note">This is a costume, not protection. It won't stop anything, and the helmet blocks a lot of your view. Nobody has printed or worn one yet, so try one small piece first.</p>
   </div>
