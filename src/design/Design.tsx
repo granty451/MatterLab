@@ -10,8 +10,8 @@ import { Icon } from '../ui/icons'
 import { useBench } from '../ui/store'
 import './design.css'
 import { Kernel } from './kernel'
-import { keep, models, newKey, pack, unpack } from './models'
-import { COLOURS, fitted, grow, KINDS, LEAST, make, MOST, resize, STARTERS, tidy, trace, type Kind, type Shape } from './shapes'
+import { fetchModels, keep, models, newKey, pack, unpack } from './models'
+import { COLOURS, fitted, grow, KINDS, LEAST, make, MOST, resize, starterKey, starterOf, STARTERS, tidy, trace, type Kind, type Shape } from './shapes'
 import { bringIn, modelKeys, ready, settle, useDesign } from './store'
 import { apart, starterFile } from './starters'
 import { DesignView, type Handle } from './view'
@@ -48,12 +48,21 @@ export function Design({ dark }: { dark: boolean }) {
   useEffect(() => { if (!chosen && tab === 'edit') setTab('add') }, [chosen, tab])
 
   const add = (list: Shape[], look = true) => { setDone(false); s.add(list); if (list.length === 1) setTab('edit'); if (look) requestAnimationFrame(() => view.current?.home()) }
+  const starter = async (file: string) => {
+    const { readModel } = await import('./read'), { parts } = await readModel(`${file}.glb`, (await bytes(starterFile(file))).buffer)
+    return Promise.all(apart(core.current!, parts).map(async ({ model, at }, i) => { const key = starterKey(file, i); await keep(key, model); return make('model', { model: key, size: model.size, at, own: true }) }))
+  }
+  /** Puts a saved or sent design on the bed, as one undo step. */
+  const take = async (raw: any) => {
+    unpack(raw?.models); const want = tidy(raw), missing = () => modelKeys(want).filter(k => !models.has(k)); await fetchModels(missing()); for (const f of new Set(missing().flatMap(k => starterOf(k) ?? []))) await starter(f)
+    const got = want.filter(x => !x.model || models.has(x.model)); if (!got.length) throw new Error("That isn't a MatterLab design.")
+    setDone(false); s.choose(null); s.edit(() => got); requestAnimationFrame(() => view.current?.home())
+  }
   /** Swaps what's on the bed for a ready-made design, as one undo step. */
   const swap = async (name: string) => {
     setBusy(true); useDesign.setState({ fresh: false })
     try {
-      const { readModel } = await import('./read'), { parts } = await readModel(`${name}.glb`, (await bytes(starterFile(STARTERS[name].file))).buffer)
-      const list = await Promise.all(apart(core.current!, parts).map(async ({ model, at }) => { const key = newKey(); await keep(key, model); return make('model', { model: key, size: model.size, at, own: true }) }))
+      const list = await starter(STARTERS[name].file)
       setDone(false); s.choose(null); s.edit(() => list.map((x, i) => ({ ...x, id: i + 1 }))); requestAnimationFrame(() => view.current?.home())
     } catch (e) { say(e) } finally { setBusy(false) }
   }
@@ -70,6 +79,7 @@ export function Design({ dark }: { dark: boolean }) {
     useDesign.setState({ incoming: null, fresh: false }); setBusy(true)
     void (async () => {
       try {
+        if (!(f instanceof File)) return await take(f)
         if (f.size > 100e6) throw new Error('That file is too big to open here. The most is 100 MB.')
         const { readModel } = await import('./read'), { parts, pictures } = await readModel(f.name, await f.arrayBuffer()); await new Promise(r => setTimeout(r, 20))
         const m = core.current!.take(f.name.slice(0, 80), parts), key = newKey(), size = fitted(m.size), own = m.paint.some(p => p[0]), kept = await keep(key, m)
@@ -103,7 +113,7 @@ export function Design({ dark }: { dark: boolean }) {
     <aside>
       <div className="tabs" role="tablist">{([['add', 'Shapes'], ['edit', 'Change it'], ['print', 'Make it real']] as const).map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} disabled={k === 'edit' && !chosen} onClick={() => setTab(k)}>{n}</button>)}</div>
       <div className="scroll" key={tab}>
-        {tab === 'add' && <Add ready={state === 'ready'} fresh={fresh} draw={() => setPad(true)} starter={swap} home={() => requestAnimationFrame(() => view.current?.home())} />}
+        {tab === 'add' && <Add ready={state === 'ready'} fresh={fresh} draw={() => setPad(true)} starter={swap} take={take} />}
         {tab === 'edit' && chosen && <Edit s={chosen} copy={copy} drill={drill} sit={sit} />}
         {tab === 'print' && core.current && <Print kernel={core.current} />}
       </div>
@@ -112,16 +122,16 @@ export function Design({ dark }: { dark: boolean }) {
   </section>
 }
 
-function Add({ ready, fresh, draw, starter, home }: { ready: boolean; fresh: (k: Kind) => void; draw: () => void; starter: (n: string) => void; home: () => void }) {
+function Add({ ready, fresh, draw, starter, take }: { ready: boolean; fresh: (k: Kind) => void; draw: () => void; starter: (n: string) => void; take: (raw: unknown) => Promise<void> }) {
   const s = useDesign(), file = useRef<HTMLInputElement>(null), build = useRef<HTMLInputElement>(null)
   const store = async () => { try { const n = await offer('My design.matterlab-design.json', new Blob([JSON.stringify({ format: 'matterlab-design', version: 1, shapes: s.shapes, models: pack(modelKeys(s.shapes)) }, null, 1)], { type: 'application/json' })); if (n) useBench.getState().say(`Saved ${n}`) } catch (e) { say(e) } }
-  const open = async (f?: File) => { if (!f) return; try { if (f.size > 100e6) throw new Error('That file is too big to open here.'); const raw = JSON.parse(await f.text()); unpack(raw?.models); const got = tidy(raw).filter(x => !x.model || models.has(x.model)); if (!got.length) throw 0; s.choose(null); s.edit(() => got); home(); useBench.getState().say(`Opened ${f.name}`) } catch (e) { say(e instanceof Error && !(e instanceof SyntaxError) ? e : new Error("That isn't a MatterLab design.")) } }
+  const open = async (f?: File) => { if (!f) return; try { if (f.size > 100e6) throw new Error('That file is too big to open here.'); await take(JSON.parse(await f.text())); useBench.getState().say(`Opened ${f.name}`) } catch (e) { say(!(e instanceof SyntaxError) ? e : new Error("That isn't a MatterLab design.")) } }
   return <>
     <div className="shapes">{(Object.keys(KINDS) as Kind[]).filter(k => k !== 'model').map(k => <button key={k} disabled={!ready} onClick={() => k === 'drawn' ? draw() : fresh(k)}><Pic kind={k} />{k === 'drawn' ? 'Draw one' : KINDS[k][0]}</button>)}</div>
     <p className="fine">Drag a shape to slide it about. Drag empty space to look round. Solid shapes that touch get joined when you print.</p>
     <section><h3>Bring in your own build</h3><div className="row"><button className="go" disabled={!ready} onClick={() => build.current!.click()}>Choose a 3D file</button></div>
       {/* No list of file types here, because an iPhone greys out the ones it doesn't know. */}
-      <input ref={build} id="buildfile" type="file" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) bringIn(f) }} /><p className="fine">Made in Blender or anything else, saved as .glb, .stl, .obj or .3mf. Colours come across from .glb. It stays on this device.</p></section>
+      <input ref={build} id="buildfile" type="file" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) bringIn(f) }} /><p className="fine">Made in Blender or anything else, saved as .glb, .stl, .obj or .3mf. Colours come across from .glb. It stays on this device unless you share it.</p></section>
     <section><h3>Start from something</h3><ul className="bits">{Object.entries(STARTERS).map(([n, { about }]) => <li key={n}><button disabled={!ready} onClick={() => starter(n)}><strong>{n}</strong><small>{about}</small></button></li>)}</ul><p className="fine">This swaps out what's on the bed. Undo brings it back.</p></section>
     <section><h3>Your design</h3><div className="row"><button onClick={store} disabled={!s.shapes.length}>Save it</button><button onClick={() => file.current!.click()} disabled={!ready}>Open one</button><button className="danger" disabled={!s.shapes.length} onClick={() => { s.choose(null); s.edit(() => []) }}>Clear the bed</button></div>
       <input ref={file} id="designfile" type="file" hidden accept=".json" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void open(f) }} /><p className="fine">It also keeps itself on this device while you work.</p></section>
