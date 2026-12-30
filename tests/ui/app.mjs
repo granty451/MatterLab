@@ -44,13 +44,24 @@ const at = id => page.evaluate(i => window.__scene.where(i), id)
 const poke = async p => { if (phone) await page.touchscreen.tap(p.x, p.y); else await page.mouse.click(p.x, p.y); await page.waitForTimeout(150) }
 const count = async () => parseInt((await page.locator('.bench').getAttribute('aria-label')).match(/(\d+) atom/)[1])
 const label = () => page.locator('.stamp strong').innerText()
-const step = async (n, f) => { await f(); console.log('ok', n) }
+const step = async (n, f) => {
+  try { await f() } catch (e) { const fps = await Promise.race([page.evaluate(() => new Promise(ok => { let k = 0; const t = performance.now(), g = () => { k++; if (performance.now() - t > 5000) ok(k / 5); else requestAnimationFrame(g) }; g() })), new Promise(ok => setTimeout(ok, 20_000, 'no'))]).catch(() => 'no'); console.log(`failed: ${n}. The page was drawing ${fps} frames a second.`); throw e }
+  console.log('ok', n)
+}
+/** Play redraws all the time, and without a graphics card a full window of it can take a second a frame. Fewer pixels, same checks. */
+const resize = (w, h) => !phone && soft.length && app.evaluate(({ BrowserWindow }, s) => { BrowserWindow.getAllWindows()[0].setSize(...s) }, [w, h])
 /** An atom you can really see: the topmost thing at its own spot. */
 const visible = async (ids = 60) => page.evaluate(n => { for (let i = 0; i < n; i++) { const p = window.__scene.where(i); if (p && window.__scene.at(p.x, p.y) === i && document.elementFromPoint(p.x, p.y)?.tagName === 'CANVAS') return i } return -1 }, ids)
 const library = async name => { if (phone) await press('.foot button:has-text("Library")'); else await press('[role=tab]:has-text("Library")'); await press(`.cards button:has(strong:text-is("${name}"))`); await page.waitForTimeout(900) }
 const details = async f => { if (phone) await press('.foot button:has-text("Details")'); await page.waitForTimeout(350); await f(); if (phone) { await press('.panel.right .shut'); await page.waitForTimeout(350) } }
 
 await start()
+await step('the quick intro shows every screen, then lets you choose', async () => {
+  for (const [title, screen] of [['atoms', '.bench'], ['nanobots', '.play'], ['suit', '.suit'], ['lattice', '.lattice'], ['Design', '.design']]) { await page.waitForSelector(`.tour h2:has-text("${title}")`); await page.waitForSelector(screen); await page.waitForTimeout(600); await shot(`0-${title}`); await press('.tour .go') }
+  assert.equal(await page.locator('.tour,.design').count(), 0)
+  await press('text="File"'); await press('text="Quick intro"'); await press('.tour .go'); await press('text="Stay here"'); assert.equal(await page.locator('.tour').count(), 0); assert.ok(await page.locator('.play').isVisible()); await press('text="Back to atoms"')
+  await press('text="File"'); await press('text="Quick intro"'); await press('.tour .go'); await press('text="Back to atoms"'); assert.equal(await page.locator('.tour').count(), 0, 'going elsewhere ends it')
+})
 await step('opens on the welcome screen', async () => { assert.match(await page.locator('.welcome h2').innerText(), /atoms/); await shot('1-welcome') })
 await step('the guided graphene tour can be finished', async () => {
   await press('text=Make graphene, step by step'); await page.waitForTimeout(400)
@@ -123,6 +134,7 @@ await step('size it and get a piece ready to print', async () => {
 })
 await step('zoom from the suit into its atoms', async () => { await press('.suit [role=tab]:has-text("Build")'); await press('.suit button:has-text("Zoom in to the atoms")'); await page.waitForSelector('.suit', { state: 'detached', timeout: 20_000 }); assert.ok(await count() > 100); assert.equal(await label(), 'Plausible, not calculated'); await shot('23-atoms') })
 await step('play: steer the bots, draw, cover, drag and spray', async () => {
+  await resize(1000, 640); page.setDefaultTimeout(90_000)
   await press(phone ? '.foot button:has-text("Play")' : 'header button:text-is("Play")'); await page.waitForFunction(() => window.__play?.now); await page.waitForTimeout(800)
   const spot = (x, y) => page.evaluate(([x, y]) => window.__play.where([x, y, window.__play.now.height(x, y)]), [x, y]), coats = () => page.evaluate(() => window.__play.now.coat.filter(Boolean).length)
   const cdp = phone && await page.context().newCDPSession(page), finger = async (type, p) => { if (phone) { await cdp.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [p] }); if (type === 'up') await page.waitForTimeout(500) } else { if (p) await page.mouse.move(p.x, p.y); if (type !== 'move') await page.mouse[type]() } }
@@ -139,7 +151,7 @@ await step('play: steer the bots, draw, cover, drag and spray', async () => {
   await finger('down', at); for (let i = 1; i <= 5; i++) await finger('move', { x: at.x, y: at.y - 6 * i }); await page.waitForFunction(() => window.__play.held.length === 1 && window.__play.effort() > 0); await page.waitForSelector('.dock .fine:has-text("Pulling with")'); await shot('26-dragged'); await finger('up'); assert.equal(await page.evaluate(() => window.__play.held.length), 0)
   await press('.hands button:has-text("Bots")'); await press('.play button:text-is("Cover")'); const was = await page.evaluate(() => window.__play.now.covered); await press('text=Cover it all'); await page.waitForFunction(q => window.__play.now.covered > q + 0.1, was, { timeout: 60_000 }); await shot('27-covering')
   await press('.dock summary'); await press('.play button:text-is("Bumps")'); assert.equal(await coats(), 0); await press('.play fieldset[aria-label=Surface] button:has-text("Copper")'); assert.equal(await page.evaluate(() => window.__play.now.surface), 'Cu'); await page.waitForTimeout(400); await shot('28-bumps')
-  await press('text=Back to atoms'); await page.waitForSelector('.play', { state: 'detached' })
+  await press('text=Back to atoms'); await page.waitForSelector('.play', { state: 'detached' }); await resize(1360, 860); page.setDefaultTimeout(30_000)
 })
 await step('squash a lattice, snap one, print it and test it', async () => {
   await press(phone ? '.foot button:has-text("Lattice")' : 'header button:text-is("Lattice")'); const ready = cell => page.waitForFunction(c => { const r = window.__lattice?.run; return r?.frames.at(-1)?.by > 0.19 && r.design.cell === c }, cell, { timeout: 90_000 }); await ready('waist'); await page.waitForTimeout(300); await shot('35-lattice')

@@ -8,6 +8,7 @@ import { openPlay, tidyBegin, usePlay } from '../play/store'
 import { tidy as tidySuit, useSuit } from '../suit/store'
 import { Icon } from './icons'
 import { useBench } from './store'
+import { backToAtoms } from './Tour'
 
 const SITE = 'https://granty451.github.io/MatterLab/'
 interface Way {
@@ -36,7 +37,6 @@ const WAYS: Record<string, Way> = {
   },
   play: { note: "Their bots build your drawing again from scratch. Holes you dug and atoms you moved aren't in it.", get: () => usePlay.getState().now?.() ?? null, put: d => openPlay(tidyBegin(d)) },
 }
-export const leave = () => { for (const s of [useSuit, usePlay, useLattice, useDesign]) (s as typeof usePlay).setState({ open: false }) }
 const where = () => useSuit.getState().open ? 'suit' : usePlay.getState().open ? 'play' : useLattice.getState().open ? 'lattice' : useDesign.getState().open ? 'design' : 'atoms'
 const say = (text: string, bad?: boolean) => useBench.getState().say(text, bad), oops = (e: unknown) => say((e as Error)?.message || "That didn't work.", true)
 const kept = (k?: string) => { try { return !!k && localStorage.getItem(k) !== null } catch { return false } }
@@ -46,7 +46,7 @@ export function Share() {
   const [out, setOut] = useState<{ way: Way; link: string | null } | null>(null), [got, setGot] = useState<{ kind: string; data: any } | null>(null)
   const make = async () => { try { const kind = where(), way = WAYS[kind], data = await way.get(); if (!data) return say("There's nothing here to share yet.", true); const end = await writeLink(kind, data); setOut({ way, link: end && SITE + end }) } catch (e) { oops(e) } }
   // Lets the old screen close first, so one that's already open starts afresh.
-  const open = ({ kind, data }: { kind: string; data: any }) => { setGot(null); leave(); setTimeout(() => { try { WAYS[kind].put(data); say('Opened the build you were sent') } catch (e) { oops(e) } }) }
+  const open = ({ kind, data }: { kind: string; data: any }) => { setGot(null); backToAtoms(); setTimeout(() => { try { WAYS[kind].put(data); say('Opened the build you were sent') } catch (e) { oops(e) } }) }
   useEffect(() => {
     const look = async () => {
       const { hash, pathname, search } = location

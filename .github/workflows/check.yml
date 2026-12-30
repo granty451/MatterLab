@@ -33,9 +33,7 @@ jobs:
   desktop:
     strategy:
       fail-fast: false
-      # GitHub often has no Intel Mac free, which cancels the whole run. Start the check by hand to include one.
-      matrix:
-        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest","macos-latest","ubuntu-latest","macos-15-intel"]' || '["windows-latest","macos-latest","ubuntu-latest"]') }}
+      matrix: { os: [windows-latest, ubuntu-latest] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -46,7 +44,6 @@ jobs:
       # Every run gets a higher version number than the last, so an installed copy can tell what's newer.
       - run: npm run package -- -c.extraMetadata.version=$(node -p "require('./package.json').version.replace(/\d+$/, process.env.GITHUB_RUN_NUMBER)")
         shell: bash
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
       # Installs the real installer on a clean machine, then uses the app like a person would.
       - name: Install and use it (Windows)
         if: runner.os == 'Windows'
@@ -54,11 +51,6 @@ jobs:
         run: |
           Start-Process (Get-Item release/*.exe).FullName -ArgumentList '/S' -Wait
           node tests/ui/app.mjs "$env:LOCALAPPDATA/Programs/matterlab/MatterLab.exe"
-      - name: Install and use it (Mac, Apple chip or Intel)
-        if: runner.os == 'macOS'
-        run: |
-          hdiutil attach release/*.dmg -mountpoint /tmp/dmg && cp -R /tmp/dmg/MatterLab.app /Applications/
-          node tests/ui/app.mjs /Applications/MatterLab.app/Contents/MacOS/MatterLab
       - name: Install and use it (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -66,7 +58,6 @@ jobs:
           xvfb-run -a node tests/ui/app.mjs /opt/MatterLab/matterlab
       # Makes a pretend newer version, and checks that the real one finds it and turns into it. Once with the button, once by closing the app.
       - name: Update itself
-        if: runner.os != 'macOS'
         shell: bash
         run: |
           npx electron-builder --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=release-next ${{ runner.os == 'Windows' && '--win nsis' || '--linux AppImage' }}
@@ -84,17 +75,60 @@ jobs:
           name: MatterLab-${{ runner.os }}-${{ runner.arch }}
           path: |
             release/*.exe
-            release/*.dmg
             release/*.AppImage
             release/*.deb
             release/latest*.yml
             release/*.blockmap
           if-no-files-found: error
-  # Puts the installers that just passed on the Releases page. Installed copies update themselves from there.
+  # GitHub rarely has a Mac free, so the Mac app is put together on Linux. The next job tries it on a real Mac when there is one.
+  mac-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Get the tool that seals Mac apps
+        run: |
+          f=apple-codesign-0.29.0-x86_64-unknown-linux-musl
+          curl -sSfLO https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/$f.tar.gz
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  $f.tar.gz" | sha256sum -c
+          tar -xzf $f.tar.gz -C /tmp && echo "/tmp/$f" >> "$GITHUB_PATH"
+      - run: npm run package -- --mac --arm64 --x64 -c.extraMetadata.version=$(node -p "require('./package.json').version.replace(/\d+$/, process.env.GITHUB_RUN_NUMBER)")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MatterLab-macOS
+          path: |
+            release/*.zip
+            release/latest-mac.yml
+          if-no-files-found: error
+  # Nothing waits for this one. If GitHub finds no Mac it ends up cancelled, which marks the run as failed.
+  mac:
+    needs: mac-build
+    strategy:
+      fail-fast: false
+      # An Intel Mac is even rarer. Start the check by hand to include one.
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-latest","macos-15-intel"]' || '["macos-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with: { name: MatterLab-macOS, path: files }
+      - name: Install and use it
+        run: |
+          ditto -xk files/*-mac-${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}.zip /Applications
+          codesign --verify --deep --strict --verbose=2 /Applications/MatterLab.app
+          node tests/ui/app.mjs /Applications/MatterLab.app/Contents/MacOS/MatterLab
+  # Puts the installers on the Releases page once Windows and Linux have passed. Installed copies update themselves from there.
   release:
-    needs: [science, desktop]
-    # A Mac that GitHub never finds fails the desktop job, and mustn't hold up everyone else. Installers are only kept once they've passed, so a missing one means it didn't.
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.science.result == 'success' }}
+    needs: [science, desktop, mac-build]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: write }
@@ -103,7 +137,7 @@ jobs:
         with: { path: files, merge-multiple: true }
       - env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
-          ls files; test -f files/latest.yml && test -f files/latest-linux.yml
+          ls files; test -f files/latest.yml && test -f files/latest-linux.yml && test -f files/latest-mac.yml
           v=$(sed -n 's/^version: //p' files/latest.yml)
-          gh release create "v$v" files/* --target "$GITHUB_SHA" --title "MatterLab $v" --latest --notes "**Windows:** the .exe. **Mac with an Apple chip:** the .dmg, when there is one. **Linux:** the .AppImage or .deb. On Windows and with the AppImage, MatterLab updates itself from then on."
+          gh release create "v$v" files/* --target "$GITHUB_SHA" --title "MatterLab $v" --latest --notes "**Windows:** win-x64.exe. **Mac with an Apple chip (M1 or newer):** mac-arm64.zip. **Mac with an Intel chip:** mac-x64.zip. **Linux:** the .AppImage or .deb. Ignore the other files, the app uses them to update itself. The Mac app is built without a Mac and may not have been tried on one, so please [say if it does not open](https://github.com/$GH_REPO/issues). [How to open it the first time](https://github.com/$GH_REPO#on-your-computer)."
 

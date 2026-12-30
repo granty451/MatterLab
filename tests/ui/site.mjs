@@ -21,6 +21,8 @@ page.on('pageerror', e => errors.push(e.message))
 const step = async (n, f) => { await f(); console.log('ok', n) }, ready = () => page.waitForSelector('canvas', { timeout: 30_000 })
 
 await step('opens and keeps a copy', async () => { await page.goto(url); await ready(); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => navigator.serviceWorker.controller) })
+await step('a shared link goes past the intro', async () => { const p = await context.newPage(); await p.goto(url + '#b=x'); await p.waitForSelector('canvas'); assert.equal(await p.locator('.tour').count(), 0); await p.close() })
+await step('the intro shows once', async () => { await page.locator('text=Skip the intro').tap(); await page.reload(); await ready(); assert.equal(await page.locator('.tour').count(), 0) })
 await step('Chrome says it can be installed', async () => {
   const cdp = await context.newCDPSession(page), m = await cdp.send('Page.getAppManifest'); assert.deepEqual(m.errors, [])
   // A Playwright window counts as private browsing, which is the one complaint to expect.
@@ -33,7 +35,7 @@ await step('a link from someone opens their build straight away', async () => {
   await page.goto('about:blank'); await page.goto(url + end); await ready(); const seen = () => page.evaluate(() => ({ name: document.querySelector('#docname')?.value, label: document.querySelector('.stamp strong')?.textContent, welcome: !!document.querySelector('.welcome'), toast: document.querySelector('.toast')?.textContent, at: location.href }))
   await page.waitForSelector('.welcome', { state: 'detached' }).catch(async () => { throw new Error(`The link didn't open: ${JSON.stringify(await seen())}`) })
   const s = await seen(); assert.deepEqual([s.name, s.label, s.at], ['3-wall nanotube', 'Plausible, not calculated', url])
-  await page.waitForFunction(() => localStorage.getItem('matterlab.bench')); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector('.welcome')
+  await page.waitForFunction(() => localStorage.getItem('matterlab.bench')); await page.evaluate(() => localStorage.removeItem('matterlab.bench')); await page.reload(); await page.waitForSelector('.welcome')
 })
 await step('a new version shows on the next open', async () => { mark = '<i id="v2"></i>'; await page.reload(); await ready(); assert.equal(await page.locator('#v2').count(), 1) })
 // Times the copy arriving, not the page drawing, which alone can take 14 seconds on a busy test machine.
