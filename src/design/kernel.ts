@@ -52,7 +52,7 @@ export class Kernel {
     const go = (f: Uint32Array) => { const g = new this.m.Mesh({ numProp: 3, vertProperties: points, triVerts: f, runIndex: Uint32Array.from([...paint.map(p => p[1] * 3), f.length]), runOriginalID: Uint32Array.from(paint, p => this.ink(p[0])) }); return this.use(new this.m.Manifold(g.merge())) }
     // Three.js and the library both want corners in the same order, but some programs save them inside out.
     try {
-      const m = go(faces), v = m.volume() / m.surfaceArea() ** 1.5; if (Math.abs(v) < 1e-7) return null
+      const m = go(faces), v = m.volume() / m.surfaceArea() ** 1.5; if (!(Math.abs(v) >= 1e-7)) return null
       if (v > 0) return this.fuse(m); const back = faces.slice(); for (let i = 0; i < back.length; i += 3) { back[i] = faces[i + 1]; back[i + 1] = faces[i] }
       return this.fuse(go(back))
     } catch { return null }
@@ -69,6 +69,7 @@ export class Kernel {
   /** Joins what came out of a file into one build with its middle at zero. */
   take(name: string, parts: Part[]): Model {
     if (parts.reduce((n, p) => n + p.points.length / 9, 0) > MAX_FACES) throw new Error(`That build has too much detail. The most is ${MAX_FACES.toLocaleString()} triangles. In Blender, the Decimate modifier brings it down.`)
+    const { size: across } = measure(new Float32Array(parts.flatMap(p => { const { lo, size } = measure(p.points); return [...lo, ...lo.map((v, k) => v + size[k])] }))); if (!(Math.max(...across) > 0)) throw new Error('Everything in that file is squashed to a single point.')
     const weld = (l: Part[]): Part => { const points = new Float32Array(l.reduce((n, p) => n + p.points.length, 0)), paint: Part['paint'] = []; let at = 0; for (const p of l) { points.set(p.points, at); for (const [c, t] of p.paint) paint.push([c, t + at / 9]); at += p.points.length } return { points, paint } }
     const order = (p: Part) => Uint32Array.from({ length: p.points.length / 3 }, (_, i) => i) as Uint32Array, whole = (p: Part) => this.solid(p.points, order(p), p.paint)
     try {

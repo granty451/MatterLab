@@ -13,6 +13,7 @@ import { Kernel } from './kernel'
 import { keep, models, newKey, pack, unpack } from './models'
 import { COLOURS, fitted, grow, KINDS, LEAST, make, MOST, resize, STARTERS, tidy, trace, type Kind, type Shape } from './shapes'
 import { bringIn, modelKeys, ready, settle, useDesign } from './store'
+import { apart, starterFile } from './starters'
 import { DesignView, type Handle } from './view'
 
 let kernel: Promise<Kernel> | undefined
@@ -47,6 +48,15 @@ export function Design({ dark }: { dark: boolean }) {
   useEffect(() => { if (!chosen && tab === 'edit') setTab('add') }, [chosen, tab])
 
   const add = (list: Shape[], look = true) => { setDone(false); s.add(list); if (list.length === 1) setTab('edit'); if (look) requestAnimationFrame(() => view.current?.home()) }
+  /** Swaps what's on the bed for a ready-made design, as one undo step. */
+  const swap = async (name: string) => {
+    setBusy(true); useDesign.setState({ fresh: false })
+    try {
+      const { readModel } = await import('./read'), { parts } = await readModel(`${name}.glb`, (await bytes(starterFile(STARTERS[name].file))).buffer)
+      const list = await Promise.all(apart(core.current!, parts).map(async ({ model, at }) => { const key = newKey(); await keep(key, model); return make('model', { model: key, size: model.size, at, own: true }) }))
+      setDone(false); s.choose(null); s.edit(() => list.map((x, i) => ({ ...x, id: i + 1 }))); requestAnimationFrame(() => view.current?.home())
+    } catch (e) { say(e) } finally { setBusy(false) }
+  }
   /** New shapes land to the right of everything else, sitting on the bed. */
   const beside = (list: Shape[]) => { const k = core.current!, solid = s.shapes.filter(x => !x.hole); if (solid.length) { const right = Math.max(...solid.map(x => k.box(x).max[0])), left = Math.min(...list.map(x => k.box(x).min[0])), by = Math.ceil(right + 6 - left); list = list.map(x => ({ ...x, at: [x.at[0] + by, x.at[1], x.at[2]] })) } add(list) }
   const fresh = (kind: Kind, more: Partial<Shape> = {}) => beside([make(kind, { colour: COLOURS[s.shapes.length % COLOURS.length], ...more })])
@@ -55,8 +65,9 @@ export function Design({ dark }: { dark: boolean }) {
   const sit = () => { if (chosen) s.change(chosen.id, { at: [chosen.at[0], chosen.at[1], chosen.at[2] - core.current!.box(chosen).min[2]] }) }
 
   useEffect(() => {
-    const f = s.incoming; if (!f || state !== 'ready') return
-    useDesign.setState({ incoming: null }); setBusy(true)
+    const f = s.incoming; if (state !== 'ready') return
+    if (!f) { if (s.fresh) void swap('Nanobot'); return }
+    useDesign.setState({ incoming: null, fresh: false }); setBusy(true)
     void (async () => {
       try {
         if (f.size > 100e6) throw new Error('That file is too big to open here. The most is 100 MB.')
@@ -83,7 +94,7 @@ export function Design({ dark }: { dark: boolean }) {
   return <section className="suit design" aria-label="3D design">
     <div className="stage" ref={el} role="application" aria-label={`3D view of your design, ${s.shapes.length} shapes${chosen ? `, ${chosen.hole ? 'hole' : KINDS[chosen.kind][0].toLowerCase()} chosen` : ''}`}>{(state === 'broken' || state === 'nocut') && <p className="nogl">{state === 'broken' ? "This device can't draw 3D right now. Try updating your graphics driver, or turning on hardware acceleration in your browser." : "The shape cutter didn't load. Go back to atoms and open this again."}</p>}</div>
     {state === 'loading' && <p className="working" role="status">Getting the tools out</p>}
-    {busy && <p className="working" role="status">Bringing in your build</p>}
+    {busy && <p className="working" role="status">Getting it ready</p>}
     {state === 'ready' && <>
       <div className="over tl"><button className="icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!s.past.length} onClick={s.undo}><Icon name="undo" /></button><button className="icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled={!s.next.length} onClick={s.redo}><Icon name="redo" /></button></div>
       <div className="over tr"><button className="file" aria-pressed={done} onClick={() => setDone(!done)}>{done ? 'Keep editing' : 'See it finished'}</button><button className="icon" aria-label="Fit to view" title="Fit to view" onClick={() => view.current?.home()}><Icon name="fit" /></button></div>
@@ -92,7 +103,7 @@ export function Design({ dark }: { dark: boolean }) {
     <aside>
       <div className="tabs" role="tablist">{([['add', 'Shapes'], ['edit', 'Change it'], ['print', 'Make it real']] as const).map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} disabled={k === 'edit' && !chosen} onClick={() => setTab(k)}>{n}</button>)}</div>
       <div className="scroll" key={tab}>
-        {tab === 'add' && <Add ready={state === 'ready'} fresh={fresh} draw={() => setPad(true)} starter={n => { s.edit(() => []); add(STARTERS[n].shapes()) }} home={() => requestAnimationFrame(() => view.current?.home())} />}
+        {tab === 'add' && <Add ready={state === 'ready'} fresh={fresh} draw={() => setPad(true)} starter={swap} home={() => requestAnimationFrame(() => view.current?.home())} />}
         {tab === 'edit' && chosen && <Edit s={chosen} copy={copy} drill={drill} sit={sit} />}
         {tab === 'print' && core.current && <Print kernel={core.current} />}
       </div>
@@ -130,7 +141,7 @@ function Edit({ s, copy, drill, sit }: { s: Shape; copy: () => void; drill: () =
   return <div className="maker">
     {!open && <div className="row"><div className="seg grow" role="group" aria-label="Solid or hole"><button aria-pressed={!s.hole} onClick={() => change(s.id, { hole: false })}>Solid</button><button aria-pressed={s.hole} onClick={() => change(s.id, { hole: true })}>Hole</button></div>{!s.hole && <button onClick={drill}>Cut a hole in it</button>}</div>}
     <div className="row"><button onClick={copy}><Icon name="copy" size={16} />Copy</button><button onClick={sit}>Sit on the bed</button><button className="danger" onClick={remove}><Icon name="trash" size={16} />Delete</button></div>
-    {model && <p className="fine">From {model.name}, {(model.faces.length / 3).toLocaleString()} triangles.</p>}
+    {model && <p className="fine">{/\.\w+$/.test(model.name) ? `From ${model.name}` : model.name[0].toUpperCase() + model.name.slice(1)}, {(model.faces.length / 3).toLocaleString()} triangles.</p>}
     {model && !model.solid && <p className="note">This build has gaps in its surface, so there's no inside to cut or print. You can still move it, size it and look at it. In Blender, the 3D Print Toolbox add-on has a Make Manifold button that can fix it.</p>}
     {model && <fieldset className="trio"><legend>Overall size, mm</legend><Num name="Longest side" value={Math.max(...s.size)} lo={1} hi={MOST} set={v => change(s.id, x => grow(x, v), 'size')} /></fieldset>}
     <fieldset className="trio"><legend>{model ? 'Stretch it' : 'Size'}, mm</legend>{['Wide', 'Deep', 'Tall'].map((n, i) => <Num key={n} name={n} value={s.size[i]} lo={LEAST} hi={MOST} set={v => change(s.id, x => resize(x, swap(x.size, i, v)), 'size')} />)}</fieldset>

@@ -48,5 +48,6 @@ describe('bringing in your own builds', () => {
   it('says what to do about a file it cannot open', async () => {
     const none = new ArrayBuffer(8); await expect(readModel('a.blend', none)).rejects.toThrow(/File, Export, glTF/); await expect(readModel('a.fbx', none)).rejects.toThrow(/\.glb/); for (const n of ['a.glb', 'a.stl', 'a.obj']) await expect(readModel(n, none), n).rejects.toThrow(/damaged|aren't any/)
   })
+  it('turns away a file with everything in one spot, rather than hanging on it', () => expect(() => k.take('dot', [{ points: new Float32Array(90_000), paint: [[null, 0]] }])).toThrow(/single point/))
   it('guesses a sensible size only when the one it came with is silly', () => { expect(fitted([200, 130, 130])).toEqual([200, 130, 130]); expect(fitted([2, 1, 0])).toEqual([100, 50, 0.4]); expect(fitted([2000, 1000, 1000])).toEqual([100, 50, 50]) })
 })

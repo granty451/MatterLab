@@ -10,7 +10,7 @@ Updated 30 December 2026.
 | Runs on an RTX 4060 | **Open.** Run `uv run engine/check.py` on that PC. |
 | 50,000 atoms at 60 frames a second | **Open.** In the app, choose File, Test 3D speed. It uses 51,840 atoms and names the graphics card. |
 | The website can go on a home screen, and opens with no internet | Checked in Chrome on every change. **Open** on a real iPhone or Android phone. |
-| Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. On a Mac, 3D design, the lattice lab and the heavy engine inside the app went in before that check could run, because GitHub had no Mac machine free. |
+| Installs cleanly on Windows, Mac and Linux | Checked by the "desktop" job on each pull request, which installs the real installer on a clean machine and then uses the app. On a Mac, 3D design, bringing in your own builds, the ready-made designs, the lattice lab and the heavy engine inside the app went in before that check could run, because GitHub had no Mac machine free. |
 | Updates itself | On Windows and with the Linux AppImage, checked on every change: an installed copy finds a newer one on the test machine and turns into it. **Open** from the real Releases page. A Mac only lets signed apps replace themselves, so there it's a download button, not tried on a Mac yet. The installers aren't signed, so an update is only as safe as the GitHub account it comes from. |
 | Installs on a normal home PC | **Open.** The installers aren't signed, so expect a warning. |
 
@@ -113,7 +113,7 @@ Pass mark: one lattice printed, tested and logged against its prediction. **Open
 | Cuts remove the right amount, against sums done by hand | Yes, tested on every change |
 | Gears with 12 and 20 teeth turn a full tooth without overlapping | Yes, tested on every change |
 | The hinge stays in two separate parts as it folds to 180 degrees | Yes, tested on every change |
-| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all five starters. |
+| A real slicer accepts the files | Yes. PrusaSlicer 2.7.2 sliced all six ready-made designs. It advises supports for the nanobot, rover, phone stand and box. |
 | Builds from Blender come in the right size, way up and colour, and can be cut | Yes for .glb, .stl and .obj, with files exported from Blender 5.3.1. For .3mf, only MatterLab's own files have been tried. Not tried with files from other programs. |
 | Someone has printed one | **Open.** The gaps for moving parts, 0.4 mm in the hinge and 0.3 mm all round the lid and pegs, are our pick, not tested. |
 
@@ -124,6 +124,8 @@ Pass mark: one lattice printed, tested and logged against its prediction. **Open
 - **Holes cut every solid they touch**, except ones marked to be left alone.
 - **It doesn't work out strength.**
 - **Not in it yet:** rounded edges other than a box's upright corners, screw threads, lining shapes up with each other, and moving hinges on screen.
+- **The ready-made designs are modelled in Blender** by `tools/make_models.py`. The nanobot and rover are display models, so nothing on them turns.
+
 ## The heavy engine
 
 It runs MACE-MPA-0 as a separate program, set up from inside the desktop app. Checked on a processor:
