@@ -3,6 +3,8 @@ import Module from 'manifold-3d'
 import { inflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { fitted, forge, grown, guess, LIMITS, PIECES, tailor, unpack, type Body } from '../src/suit/armour'
+import { Matrix4, Vector3 } from 'three'
+import { JOINTS, joints, MOVES, place, pose, pulls, type Joint } from '../src/suit/moves'
 import { grams, PLA, PRINTERS, sections, write3mf, type PrinterId } from '../src/suit/print'
 import { extent, volume, watertight } from '../src/suit/shell'
 import { tidy } from '../src/suit/store'
@@ -45,6 +47,18 @@ describe('suit', () => {
     expect(Object.keys(files)).toEqual(['[Content_Types].xml', '_rels/.rels', '3D/3dmodel.model']); const x = files['3D/3dmodel.model']
     expect(x).toContain('A &amp; &quot;B&quot;'); expect(x).toContain('unit="millimeter"'); expect(x.match(/<vertex /g)!.length).toBe(list.reduce((n, s) => n + s.mesh.points.length, 0)); expect(x.match(/<triangle /g)!.length).toBe(list.reduce((n, s) => n + s.mesh.faces.length, 0))
   })
+  it('stands exactly as it was modelled, and every move keeps the feet off the floor or on it', () => {
+    const body = guess(178), at = joints(kit, tailor(kit, body), 1780), out = Object.fromEntries(JOINTS.map(j => [j, new Matrix4()])) as Record<Joint, Matrix4>
+    place(pose('stand', 0), at, -40, 1780, out); for (const j of JOINTS) out[j].elements.forEach((v, i) => expect(v).toBeCloseTo(i % 5 ? 0 : 1, 4))
+    for (const [m] of MOVES) for (let t = 0; t < 12; t += 0.13) {
+      const p = pose(m, t); place(p, at, -40, 1780, out); const low = Math.min(...(['foot', 'foot2'] as const).flatMap(j => [-0.035, 0.11].map(z => new Vector3(at[j].x, -40, at[j].z + z * 1780).applyMatrix4(out[j]).y))); expect(low).toBeCloseTo(-40 + p.lift * 1780, 3)
+      for (const [a, b] of [['thigh', 'shin'], ['shin', 'foot'], ['arm2', 'forearm2'], ['chest', 'head']] as const) { const q = at[b].clone().applyMatrix4(out[a]); expect(q.distanceTo(at[b].clone().applyMatrix4(out[b]))).toBeLessThan(0.01) } // Joints never come apart.
+    }
+  })
+  it('ties every point of the person to joints on its own side', () => {
+    const bends = tailor(kit, guess(178)); for (const m of kit.person) { const p = grown(kit, m, bends), { joint, weight } = pulls(kit, m, p, 1780)
+      for (let i = 0; i < m.n; i++) { let sum = 0; for (let k = 0; k < 4; k++) { const w = weight[i * 4 + k], right = JOINTS[joint[i * 4 + k]].endsWith('2'); sum += w; if (w > 0 && p[i * 3] > 40) expect(right).toBe(false) } expect(sum).toBeCloseTo(1, 4) } }
+  }, 20_000)
   it('survives a damaged save', () => {
     expect(tidy(null).on).toHaveLength(PIECES.length); expect(tidy({ body: { height: 9999, chest: 'x' }, on: ['belt', 'cape'], colours: { main: 'red' }, printer: 'toString', metal: 77 })).toMatchObject({ body: { height: LIMITS.height[1], chest: guess(178).chest }, on: ['belt'], colours: { main: '#07434d' }, printer: 'common', metal: 0 })
   })

@@ -10,6 +10,7 @@ import { forge, guess, LIMITS, PIECES, unpack, type Body, type Kit, type PieceId
 import { grams, PRINTERS, sections, write3mf, type PrinterId, type Section } from './print'
 import { METALS, PAINTS, useSuit } from './store'
 import file from './suit.bin?url'
+import { MOVES, type Move } from './moves'
 import './suit.css'
 import { SuitView } from './view'
 
@@ -18,6 +19,8 @@ const SIZES: [keyof Body, string, string][] = [
   ['head', 'Head', 'Round the forehead'], ['chest', 'Chest', 'Round the widest part'], ['waist', 'Waist', 'Round the narrowest part'], ['arm', 'Upper arm', 'Round the thickest part'], ['forearm', 'Forearm', 'Round the thickest part'],
   ['thigh', 'Thigh', 'Round, near the top'], ['calf', 'Calf', 'Round the thickest part'], ['foot', 'Foot', 'Heel to toe'],
 ]
+/** Pieces a move can't do without. */
+const NEEDS: Partial<Record<Move, PieceId[]>> = { fly: ['boot', 'back'], fire: ['hand'] }
 let kit: Promise<Kit> | undefined, lib: Promise<ManifoldToplevel> | undefined
 const openKit = () => kit ??= bytes(file).then(unpack).catch(e => { kit = undefined; throw e })
 /** Cuts big plates up. It's only needed for printing, so it waits until then. */
@@ -31,7 +34,7 @@ export function Suit({ dark }: { dark: boolean }) {
     try { v = view.current = new SuitView(el.current!, p => { const st = useSuit.getState(); st.set({ chosen: st.chosen === p ? null : p }) }) } catch { setBroken(true); return }
     ;(window as any).__suit = v; return () => { v.dispose(); view.current = null }
   }, [])
-  useEffect(() => { view.current?.show({ on: s.on, colours: s.colours, apart: s.apart, chosen: s.chosen, dark }) }, [s.on, s.colours, s.apart, s.chosen, dark])
+  useEffect(() => { view.current?.show({ on: s.on, colours: s.colours, apart: s.apart, chosen: s.chosen, dark, move: s.move }) }, [s.on, s.colours, s.apart, s.chosen, s.move, dark])
   const first = useRef(true)
   useEffect(() => { // Waits until you stop dragging, because every part gets refitted.
     const t = setTimeout(async () => { setReady(false); try { if (!await view.current?.fit(await openKit(), s.body)) return } catch (e) { setLost((e as Error).message); return }
@@ -49,7 +52,7 @@ export function Suit({ dark }: { dark: boolean }) {
     <aside>
       <div className="tabs" role="tablist">{([['build', 'Build'], ['size', 'Your size'], ['print', 'Make it real']] as const).map(([k, n]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{n}</button>)}</div>
       <div className="scroll" key={tab}>
-        {tab === 'build' && <Build suitUp={() => { if (!s.on.length) s.set({ on: PIECES.map(p => p[0]) }); s.set({ apart: 0, chosen: null }); view.current?.home(); view.current?.suitUp() }} zoom={zoom} ready={ready} />}
+        {tab === 'build' && <Build suitUp={() => { if (!s.on.length) s.set({ on: PIECES.map(p => p[0]) }); s.set({ apart: 0, chosen: null, move: 'stand' }); view.current?.home(); view.current?.suitUp() }} zoom={zoom} ready={ready} />}
         {tab === 'size' && <Size />}
         {tab === 'print' && <Print />}
       </div>
@@ -63,6 +66,8 @@ function Build({ suitUp, zoom, ready }: { suitUp: () => void; zoom: () => void; 
     <div className="row"><button className="go" onClick={suitUp} disabled={!ready}>Suit up</button><button onClick={() => s.set({ on: [], chosen: null })} disabled={!s.on.length}>Take it all off</button></div>
     <p className="fine">Tap a piece to put it on or take it off. You can tap them on the suit too.</p>
     <ul className="bits">{PIECES.map(([id, name, about]) => <li key={id}><button aria-pressed={s.on.includes(id)} onClick={() => s.toggle(id)}><strong>{name}</strong><small>{about}</small></button></li>)}</ul>
+    <section><h3>Moves</h3><div className="kinds">{MOVES.map(([m, n]) => <button key={m} aria-pressed={s.move === m} disabled={!ready} onClick={() => s.set({ move: m, chosen: null, on: PIECES.map(p => p[0]).filter(p => s.on.includes(p) || (NEEDS[m] ?? []).includes(p)) })}>{n}</button>)}</div>
+      <p className="fine">Flying and firing are animated for fun. A real suit couldn't do either.</p></section>
     <section><h3>Paint</h3><div className="paints">{PAINTS.map(([n, c]) => <button key={n} aria-pressed={same(c)} aria-label={n} title={n} onClick={() => s.set({ colours: c })}><i style={{ background: c.main }} /><i style={{ background: c.trim }} /></button>)}</div>
       <div className="own">{([['main', 'Main'], ['trim', 'Trim'], ['light', 'Lights']] as [Role, string][]).map(([k, n]) => <label key={k}><input type="color" value={s.colours[k]} onChange={e => s.set({ colours: { ...s.colours, [k]: e.target.value } })} />{n}</label>)}</div></section>
     <section><label className="num"><span>Pull apart</span><input type="range" min={0} max={1} step={0.01} value={s.apart} onChange={e => s.set({ apart: +e.target.value })} /><output>{Math.round(s.apart * 100)}%</output></label></section>

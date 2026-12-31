@@ -14,7 +14,7 @@ export const PIECES = [
 ] as const
 export type PieceId = typeof PIECES[number][0]
 export type Role = 'main' | 'trim' | 'light'
-type LimbId = 'torso' | 'arm' | 'forearm' | 'hand' | 'thigh' | 'shin' | 'foot' | 'head'
+export type LimbId = 'torso' | 'arm' | 'forearm' | 'hand' | 'thigh' | 'shin' | 'foot' | 'head'
 
 /** Where the numbers for one mesh start in the file, and how many there are. `k` is how finely its points are stored, in steps to a millimetre. */
 interface Spans { k: number; n: number; f: number; mid: V3; p: number; i: number; s: number; w?: number; r?: number; u?: number; b?: number }
